@@ -71,7 +71,8 @@ MATCH void Game_FadeBlackUpdate(void) {
     }
 }
 
-MATCH void func_801A3A08(void) {
+/* func_801A3A08 */
+MATCH void Game_RunAreaAction(void) {
     Actor* actor;
     u16    mode;
 
@@ -84,7 +85,7 @@ MATCH void func_801A3A08(void) {
     } else if (actor->work[3] == 4) {
         goto dispatch; /* Retail shares one dispatch tail for both mode tests. */
     }
-    if (((g_CurrentActor)->unk_94 & 0x7F) != 0x7F) {
+    if (((g_CurrentActor)->action_index & 0x7F) != 0x7F) {
     dispatch:
         AreaAction_Run(g_Game.members[0].chr.character_id);
     } else {

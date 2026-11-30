@@ -6,16 +6,17 @@
 
 #include "overlays/plchar/shared/PlChar_RunStepScript.h"
 
-MATCH static void func_801D025C(void) {
+/* func_801D025C */
+MATCH static void PlChar_ClearFieldMode(void) {
     g_Game.current->u.field.mode.value = 0;
 }
 
 /* func_801D026C */
 MATCH static void PlChar_RunCharacterRouteMode(void) {
-    g_PlCharRouteModeHandlers[SELF(Actor)->unk_2C]();
+    g_PlCharRouteModeHandlers[SELF(Actor)->script_section]();
 }
 
 /* func_801D02B0 */
 MATCH static void PlChar_RunCharacterMode(void) {
-    g_PlCharCharacterModeHandlers[SELF(Actor)->unk_2C]();
+    g_PlCharCharacterModeHandlers[SELF(Actor)->script_section]();
 }

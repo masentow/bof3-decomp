@@ -61,8 +61,8 @@ MATCH static void func_800C1A58(void) {
     timer                    = SELF(PartyMember)->timer - 1;
     SELF(PartyMember)->timer = timer;
     if (!(timer & BYTE_MASK)) {
-        Battle_PlayEnemySE(*g_BattleCurrentEnemy->unk_E8);
-        Battle_PlayEnemySE((*g_BattleCurrentEnemy->unk_E8 + 4) & HALF_MASK);
+        Battle_PlayEnemySE(*g_BattleCurrentEnemy->sound_ids);
+        Battle_PlayEnemySE((*g_BattleCurrentEnemy->sound_ids + 4) & HALF_MASK);
         SELF(PartyMember)->header.step += 1;
     }
 }
@@ -177,7 +177,7 @@ MATCH static void func_800C1ED8(void) {
     work          = SELF(Actor);
     work->gravity = work->pos.z.fixed + 0x4000000;
     Script_Select(2);
-    SELF(Actor)->param.unk_0B = 0x10;
+    SELF(Actor)->param.value = 0x10;
     SELF(Actor)->header.step++;
 }
 

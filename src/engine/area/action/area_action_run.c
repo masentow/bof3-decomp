@@ -8,9 +8,9 @@ MATCH void AreaAction_Run(s32 step_index) {
     AreaActionCallback handler;
 
     work  = GAME_WORK_AREA_PTR;
-    index = work->unk_94 & 0x7F;
+    index = work->action_index & 0x7F;
     if (index != 127) {
-        handler = ((AreaActionCallback*)((AreaLoad*)g_AreaLoads[g_GameAreaId])->unk_3C)[index];
+        handler = ((AreaActionCallback*)((AreaLoad*)g_AreaLoads[g_GameAreaId])->area_scripts)[index];
     } else {
         handler = g_AreaActions[(s16)step_index];
     }

@@ -20,12 +20,12 @@ MATCH static s32 Area_AnswerMasterApprentice(void) {
     g_MenuMasterStep   = MASTER_STEP_APPLY_MODE;
 }
 
-/* func_801F2C60 */
+/* Area_AnswerMasterSubStep3 */
 MATCH static void Area_AnswerMasterSubStep3(void) {
     WORLD_END_ANSWER_MESSAGE(3);
 }
 
-/* func_801F2C90 */
+/* Area_AnswerMasterSubStep5 */
 MATCH static void Area_AnswerMasterSubStep5(void) {
     WORLD_END_ANSWER_MESSAGE(5);
 }
@@ -58,7 +58,7 @@ MATCH static void func_801F2D48(void) {
     if (Actor_IsAheadBlocked(g_CurrentActor)) {
         return;
     }
-    g_CurrentActor->unk_7B = 3;
+    g_CurrentActor->move_timer = 3;
     Area_MoveActorRoute(g_ScriptState, dir);
     if (dir == 5) {
         if (SYS_TestFlag(&g_Scenario2Flags[0x28], 6) != 0) {

@@ -17,8 +17,8 @@ MATCH static void Area_SpawnType4AtLeader(void) {
     selection = D_801F5724[0x150u + index];
     result    = Actor_ClaimSlot(4, 0, selection, x, y);
     if ((u8)result != 0xFF) {
-        work               = SELF(Actor);
-        work->param.unk_0B = result;
+        work              = SELF(Actor);
+        work->param.value = result;
     }
 }
 
@@ -50,8 +50,8 @@ MATCH static void Area_SpawnType1AtLeader(void) {
     selection = D_801F5724[0x144u + index];
     result    = Actor_ClaimSlot(1, 0, selection, x, y);
     if ((u8)result != 0xFF) {
-        work               = SELF(Actor);
-        work->param.unk_0B = result;
+        work              = SELF(Actor);
+        work->param.value = result;
     }
 }
 
@@ -123,11 +123,13 @@ MATCH static void Area_SpawnType1AtMember2(void) {
     AREA_CLAIM_MEMBER_SLOT(2, 1);
 }
 
-MATCH static void func_801F54EC(void) {
+/* func_801F54EC */
+MATCH static void Area_BlackShipAmmoniteSpawnActorAtFocus(void) {
     Area_SpawnActorAtFocus();
 }
 
-MATCH static void func_801F557C(void) {
+/* func_801F557C */
+MATCH static void Area_BlackShipAmmoniteSpawnSecondActorAtFocus(void) {
     Area_SpawnActorAtFocus();
 }
 

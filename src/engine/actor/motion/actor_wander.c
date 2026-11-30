@@ -24,7 +24,7 @@ MATCH void Actor_RunWander(Actor* record) {
     if (spad_b->timer == 0) {
         mode  = record->unk_78;
         param = g_RouteSpeedScale[mode];
-        if (record->unk_7B == 0) {
+        if (record->move_timer == 0) {
             if ((mode != 0) && (g_ActorPaceStepHandlers[spad_b->header.step](record, param, 2) & BYTE_MASK)) {
                 Actor_TurnRandom(record);
                 if (SELF(Actor)->timer != 0) {
@@ -34,9 +34,9 @@ MATCH void Actor_RunWander(Actor* record) {
             }
         } else {
             g_ActorPaceStepHandlers[spad_b->header.step](record, param, 2);
-            timer = record->unk_7B - 1;
+            timer = record->move_timer - 1;
         block_7:
-            record->unk_7B = timer;
+            record->move_timer = timer;
         }
         result = Actor_FindFreeFacing(record);
         if (((result & BYTE_MASK) != GAME_NONE) && (SELF(Actor)->timer != 0)) {
@@ -46,7 +46,7 @@ MATCH void Actor_RunWander(Actor* record) {
             record->unk_79           = result;
             SELF(Actor)->direction   = (saved & 0x7);
             spad_d                   = SELF(Actor);
-            spad_d->unk_0A           = 0;
+            spad_d->counter          = 0;
             spad_d->timer            = 0U;
             Actor_RunTurn(record);
             spad_e = SELF(Actor);
@@ -84,14 +84,14 @@ MATCH void Actor_RunFlee(Actor* entity) {
     }
     mode  = entity->unk_78;
     param = g_RouteSpeedScale[mode];
-    if (entity->unk_7B == 0) {
+    if (entity->move_timer == 0) {
         if (mode == 0) {
             return;
         }
         if (g_ActorPaceStepHandlers[SELF(Actor)->header.step](entity, param, 2) != 0) {
             value = ((s32 (*)(Actor*))Actor_PickFleeFacing)(entity);
             if (SELF(Actor)->timer != 0) {
-                entity->unk_7B = (RANDOM_MASK(3) + 3);
+                entity->move_timer = (RANDOM_MASK(3) + 3);
             }
         } else {
             value = 0xFF;
@@ -99,7 +99,7 @@ MATCH void Actor_RunFlee(Actor* entity) {
     } else {
         g_ActorPaceStepHandlers[SELF(Actor)->header.step](entity, param, 2);
         value = ((s32 (*)(Actor*, s32))Actor_PickFacingByLeaderDistance)(entity, 1);
-        entity->unk_7B -= 1;
+        entity->move_timer -= 1;
     }
     if (((value & BYTE_MASK) != GAME_NONE) && (SELF(Actor)->timer != 0)) {
         SELF(Actor)->work[0]     = SELF(Actor)->header.mode;
@@ -107,7 +107,7 @@ MATCH void Actor_RunFlee(Actor* entity) {
         entity->unk_79           = (value & 0x7);
         SELF(Actor)->direction   = (saved & 0x7);
         work                     = SELF(Actor);
-        work->unk_0A             = 0;
+        work->counter            = 0;
         work->timer              = 0;
         Actor_RunTurn(entity);
         if (SELF(Actor)->header.mode == ACTOR_MODE_TURN) {
@@ -142,12 +142,12 @@ MATCH void Actor_RunChase(Actor* record) {
     if (spad_b->timer == 0) {
         mode  = record->unk_78;
         param = g_RouteSpeedScale[mode];
-        if (record->unk_7B == 0) {
+        if (record->move_timer == 0) {
             if (mode != 0) {
                 if (g_ActorPaceStepHandlers[spad_b->header.step](record, param, 2) & BYTE_MASK) {
                     result = Actor_PickChaseFacing(record);
                     if (SELF(Actor)->timer != 0) {
-                        record->unk_7B = RANDOM_MASK(3) + 3;
+                        record->move_timer = RANDOM_MASK(3) + 3;
                     }
                 } else {
                     result = 0xFF;
@@ -157,7 +157,7 @@ MATCH void Actor_RunChase(Actor* record) {
         } else {
             g_ActorPaceStepHandlers[spad_b->header.step](record, param, 2);
             result = Actor_PickFacingByLeaderDistance(record, 0U);
-            record->unk_7B -= 1;
+            record->move_timer -= 1;
         block_8:
             if (((result & BYTE_MASK) != GAME_NONE) && (spad_c = SELF(Actor), (spad_c->timer != 0))) {
                 spad_c->work[0]          = spad_c->header.mode;
@@ -165,7 +165,7 @@ MATCH void Actor_RunChase(Actor* record) {
                 record->unk_79           = result & 0x7;
                 SELF(Actor)->direction   = (saved & 0x7);
                 spad_d                   = SELF(Actor);
-                spad_d->unk_0A           = 0;
+                spad_d->counter          = 0;
                 spad_d->timer            = 0U;
                 Actor_RunTurn(record);
                 spad_e = SELF(Actor);
@@ -208,7 +208,7 @@ MATCH void Actor_RunWanderHome(Actor* record) {
     if (spad_b->timer == 0) {
         mode  = record->unk_78;
         param = g_RouteSpeedScale[mode];
-        if (record->unk_7B == 0) {
+        if (record->move_timer == 0) {
             if ((mode != 0) && (g_ActorPaceStepHandlers[spad_b->header.step](record, param, 2) & BYTE_MASK)) {
                 Actor_TurnRandom(record);
                 if (SELF(Actor)->timer != 0) {
@@ -218,9 +218,9 @@ MATCH void Actor_RunWanderHome(Actor* record) {
             }
         } else {
             g_ActorPaceStepHandlers[spad_b->header.step](record, param, 2);
-            timer = record->unk_7B - 1;
+            timer = record->move_timer - 1;
         block_7:
-            record->unk_7B = timer;
+            record->move_timer = timer;
         }
         result = Actor_FindFreeFacing(record);
         if (((result & BYTE_MASK) != GAME_NONE) && (SELF(Actor)->timer != 0) && (Actor_IsAheadInHomeBox(record) & BYTE_MASK)) {
@@ -230,7 +230,7 @@ MATCH void Actor_RunWanderHome(Actor* record) {
             record->unk_79           = result;
             SELF(Actor)->direction   = (saved & 0x7);
             spad_d                   = SELF(Actor);
-            spad_d->unk_0A           = 0;
+            spad_d->counter          = 0;
             spad_d->timer            = 0U;
             Actor_RunTurn(record);
             spad_e = SELF(Actor);
@@ -290,7 +290,7 @@ MATCH void Actor_RunRoute(void* entity) {
             }
             if (rec[0x7B] != 0) {
                 Actor* spad;
-                SELF(Actor)->unk_0A = (0x10 / rate);
+                SELF(Actor)->counter = (0x10 / rate);
                 rec[0x7B]--;
                 if (((SELF(Actor)->option_flags & ACTOR_OPT_NO_TARGET) == 0) && ((Actor_IsAheadOccupied((Actor*)rec) << 0x18) != 0)) {
                     SELF(Actor)->direction &= 7;
@@ -303,10 +303,10 @@ MATCH void Actor_RunRoute(void* entity) {
                     return;
                 }
             } else if ((SELF(Actor)->work[3] == 0x0A) && ((LOW(rec[0x74]) & 0x88) == 8)) {
-                SELF(Actor)->unk_0A = (0x10 / rate);
-                SELF(s32)[3]        = 0;
-                SELF(s32)[4]        = 0;
-                SELF(s32)[5]        = 0;
+                SELF(Actor)->counter = (0x10 / rate);
+                SELF(s32)[3]         = 0;
+                SELF(s32)[4]         = 0;
+                SELF(s32)[5]         = 0;
             }
             if ((rec[0x74] & ACTOR_INTERACTION_FADE_WHITE) != 0) {
                 SELF(Actor)->work[0]     = SELF(Actor)->header.mode;
@@ -326,7 +326,7 @@ MATCH void Actor_RunRoute(void* entity) {
             SELF(Actor)->timer = 0;
             return;
         }
-        SELF(Actor)->unk_0A = (0x10 / rate);
+        SELF(Actor)->counter = (0x10 / rate);
         rec[0x7B]--;
         Area_MoveActorRoute((ScriptState*)(rec + 0x74), SELF(Actor)->direction & 0x7);
         SELF(Actor)->direction |= 8;

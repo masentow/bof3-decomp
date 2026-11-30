@@ -77,7 +77,7 @@ MATCH u8 Script_OpsRunStage(ScriptState* state, ScriptStream table, u8 value) {
             if (Actor_GetOwner() == 1) {
                 entry                      = g_AreaLoads[g_GameAreaId];
                 byte                       = SCRIPT_ARG8(table, state, 1);
-                list                       = entry->unk_18;
+                list                       = entry->actor_indices;
                 g_GameState->u.field.index = list[byte];
             } else {
                 state->script_index = SCRIPT_ARG8(table, state, 1);
@@ -107,7 +107,7 @@ MATCH u8 Script_OpsRunStage(ScriptState* state, ScriptStream table, u8 value) {
         case ACTOR_SCRIPT_STAGE_SPAWN_AT: {
             flag = SCRIPT_ARG8(table, state, 1);
             slot = g_GameState->chr.character_id;
-            SELF(Actor)->param.unk_0B =
+            SELF(Actor)->param.value =
                 Actor_SpawnAt(flag - 0x90, -((flag ^ 0x94) == 0) & 0xA, D_80181B28[g_CharSlot[slot]], SELF(Actor)->pos.x.fixed, SELF(Actor)->pos.y.fixed, SELF(Actor)->pos.z.fixed);
             state->cursor += 1;
             break;

@@ -18,6 +18,45 @@
 #include "common/util.h"
 #include "area/effects.h"
 
+/* A ring of glow points around `center`: screen positions of the ring points, projected each frame. */
+typedef struct AreaRing {
+    VECTOR  base;                     /* 0x00 */
+    VECTOR  center;                   /* 0x10 - the ring centre */
+    s16     radius;                   /* 0x20 */
+    u8      unk_22;                   /* 0x22 */
+    u8      unk_23;                   /* 0x23 */
+    DVECTOR screen_base;              /* 0x24 */
+    DVECTOR screen_center;            /* 0x28 */
+    DVECTOR screen[AREA_RING_POINTS]; /* 0x2C - one screen position per ring point */
+} AreaRing;
+
+ASSERT_OFFSET(AreaRing, base, 0x00);
+ASSERT_OFFSET(AreaRing, center, 0x10);
+ASSERT_OFFSET(AreaRing, radius, 0x20);
+ASSERT_OFFSET(AreaRing, screen, 0x2C);
+ASSERT_SIZE(AreaRing, 0x6C);
+
+/* One AREA024 vertex row: four packed points at +0x02. The program copies
+ * 0x28-byte rows (`emi/world00/area024/14@0x801F3314`) and advances both
+ * buffers by 0x28 (`@0x801F362C`). */
+typedef struct AreaVertex {
+    u16     unk_00;
+    Vec3S16 points[4]; /* 0x02 */
+    u8      unk_1A[0x0E];
+} AreaVertex;
+
+ASSERT_OFFSET(AreaVertex, points, 0x02);
+ASSERT_SIZE(AreaVertex, WORLD_VERTEX_RECORD_SIZE);
+
+typedef struct PartyMemberMessages {
+    u8  tags[PARTY_MEMBER_MESSAGE_COUNT];     /* 0x00 */
+    s16 messages[PARTY_MEMBER_MESSAGE_COUNT]; /* 0x04 message ids */
+} PartyMemberMessages;
+
+ASSERT_OFFSET(PartyMemberMessages, tags, 0x00);
+ASSERT_OFFSET(PartyMemberMessages, messages, 0x04);
+ASSERT_SIZE(PartyMemberMessages, PARTY_MEMBER_MESSAGE_SIZE);
+
 /* One cell of a payload's data tables: `offset` is the table's byte offset and
  * `index` the byte offset of the row. */
 #define AREA_PAYLOAD_FIELD(payload, type, offset, index) (*(type*)&(payload)[(offset) + (index)])
@@ -274,15 +313,15 @@ static inline s32 Area_StepIntoTrigger(s32 x, s32 y, s32 first_row) {
                                                                                                                    \
         /* The step stores re-read the work cell: the compiler must assume a call may have changed it. */          \
         if ((Area_CellGetCode(x, y) & BYTE_MASK) == 0xA1) {                                                        \
-            SELF(Actor)->param.unk_0B = 1;                                                                         \
+            SELF(Actor)->param.value = 1;                                                                          \
         } else if ((Area_CellGetCode(x, y) & BYTE_MASK) == 0xA0) {                                                 \
-            SELF(Actor)->param.unk_0B = 2;                                                                         \
+            SELF(Actor)->param.value = 2;                                                                          \
         } else if ((Area_CellGetCode(x, y) & BYTE_MASK) == 0xAE) {                                                 \
-            SELF(Actor)->param.unk_0B = 3;                                                                         \
+            SELF(Actor)->param.value = 3;                                                                          \
         } else if (g_Game.walk_flags & AREA_WALK_TRANSITION) {                                                     \
-            SELF(Actor)->param.unk_0B = 4;                                                                         \
+            SELF(Actor)->param.value = 4;                                                                          \
         } else {                                                                                                   \
-            SELF(Actor)->param.unk_0B = 0;                                                                         \
+            SELF(Actor)->param.value = 0;                                                                          \
         }                                                                                                          \
                                                                                                                    \
         steps[SELF(Actor)->header.mode]();                                                                         \
@@ -309,5 +348,8 @@ void Area_InitSpin(SpinEffect* spin);
 void Area_ClaimSpawnSlot(void);
 s32  Area_UpdateSpawnSlots(void);
 void Area_DrawSpawnSlot(AreaSpawnSlot* slot);
+
+extern Callback g_AreaStepHandlers[];
+extern u16      g_AreaAnswerMessages[];
 
 #endif

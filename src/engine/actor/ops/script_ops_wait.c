@@ -30,9 +30,9 @@ MATCH u8 Script_OpsRunWait(ScriptState* state, ScriptStream base, u8 value) {
         case ACTOR_SCRIPT_WAIT_TOGGLE_ROUTE_STEP:
             SELF(Actor)->option_flags ^= ACTOR_OPT_ROUTE_STEP;
             if (SELF(Actor)->option_flags & ACTOR_OPT_ROUTE_STEP)
-                SELF(Actor)->unk_48 = 0;
+                SELF(Actor)->scale_flag = 0;
             else
-                SELF(Actor)->unk_48 = 1;
+                SELF(Actor)->scale_flag = 1;
             break;
         case ACTOR_SCRIPT_WAIT_TOGGLE_NO_TARGET:
             SELF(Actor)->option_flags ^= ACTOR_OPT_NO_TARGET;
@@ -100,7 +100,7 @@ MATCH u8 Script_OpsRunWait(ScriptState* state, ScriptStream base, u8 value) {
             return value;
         case ACTOR_SCRIPT_WAIT_CALL_AREA_SCRIPT:
             area = g_AreaLoads[g_GameAreaId];
-            ((AreaScriptCallback*)area->unk_3C)[SCRIPT_ARG8(base, state, 1)](area);
+            ((AreaScriptCallback*)area->area_scripts)[SCRIPT_ARG8(base, state, 1)](area);
             value = SELF(Actor)->direction;
             state->cursor += 1;
             break;

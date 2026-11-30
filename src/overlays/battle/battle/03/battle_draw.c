@@ -118,16 +118,20 @@ MATCH void Battle_DrawFadeTile(s16 x, s16 y, u8 size_index) {
     GFX_AddPrim(GFX_LAYER_UI, sizeof(TILE));
 }
 
-MATCH void Battle_DrawPanelShape(s16 x, s16 y, s32 shape_index, s32 shade) {
+/* The bevel at byte offset `offset` of the table. Retail adds the offset to the symbol at every access (lui, addu, lhu);
+ * a typed pointer local forms the address once and uses immediate offsets. */
+#define BATTLE_BEVEL_AT(offset) ((BattleFrameBevel*)((u8*)g_BattleFrameBevels + (offset)))
+
+MATCH void Battle_DrawFrameBevel(s16 x, s16 y, s32 bevel_index, s32 shade) {
     POLY_F4* prim;
     s8*      selector;
 
     prim = GFX_CURSOR(POLY_F4);
     SetPolyF4(prim);
-    shape_index = (shape_index & BYTE_MASK) * 0x10;
-    setXY4(prim, x + *(s16*)((u8*)&D_801EAD30 + shape_index), y + *(s16*)((u8*)&D_801EAD30 + shape_index + 2), x + *(s16*)((u8*)&D_801EAD30 + shape_index + 4),
-           y + *(s16*)((u8*)&D_801EAD30 + shape_index + 6), x + *(s16*)((u8*)&D_801EAD30 + shape_index + 8), y + *(s16*)((u8*)&D_801EAD30 + shape_index + 0xA),
-           x + *(s16*)((u8*)&D_801EAD30 + shape_index + 0xC), y + *(s16*)((u8*)&D_801EAD30 + shape_index + 0xE));
+    bevel_index = (bevel_index & BYTE_MASK) * 0x10;
+    setXY4(prim, x + BATTLE_BEVEL_AT(bevel_index)->top_left.vx, y + BATTLE_BEVEL_AT(bevel_index)->top_left.vy, x + BATTLE_BEVEL_AT(bevel_index)->top_right.vx,
+           y + BATTLE_BEVEL_AT(bevel_index)->top_right.vy, x + BATTLE_BEVEL_AT(bevel_index)->bottom_left.vx, y + BATTLE_BEVEL_AT(bevel_index)->bottom_left.vy,
+           x + BATTLE_BEVEL_AT(bevel_index)->bottom_right.vx, y + BATTLE_BEVEL_AT(bevel_index)->bottom_right.vy);
     shade &= BYTE_MASK;
     selector = &g_WindowStyle;
     /* A halfword read: the palette entry's low five bits are one channel. */
@@ -272,7 +276,8 @@ MATCH static void Battle_DrawTileSprite(s32 origin_x, s32 origin_y, s32 tile_off
     GFX_AddPrim(GFX_LAYER_UI, sizeof(POLY_FT4));
 }
 
-MATCH static void func_801DA328(s16 x, s16 y, u8 u, u8 v, u8 clut_x) {
+/* func_801DA328 */
+MATCH static void Battle_DrawGlyph(s16 x, s16 y, u8 u, u8 v, u8 clut_x) {
     SPRT* sprite;
     u16   clut;
 

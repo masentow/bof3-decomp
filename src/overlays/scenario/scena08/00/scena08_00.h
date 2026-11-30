@@ -18,11 +18,7 @@ extern u8       D_80145FD0;
 extern u16      D_80146258;
 extern u8       D_80148660;
 /* D_801FE894 */
-/* D_801FE8A0 */
-extern Callback g_SceneActorModeHandlers[];
 extern Callback D_801FE8D0[];
-/* D_801FE8D8 */
-extern Callback g_SceneActorStepHandlers[];
 extern Callback D_801FE8E4[];
 
 /* A billboard row of the sprite work table: the world point it stands on, its shade and its size word. */
@@ -53,10 +49,6 @@ extern Callback D_801FE908[];
 extern Callback D_801FE910[];
 
 extern Callback D_801FE938[];
-/* D_801FE964 */
-extern Callback g_SceneFrameHandlers[];
-/* D_801FE970 */
-extern Callback g_SceneStateHandlers[];
 extern u8       D_801FE9A0[];
 /* D_801FE9C0 */
 extern u16      D_801FE9EC[];
@@ -75,12 +67,12 @@ void Trail_Draw(Trail* trail);
 void Scene_ReplacePassportWithOldPassport(void);
 
 /* The two screen-effect steps of 348.c. */
-#define SCENA08_SCREEN_EFFECT_STEP(work, step)                                                  \
-    func_801F85F0((s16)SELF(Actor)->screen_x, SELF(Actor)->screen_y, (s16)SELF(Actor)->unk_32); \
-    (work) = g_Self;                                                                            \
-    (work)->unk_32 += (step);                                                                   \
-    if (--(work)->frame_cells == 0) {                                                           \
-        func_80196070();                                                                        \
+#define SCENA08_SCREEN_EFFECT_STEP(work, step)                                                    \
+    func_801F85F0((s16)SELF(Actor)->screen_x, SELF(Actor)->screen_y, (s16)SELF(Actor)->sort_key); \
+    (work) = g_Self;                                                                              \
+    (work)->sort_key += (step);                                                                   \
+    if (--(work)->frame_cells == 0) {                                                             \
+        func_80196070();                                                                          \
     }
 
 /* The two sparkle steps of 348.c: stir the seed, advance the frame counters and move to the next mode after `reset` frames. They differ only in `reset`. */
@@ -88,12 +80,12 @@ void Scene_ReplacePassportWithOldPassport(void);
     func_801F8534();                                         \
     SELF(Actor)->script_pc += RANDOM_MASK(BYTE_MASK);        \
     if ((SELF(Actor)->frame_cells & 3) == 0) {               \
-        SELF(Actor)->unk_2C += 1;                            \
+        SELF(Actor)->script_section += 1;                    \
     }                                                        \
-    (count)                  = SELF(Actor)->unk_32 + 1;      \
+    (count)                  = SELF(Actor)->sort_key + 1;    \
     (timer)                  = SELF(Actor)->frame_cells - 1; \
     SELF(Actor)->frame_cells = (timer);                      \
-    SELF(Actor)->unk_32      = (count);                      \
+    SELF(Actor)->sort_key    = (count);                      \
     if ((timer) == 0) {                                      \
         SELF(Actor)->frame_cells = (reset);                  \
         SELF(Actor)->header.mode += 1;                       \
@@ -102,13 +94,13 @@ void Scene_ReplacePassportWithOldPassport(void);
 /* The two sparkle starts of 348.c: seed the frame counters, stir the seed 0x40 times and play `cue`. They differ only in `cue`. */
 #define SCENA08_SPARKLE_START(i, cue)                     \
     SELF(Actor)->frame_cells = 0x20;                      \
-    SELF(Actor)->unk_32      = 0;                         \
+    SELF(Actor)->sort_key    = 0;                         \
     SELF(Actor)->script_pc   = 0;                         \
     for ((i) = 0; (i) < 0x40; (i)++) {                    \
         SELF(Actor)->script_pc += RANDOM_MASK(BYTE_MASK); \
         func_801F81F4(SELF(Actor)->script_pc);            \
     }                                                     \
-    SELF(Actor)->unk_2C = 0;                              \
+    SELF(Actor)->script_section = 0;                      \
     SND_SEPlay(cue);                                      \
     SELF(Actor)->header.mode += 1;
 

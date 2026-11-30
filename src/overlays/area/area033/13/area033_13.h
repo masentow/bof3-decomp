@@ -23,7 +23,6 @@ extern WorldMapMessageRow D_801F4EA4[WORLD_MAP_MESSAGE_ROWS];
 /* The work-step handler table indexed by the record's step byte. */
 /* Step tables the step bytes select. */
 extern void (*g_AreaModeHandlers[])(void);
-extern void (*g_AreaStepHandlers[])(void);
 extern void (*g_AreaSubStepHandlers[])(void);
 /* The map arrow sprite's width, height, u and v per sprite id. */
 extern u8 D_801F4FA0[];
@@ -41,7 +40,8 @@ extern void (*g_AreaMode2Handlers[])(void);
 void Area_Update(void);
 /* The value of area update step in the shared Area_Update body. */
 
-void func_801F3FF8(s16 x, s16 y);
+/* func_801F3FF8 */
+void Area_WorldMapDrawHud(s16 x, s16 y);
 
 #include "overlays/area/shared/world_cloud.h"
 

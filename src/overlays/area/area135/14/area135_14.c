@@ -12,7 +12,7 @@ static s32  func_801F5BCC(s16 height);
 static void Area_BlackShipBlockCells(void);
 static void Area_BlackShipFreeCells(void);
 static u8   Area_BlackShipFindFreeRow(void);
-static s32  func_801F603C(s32 x, s32 y);
+static s32  Area_BlackShipIsInRange(s32 x, s32 y);
 static bool Area_BlackShipTestPartyInZone(void);
 
 /* Dispatch the scratchpad state byte through the overlay's handler table. */
@@ -26,7 +26,7 @@ MATCH static void func_801F2CD0(void) {
     s32    value;
 
     actor                    = SELF(Actor);
-    value                    = g_PartyActors[actor->unk_18].range_54.raw;
+    value                    = g_PartyActors[actor->vars[0]].range_54.raw;
     actor->timer             = 0;
     actor->range_54.raw      = value;
     SELF(Actor)->header.mode = 1;
@@ -46,7 +46,7 @@ NON_MATCHING void func_801F2D20(void) {
     s16       shade;
 
     work    = g_Self;
-    adopted = &g_PartyActors[work->unk_18];
+    adopted = &g_PartyActors[work->vars[0]];
 
     work->pos.x       = adopted->pos.x.fixed;
     work->pos.y       = adopted->pos.y.fixed;
@@ -64,7 +64,7 @@ NON_MATCHING void func_801F2D20(void) {
     poly = (POLY_FT4*)g_GfxPrimCursor;
     SetPolyFT4(poly);
 
-    func_801AC1DC(origin, work->unk_1C);
+    func_801AC1DC(origin, work->vars[1]);
 
     setVector(&projection, ((origin[0] + SELF(Actor)->pos.x.fixed) >> 9) - 0x4000, ((origin[1] + SELF(Actor)->pos.y.fixed) >> 9) - 0x4000, -(origin[2] + COORD_INT(SELF(Actor)->pos.z)) / 2);
 
@@ -136,7 +136,8 @@ MATCH static void Area_BlackShipMarkersRun(void) {
     SYS_DISPATCH_BYTE(g_AreaBlackShipMarkersHandlers, SELF(Actor)->header.mode);
 }
 
-MATCH void func_801F30A8(void) {
+/* func_801F30A8 */
+MATCH void Area_BlackShipMarkersPlaceFirst(void) {
     Area_BlackShipMarkersPlace(0);
     SELF(Actor)->timer       = 0;
     SELF(Actor)->header.mode = 1;
@@ -291,7 +292,8 @@ MATCH static void Area_DrawBlackShipPanel_801F3604(void) {
     Area_BlackShipPanelDrawPiece(2, 2);
 }
 
-MATCH static void func_801F367C(void) {
+/* func_801F367C */
+MATCH static void Area_BlackShipPanelDraw(void) {
     if (SELF(Actor)->work[3] != 0) {
         UI_WindowDrawPanelBox(D_801F6210, D_801F6212, D_801F6214, D_801F6216);
         Area_BlackShipPanelMessage();
@@ -486,7 +488,8 @@ MATCH static void Area_ShowPlatformActivated(void) {
     g_PartyActors[3].unk_77 = g_UIMessageChoice + 4;
 }
 
-MATCH static void func_801F3F90(void) {
+/* func_801F3F90 */
+MATCH static void Area_BlackShipAnswerChoice(void) {
     u8 answer;
 
     if (g_UIMessageChoice != 0) {
@@ -512,7 +515,8 @@ MATCH static void func_801F3F90(void) {
     g_UIMessageRequest = MESSAGE_NONE;
 }
 
-MATCH static void func_801F409C(void) {
+/* func_801F409C */
+MATCH static void Area_BlackShipFlagFromMenu(void) {
     MESSAGE_REQUEST_CLEAR();
     if (MENU_SELECTION_IDLE()) {
         SYS_SetFlag(g_SceneEventFlags, 55);
@@ -830,7 +834,8 @@ MATCH static void Area_BlackShipLiftRise(void) {
     g_ScriptState->cursor = (g_ScriptState->cursor - 2);
 }
 
-MATCH static void func_801F4E24(void) {
+/* func_801F4E24 */
+MATCH static void Area_BlackShipCameraLowerStep(void) {
     g_AreaCameraRefreshCount = 2;
     g_AreaCameraHeight -= 4;
     SELF(Actor)->work[1]++;
@@ -874,8 +879,8 @@ MATCH static void Area_BlackShipSpawnSearchSpot(void) {
     next->pos.z.fixed = work->pos.z.fixed;
     SELF_SET(work);
     Actor_ShatterStart();
-    SELF(Actor)->unk_0A = SELF(Actor)->timer;
-    SELF(Actor)->timer  = 0;
+    SELF(Actor)->counter = SELF(Actor)->timer;
+    SELF(Actor)->timer   = 0;
     SELF(Actor)->work[1]++;
 }
 
@@ -884,14 +889,14 @@ MATCH static void func_801F5020(void) {
     u8     count;
 
     g_ScriptState->cursor -= 2;
-    work         = SELF(Actor);
-    count        = work->unk_0A;
-    work->unk_0A = count + 0xFF;
+    work          = SELF(Actor);
+    count         = work->counter;
+    work->counter = count + 0xFF;
     if (count == 0) {
         SELF(Actor)->header.flags = 0;
         SELF(Actor)->work[1]      = 0;
     } else {
-        SELF(Actor)->timer = SELF(Actor)->unk_0A;
+        SELF(Actor)->timer = SELF(Actor)->counter;
         Actor_ShatterRun(work);
         SELF(Actor)->timer = 0;
     }
@@ -913,8 +918,8 @@ MATCH static void Area_BlackShipSpawnAtLeader(void) {
     selection = D_801F626C[index];
     result    = Actor_ClaimSlot(1, 0, selection, x, y);
     if ((u8)result != 0xFF) {
-        work               = SELF(Actor);
-        work->param.unk_0B = result;
+        work              = SELF(Actor);
+        work->param.value = result;
     }
 }
 
@@ -934,7 +939,7 @@ MATCH static s32 Area_BlackShipStepTrigger(s32 x, s32 y) {
     if (SYS_TestFlag(g_SceneEventFlags, 0xC) == 0) {
         return 0;
     }
-    if ((u8)func_801F603C(x, y) == 0) {
+    if ((u8)Area_BlackShipIsInRange(x, y) == 0) {
         return 0;
     }
     Scene_SetupParty(0);
@@ -1015,7 +1020,7 @@ MATCH void func_801F529C(void) {
             break;
         case 20:
             if (g_GameStateIndex != GAME_REQUEST_MESSAGE) {
-                func_801F6168(g_RouteSpeedScale[3] << 3);
+                Area_BlackShipSetCameraTarget(g_RouteSpeedScale[3] << 3);
                 g_AreaCameraHeightDelta = 0;
                 g_SceneEventState.step  = 21;
             }
@@ -1038,7 +1043,7 @@ MATCH void func_801F529C(void) {
             }
             break;
         case 23:
-            func_801F6168(0);
+            Area_BlackShipSetCameraTarget(0);
             if (g_ScriptVars[3] == 11) {
                 Area_BlackShipOpenMessage(141);
                 g_SpawnedActors[g_SceneActorSlot].header.mode = 2;
@@ -1060,22 +1065,22 @@ MATCH void func_801F529C(void) {
             }
             break;
         case 26:
-            func_801F6168(0);
+            Area_BlackShipSetCameraTarget(0);
             if (g_ScriptVars[3] == 13) {
                 g_SpawnedActors[g_SceneActorSlot].header.mode = 4;
                 g_SceneEventState.step                        = 27;
             }
             break;
         case 27:
-            func_801F6168(0);
+            Area_BlackShipSetCameraTarget(0);
             if (g_ScriptVars[3] == 16) {
                 selection = &g_SceneEventState.selection;
                 if (*selection != GAME_NONE) {
                     /* FAKE: each actor write reloads the selection byte; plain C measures 474 of 490 instructions. */
                     g_Actors[*selection].header.mode = 7;
-                    g_Actors[*selection].unk_18      = 0;
+                    g_Actors[*selection].vars[0]     = 0;
                     FAKE_BARRIER();
-                    g_Actors[*selection].unk_1C = 5;
+                    g_Actors[*selection].vars[1] = 5;
                     FAKE_BARRIER();
                     g_Actors[*selection].unk_7E += 3;
                     g_SceneEventState.step = 28;
@@ -1094,7 +1099,7 @@ MATCH void func_801F529C(void) {
             }
             break;
         case 29:
-            func_801F6168(0);
+            Area_BlackShipSetCameraTarget(0);
             if (g_ScriptVars[3] == 18) {
                 u8* flags                        = &D_801F69AF;
                 selection                        = &g_SceneEventState.selection;
@@ -1107,7 +1112,7 @@ MATCH void func_801F529C(void) {
             }
             break;
         case 30:
-            func_801F6168(0);
+            Area_BlackShipSetCameraTarget(0);
             if (g_ScriptVars[3] == 21) {
                 g_AreaScrollTargetX                           = g_Game.members[0].pos.x.fixed;
                 g_AreaScrollTargetY                           = g_Game.members[0].pos.y.fixed;
@@ -1238,7 +1243,8 @@ MATCH static void Area_BlackShipFreeCells(void) {
 }
 
 /* Actor_IsInRange without the height test, on the party row's record and the task's reach. */
-MATCH static s32 func_801F603C(s32 x, s32 y) {
+/* func_801F603C */
+MATCH static s32 Area_BlackShipIsInRange(s32 x, s32 y) {
     u8  timer;
     s32 step_x;
     s32 step_y;
@@ -1272,7 +1278,8 @@ MATCH static bool Area_BlackShipTestPartyInZone(void) {
     return 0;
 }
 
-MATCH static void func_801F6168(s32 value) {
+/* func_801F6168 */
+MATCH static void Area_BlackShipSetCameraTarget(s32 value) {
     u16 seed;
 
     seed = value;

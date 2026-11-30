@@ -23,14 +23,6 @@
 /* The bytes a sparkle ray reserves in its cell packet. */
 #define BMAGIC_RAY_CELL_SIZE         32
 
-/* Per-slot column views over the 0x78-byte effect slots: the trailing padding carries the slot stride so each column keeps its own field base. */
-typedef struct BattleEffectByteColumn {
-    u8 value;
-    u8 pad[BATTLE_EFFECT_STRIDE - 1];
-} BattleEffectByteColumn;
-
-ASSERT_SIZE(BattleEffectByteColumn, BATTLE_EFFECT_STRIDE);
-
 typedef struct BattleEffectTargetColumn {
     BattleEffectTarget target;
     u8                 pad[BATTLE_EFFECT_STRIDE - sizeof(BattleEffectTarget)];
@@ -420,7 +412,7 @@ extern u16 D_80036C00[256];
 /* The four scratch vectors the effect draws project their corners from; the flat name keeps the retail bytes, the scratchpad view does not. */
 
 /* Pointers to character-indexed archive ids, one pair per g_Battle.dragon_form. */
-extern u16*     D_800B499C[][2];
+extern u16*     g_BattleDragonArchives[26][2];
 extern Callback D_801F048C[];
 extern u8       D_801F0548[];
 extern Callback D_801F08C4[];

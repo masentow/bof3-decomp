@@ -18,8 +18,6 @@ extern u16         D_801F67BC[4];
 extern Callback    D_801F67C4[];
 /* D_801F67D8 */
 extern Callback    g_AreaModeHandlers[];
-/* D_801F67E0 */
-extern Callback    g_AreaStepHandlers[];
 /* D_801F67F0 */
 extern Callback    g_AreaSubStepHandlers[];
 extern u8          D_801F6800[]; /* one four-byte sprite cell per id: w, h, u0, v0 */
@@ -35,7 +33,8 @@ extern Callback        D_801F6894[];
 extern Callback        g_AreaStepGaugeHandlers[];
 
 /* sig-kept: the retail walk step tests the result unextended; the engine's s8 return adds an sll/sra. */
-s32 func_801A79A4(s32 handler_x, s32 handler_y);
+/* func_801A79A4 */
+s32 Area_TestStepHooks(s32 handler_x, s32 handler_y);
 
 /* func_801F35D0 */
 void Area_Update(void);

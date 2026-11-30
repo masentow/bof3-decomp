@@ -29,10 +29,8 @@
 #include "types.h"
 #include "sys/task.h"
 
-#define BATTLE_PANEL_BYTE_CELLS_SIZE 0x1E
-
 /* The signed stat modifier bytes an enemy battler carries from +0x108. */
-#define ENEMY_STAT_MULTIPLIER_COUNT  8
+#define ENEMY_STAT_MULTIPLIER_COUNT 8
 
 /* The enemy battler work record (stride 0x118 at 0x801EB630).
  *
@@ -44,11 +42,11 @@
  * those accesses. No reader names them yet, so they keep the address names. */
 
 /* Ask whether the battler's status word carries the flag, a STATUS_* value or a mask. */
-#define HAS_STATUS(battler, flag)    (((battler).chr.status & (flag)) != 0)
+#define HAS_STATUS(battler, flag)   (((battler).chr.status & (flag)) != 0)
 
 /* The active battler's row. Each battle overlay declares the active-battler
  * byte itself, so the macro expands where it is used. */
-#define BATTLE_ACTIVE_PARTY          (g_Game.members[g_Battle.active_battler])
+#define BATTLE_ACTIVE_PARTY         (g_Game.members[g_Battle.active_battler])
 
 /* The action a battler has queued: whom it targets, what type it is (examine 0, attack 1, defend 2, ability 4, item 5) and the ability or item id. */
 typedef enum BattleCommandType {
@@ -114,29 +112,6 @@ ASSERT_OFFSET(EncounterEnemy, id, 0x01);
 ASSERT_OFFSET(EncounterEnemy, pos, 0x04);
 ASSERT_SIZE(EncounterEnemy, 0x0C);
 
-/* One entry of the panel-owner table at 0x801ED9B0: the owner index, a second byte, and the panel id. */
-typedef struct PanelOwner {
-    u8  owner_index;
-    u8  unk_01;
-    u16 panel_id;
-} PanelOwner;
-
-ASSERT_OFFSET(PanelOwner, owner_index, 0x00);
-ASSERT_OFFSET(PanelOwner, panel_id, 0x02);
-ASSERT_SIZE(PanelOwner, 0x04);
-
-/* One entry of the selection table g_BattleSelections: the id battle/battle/03 tests
- * against 0xFFFF and battle/battle/15 reads, and the handler. 8 bytes. */
-typedef struct BattleSelection {
-    u16      id;
-    u16      unk_02;
-    Callback callback;
-} BattleSelection;
-
-ASSERT_OFFSET(BattleSelection, id, 0x00);
-ASSERT_OFFSET(BattleSelection, callback, 0x04);
-ASSERT_SIZE(BattleSelection, 0x08);
-
 /* One entry of the selection-type table at 0x801CA71C: a mask halfword and the rest of the 0x14-byte row, which battle/battle/15 reads byte by byte. */
 typedef struct BattleSelectionType {
     u16 mask;
@@ -178,7 +153,6 @@ ASSERT_SIZE(BattleTaskPick, 1);
 typedef union BattlerParam {
     u8 work; /* the byte of a task that is not an effect counter; each routine uses it for its own purpose */
     u8 tick; /* an effect's counter: the effect routines count it up or down and test it against a limit, zero or a flag bit */
-    u8 phase;
 } BattlerParam;
 
 ASSERT_SIZE(BattlerParam, 1);
@@ -194,11 +168,10 @@ typedef union BattleEffectTarget {
 
 ASSERT_SIZE(BattleEffectTarget, 0x4);
 
-/* The byte at +0x07 of an effect slot: what a damage number slot draws, the sound a hit slot plays, or the index of a sparkle. */
+/* The byte at +0x07 of an effect slot: what a damage number slot draws, or the sound a hit slot plays. */
 typedef union BattleEffectDetail {
     u8 label;
     u8 sound;
-    u8 index;
 } BattleEffectDetail;
 
 ASSERT_SIZE(BattleEffectDetail, 1);
@@ -344,14 +317,6 @@ typedef union ScreenCoord {
 
 ASSERT_SIZE(ScreenCoord, 0x2);
 
-/* The cell at +0x90 of a local work record: battle/battle/03 reads the halfword, and battle/battle/15 reads the low byte of it. */
-typedef union BattleLocalCell {
-    u16 half;
-    u8  value;
-} BattleLocalCell;
-
-ASSERT_SIZE(BattleLocalCell, 0x2);
-
 /* The cell at +0x0A of a battle panel task. battle/battle/03 reads it as the
  * selected battler slot (the row index is slot - 3) and battle/battle/15 reads it
  * as the panel's slide mode (0 moves the panel right), so the cell carries
@@ -381,59 +346,6 @@ ASSERT_OFFSET(BattlePanel, x_02, 0x02);
 ASSERT_OFFSET(BattlePanel, y_04, 0x04);
 ASSERT_OFFSET(BattlePanel, battler, 0x08);
 ASSERT_SIZE(BattlePanel, 0x24);
-
-/* The byte view of a battle panel task's +0x12 and +0x14 cells. battle/battle/15
- * reads those cells as bytes (Battle_DrawCommandList, Battle_DrawGeneList) and as
- * halfwords, so the cells keep two views. This view starts at the panel
- * task's base, so a unit that holds the panel pointer reads the bytes
- * through it. */
-typedef struct BattlePanelByteCells {
-    u8 pad_00[0x12];
-    u8 scale; /* +0x12 the box drawer's scale */
-    u8 pad_13[1];
-    u8 rows; /* +0x14 the rows the drawer draws */
-    u8 pad_15[0x09];
-} BattlePanelByteCells;
-
-ASSERT_OFFSET(BattlePanelByteCells, scale, 0x12);
-ASSERT_OFFSET(BattlePanelByteCells, rows, 0x14);
-ASSERT_SIZE(BattlePanelByteCells, BATTLE_PANEL_BYTE_CELLS_SIZE);
-
-/* The battle panel task at 0x80148648 (g_UIPanelCurrent).
- *
- * Both battle overlays read that one root through their own BattlePanelTask
- * declaration, and the shared MenuPanelTask in include/menu/panel.h holds the
- * same record. The battle reading names the cells the battle panel code uses;
- * the other overlays read the same bytes through MenuPanelTask.
- *
- * battle/battle/15 reads the first 0x0C bytes only, and reads the x and y cells
- * signed, because the panel slides to negative screen positions. */
-typedef struct BattlePanelTask {
-    u8                   unk_00[3]; /* +0x00 */
-    u8                   state;     /* +0x03 short-menu state word */
-    ScreenCoord          x;         /* +0x04 the panel x; battle/battle/15 reads it signed */
-    ScreenCoord          y;         /* +0x06 the panel y; battle/battle/15 reads it signed */
-    u8                   w;         /* +0x08 the frame width in tiles, as MenuPanelGauge.w */
-    u8                   h;         /* +0x09 the frame height in tiles, as MenuPanelGauge.h */
-    BattlePanelSelection selection; /* +0x0A the selected battler slot (MenuPanelGauge.slot), or the slide mode */
-    u8                   hp_bar;    /* +0x0B the HP bar length: enemy value * 0x37 / divisor, floored at 1 */
-    u8                   ap_bar;    /* +0x0C the AP bar length, as MenuPanelGauge.ap_bar */
-    u8                   cursor;    /* +0x0D cleared on panel entry; MenuPanelTask.flags */
-    u8                   pad_0E[4]; /* +0x0E .. +0x11 */
-    u16                  row_base;  /* +0x12 the panel list's first row (Battle_DrawCommandList) */
-    u16                  hp;        /* +0x14 copied from EnemyBattler.hp; the HP bar's numerator */
-    u8                   pad_16[6]; /* +0x16 .. +0x1B */
-    u16                  max_hp;    /* +0x1C copied from EnemyBattler.stats.max_hp; the HP bar's divisor */
-} BattlePanelTask;
-
-ASSERT_OFFSET(BattlePanelTask, state, 0x03);
-ASSERT_OFFSET(BattlePanelTask, x, 0x04);
-ASSERT_OFFSET(BattlePanelTask, y, 0x06);
-ASSERT_OFFSET(BattlePanelTask, selection, 0x0A);
-ASSERT_OFFSET(BattlePanelTask, row_base, 0x12);
-ASSERT_OFFSET(BattlePanelTask, hp, 0x14);
-ASSERT_OFFSET(BattlePanelTask, max_hp, 0x1C);
-ASSERT_SIZE(BattlePanelTask, 0x1E);
 
 /* The enemy script routine; mode 0, 1 or 2 selects the phase. */
 typedef void (*EnemyScriptCallback)(s32 mode);
@@ -495,8 +407,8 @@ typedef struct EnemyBattler {
     u8                  triggered_events; /* +0xE1 one bit per event packet already applied */
     s8                  panel_offset_x;   /* +0xE2 added to the panel's screen x, as the party's g_BattlePanelOffsets entry */
     s8                  panel_offset_y;   /* +0xE3 added to the panel's screen y */
-    EnemyScriptCallback unk_E4;
-    u16*                unk_E8;
+    EnemyScriptCallback script_handler;   /* +0xE4 the enemy script routine; mode 0, 1 or 2 selects the phase */
+    u16*                sound_ids;        /* +0xE8 the sound effect ids the script plays, read as Battle_PlayEnemySE(sound_ids[n]) */
     u8*                 script;
     u8                  unk_F0;
     u8                  unk_F1;
@@ -540,15 +452,15 @@ ASSERT_OFFSET(EnemyBattler, hp, 0x94);
 ASSERT_OFFSET(EnemyBattler, stats, 0xA0);
 ASSERT_OFFSET(EnemyBattler, base, 0xC0);
 ASSERT_OFFSET(EnemyBattler, type, 0xE0);
-ASSERT_OFFSET(EnemyBattler, unk_E8, 0xE8);
+ASSERT_OFFSET(EnemyBattler, sound_ids, 0xE8);
 ASSERT_OFFSET(EnemyBattler, turn, 0xF4);
 ASSERT_SIZE(EnemyBattler, 0x118);
 
 /* Point a boss enemy at its script, event handler and step table. */
-static inline void EnemyBattler_SetScript(EnemyBattler* enemy, u8* script, EnemyScriptCallback handler, u16* steps) {
-    enemy->script = script;
-    enemy->unk_E4 = handler;
-    enemy->unk_E8 = steps;
+static inline void EnemyBattler_SetScript(EnemyBattler* enemy, u8* script, EnemyScriptCallback handler, u16* sound_ids) {
+    enemy->script         = script;
+    enemy->script_handler = handler;
+    enemy->sound_ids      = sound_ids;
 }
 
 /* The type walk: `D_8014833A[i]` is the owner table's record `i` seen at +0x07
@@ -606,10 +518,9 @@ typedef struct FieldEntry {
 
 ASSERT_SIZE(FieldEntry, 0x08);
 
-/* The byte at +0x07: the palette fade slot the task allocated, or an index into the effect's tables. */
+/* The byte at +0x07: the palette fade slot the task allocated, or the routine's own use. */
 typedef union PartyMemberFade {
     u8 slot;
-    u8 index;
     u8 work; /* neither: the routine's own use */
 } PartyMemberFade;
 
@@ -1068,7 +979,7 @@ typedef struct BattleState {
     /* 0x0B */ u8                unk_0B;
     /* 0x0C */ u8                scroll_dir;
     /* 0x0D */ u8                boss_flags;
-    /* 0x0E */ u8                unk_0E;
+    /* 0x0E */ u8                member_index;
     /* 0x0F */ u8                selection_latch;
     /* 0x10 */ u8                party_count;
     /* 0x11 */ u8                living_party_count;
@@ -1078,7 +989,10 @@ typedef struct BattleState {
     /* 0x15 */ u8                unk_15[7];
     /* 0x1C */ u8                panel_widths[7];
     /* 0x23 */ u8                command_count;
-    /* 0x24 */ u8                unk_24[8];
+    /* 0x24 */ u8                blink_down;
+    /* 0x25 */ u8                unk_25[3];
+    /* 0x28 */ u8                blink;
+    /* 0x29 */ u8                unk_29[3];
     /* 0x2C */ u8                turn_order[11];
     /* 0x37 */ u8                unk_37[11];
     /* 0x42 */ u8                turn_cursor;
@@ -1104,17 +1018,20 @@ typedef struct BattleState {
     /* 0xD2 */ u16               level;       /* the victory level-up panel: the level of the cursor character */
     /* 0xD4 */ u16               level_shown; /* that level plus Battle_GetLevelUpGain(column, 0), the number the panel prints */
     /* 0xD6 */ u8                unk_D6[8];
-    /* 0xDE */ u16               unk_DE; /* boss055 reads the script index here; boss001 counts frames in it */
+    /* 0xDE */ u16               work; /* boss055 reads the script index here; boss001 counts frames in it */
     /* 0xE0 */ u16               action_id;
     /* 0xE2 */ u8                unk_E2[2];
     /* 0xE4 */ u8                genes[3];
     /* 0xE7 */ u8                gene_count;
-    /* 0xE8 */ u8                unk_E8;
+    /* 0xE8 */ u8                ap_cost;
     /* 0xE9 */ u8                dragon_form;
-    /* 0xEA */ u8                unk_EA[4];
+    /* 0xEA */ u8                last_battler;
+    /* 0xEB */ u8                last_target;
+    /* 0xEC */ u8                unk_EC;
+    /* 0xED */ u8                last_action;
     /* 0xEE */ u8                action_lock;
-    /* 0xEF */ u8                unk_EF;
-    /* 0xF0 */ u32               unk_F0;
+    /* 0xEF */ u8                saved_party_count;
+    /* 0xF0 */ u32               round;
     /* 0xF4 */ u8                unk_F4[4];
     /* 0xF8 */ u16               pending_status;
     /* 0xFA */ u8                unk_FA[6];

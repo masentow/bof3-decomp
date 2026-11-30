@@ -33,7 +33,7 @@ ASSERT_OFFSET(AreaZombieDragonWork, vertices, 0x7A8);
 /* The cell the party leader's choice commits and the bit the event sets. */
 extern s16 D_80147B26[];
 
-/* A map cell and a facing: the spots the leader stands on to pick a branch (func_801F4414). */
+/* A map cell and a facing: the spots the leader stands on to pick a branch (Area_ZombieDragonPlaceScene). */
 typedef struct AreaFacingCell {
     u8 x;
     u8 y;
@@ -74,8 +74,6 @@ extern u8       g_AreaZombieDragonShardsModeHandlers[];
 extern Callback D_801F56F4[];
 /* D_801F56FC */
 extern u8       g_AreaZombieDragonDiscModeHandlers[];
-/* D_801F5718 */
-extern u8       g_AreaStepHandlers[];
 /* D_801F63C4 */
 extern u8       g_AreaSubStepHandlers[];
 extern Pos2     D_801F63DC[];

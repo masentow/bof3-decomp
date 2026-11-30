@@ -15,7 +15,7 @@ MATCH static void BMagic_AccessionInit(void) {
 
     func_800A68A4();
     g_BattleMessageState = 1;
-    text                 = UI_MessageGetText(D_800B4C90[g_Battle.dragon_form]);
+    text                 = UI_MessageGetText(g_DragonFormMessageIds[g_Battle.dragon_form]);
     SYS_CopyString(D_80149298, text, 8);
     func_801DE560(1, 1, 0, 60, D_80149298);
     if (g_Battle.dragon_form == 3 || g_Battle.dragon_form == DRAGON_FORM_TIAMAT || g_Battle.dragon_form == DRAGON_FORM_MAMMOTH) {
@@ -97,9 +97,9 @@ MATCH static void BMagic_AccessionSoloLoad(void) {
 
     if (SELF(PartyMember)->param.tick == 1) {
         if (g_BattleEffectBattler->facing < 2) {
-            archive_id = D_800B499C[g_Battle.dragon_form][0][g_EmiLoadedCharacterIndex];
+            archive_id = g_BattleDragonArchives[g_Battle.dragon_form][0][g_EmiLoadedCharacterIndex];
         } else {
-            archive_id = D_800B499C[g_Battle.dragon_form][1][g_EmiLoadedCharacterIndex];
+            archive_id = g_BattleDragonArchives[g_Battle.dragon_form][1][g_EmiLoadedCharacterIndex];
         }
         EMI_ArchiveLoad(archive_id);
         SELF(PartyMember)->sub.step += 1;
@@ -113,7 +113,7 @@ MATCH static void BMagic_AccessionSoloShow(void) {
 
     if (EMI_IsReady()) {
         if (g_Battle.flags & BATTLE_STATE_OVER) {
-            if (g_Battle.unk_EA[0] == g_Battle.active_battler) {
+            if (g_Battle.last_battler == g_Battle.active_battler) {
                 g_Battle.flags &= ~BATTLE_STATE_OVER;
             }
         }
@@ -164,9 +164,9 @@ MATCH static void BMagic_AccessionMergeLoad(void) {
             g_Game.members[i].header.flags |= PARTY_MEMBER_FLAG_HANDLER_BUSY;
         }
         if (g_BattleEffectBattler->facing < 2) {
-            archive_id = D_800B499C[g_Battle.dragon_form][0][0];
+            archive_id = g_BattleDragonArchives[g_Battle.dragon_form][0][0];
         } else {
-            archive_id = D_800B499C[g_Battle.dragon_form][1][0];
+            archive_id = g_BattleDragonArchives[g_Battle.dragon_form][1][0];
         }
         EMI_ArchiveLoad(archive_id);
         SELF(PartyMember)->sub.step += 1;
@@ -208,7 +208,7 @@ MATCH static void BMagic_AccessionMerge(void) {
     g_Game.members[2].header.flags     = 0;
     g_Battle.active_battler            = 0;
     g_Battle.flags |= BATTLE_STATE_RELOAD_PARTY;
-    g_Battle.unk_EF             = g_Battle.party_count;
+    g_Battle.saved_party_count  = g_Battle.party_count;
     g_Battle.party_count        = 1;
     g_Battle.living_party_count = 1;
     for (i = 0; i < BATTLE_PARTY_CHARACTERS_COUNT; i++) {

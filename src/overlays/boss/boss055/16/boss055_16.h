@@ -10,7 +10,7 @@
 
 #include "overlays/battle/battle.h"
 
-/* The ten script ids a phase starts, picked by g_Battle.unk_DE. */
+/* The ten script ids a phase starts, picked by g_Battle.work. */
 typedef union Boss055ScriptIds {
     s8 id[10];
     u8 byte[10];
@@ -32,7 +32,7 @@ extern u8               D_800C352C[];
 extern Callback         D_800C35AC[];
 extern Callback         D_800C35B4[];
 extern Callback         D_800C35CC[];
-extern Callback         D_800C35F8[];
+extern Callback         g_BossEffectModeHandlers[];
 /* D_801EB630 */
 
 u8 Battle_IsEnemyBlocked(void);

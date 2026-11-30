@@ -36,7 +36,7 @@ MATCH void func_800C1950(void) {
     timer                        = SELF(PartyMember)->arg.count - 1;
     SELF(PartyMember)->arg.count = timer;
     if (!timer) {
-        Battle_PlayEnemySE(*g_BattleCurrentEnemy->unk_E8);
+        Battle_PlayEnemySE(*g_BattleCurrentEnemy->sound_ids);
     }
     if (func_801E30F8() != 0) {
         index                               = Battle_AllocEffect(3, 2) & BYTE_MASK;
@@ -57,10 +57,10 @@ MATCH static void Boss_RunStep2(void) {
 }
 
 MATCH void func_800C1A54(void) {
-    u8* value = (u8*)&g_Battle.target_selector;
+    u8* selector = (u8*)&g_Battle.target_selector;
 
     Script_Select(2);
-    *value = 0x80;
+    *selector = 0x80;
     Battle_MarkDamaged(0x80);
     SELF(Actor)->header.step++;
 }

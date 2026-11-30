@@ -41,7 +41,7 @@ MATCH static void func_800C1980(void) {
     PartyMember* member;
 
     if (--SELF(PartyMember)->arg.count == 0) {
-        Battle_PlayEnemySE(*g_BattleCurrentEnemy->unk_E8);
+        Battle_PlayEnemySE(*g_BattleCurrentEnemy->sound_ids);
     }
     SELF(PartyMember)->pos.x.fixed += SELF(PartyMember)->work[0];
     if (SELF(PartyMember)->pos.x.fixed == SELF(PartyMember)->work[3]) {
@@ -64,7 +64,7 @@ MATCH static void func_800C1A98(void) {
     Actor* work = SELF(Actor);
 
     work->pos.x.fixed -= work->vel.x;
-    if (work->pos.x.fixed == work->unk_18) {
+    if (work->pos.x.fixed == work->vars[0]) {
         work->header.step++;
     }
     func_801E30F8();
@@ -185,8 +185,8 @@ MATCH static void Boss_RunModeEnemy3(void) {
 #include "overlays/boss/shared/Boss_RunSubStep.h"
 
 MATCH static void func_800C1F44(void) {
-    SELF(Actor)->param.unk_0B = 0;
-    SELF(Actor)->timer        = 0;
+    SELF(Actor)->param.value = 0;
+    SELF(Actor)->timer       = 0;
     Script_Select(1);
     Script_AnimStepLoop();
     Area_AddActor();

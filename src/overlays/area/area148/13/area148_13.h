@@ -23,12 +23,10 @@ extern u8      D_801F4FC4[];
 
 /* The part words Area_Update passes to Area_ApplyTileToQuad, one per unk_32 row;
  * the two low bytes of the first word scale the two floor-part quads it draws. */
-extern u32      D_801F5018[];
-extern u8       D_801F5018_U8[];
-/* D_801F5024 */
-extern Callback g_AreaStepHandlers[];
+extern u32 D_801F5018[];
+extern u8  D_801F5018_U8[];
 
-/* The three part quads func_801F37B8 draws: their vertex offsets, the scroll
+/* The three part quads Area_LiftBeamDraw draws: their vertex offsets, the scroll
  * factors of each direction, and the texture word of each mode. */
 extern u8                  D_801F5034[];
 extern u16                 D_801F5038[][4][3];
@@ -45,7 +43,9 @@ extern s8                  g_PartyTrailStep[10][2];
 extern s8                  g_PartyTrailOffset[32][2];
 
 /* The setup step the selector enters. */
-void func_801F37B8(s32 mode, s32 value);
+/* Area_LiftBeamDraw */
+/* func_801F37B8 */
+void Area_LiftBeamDraw(s32 mode, s32 value);
 
 extern SceneTrigger D_801F615C[];
 

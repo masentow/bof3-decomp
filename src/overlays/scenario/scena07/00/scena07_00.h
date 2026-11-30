@@ -12,8 +12,6 @@ void            func_801F3C3C(s32 value);
 void            Scene_RunActorEvent(void);
 extern u16      D_800E4C1E;
 extern s8       D_80144EC0;
-/* D_801FDD3C */
-extern Callback g_SceneActorStepHandlers[];
 extern Callback D_801FDD48[];
 extern Callback D_801FDD50[];
 extern Callback D_801FDD70[];
@@ -58,10 +56,6 @@ extern u8              D_801FDD7C[];
 extern u8              D_801FDD84[];
 extern u8              D_801FDD9C[];
 extern u8              D_801FDDA4[];
-/* D_801FDE10 */
-extern Callback        g_SceneFrameHandlers[];
-/* D_801FDE1C */
-extern Callback        g_SceneStateHandlers[];
 extern SceneTimerSpawn D_801FDE40[12];
 extern u8              D_801FDE88[4];
 extern u8              D_801FDE8C[];
@@ -136,11 +130,12 @@ extern s32                 D_800E81D8;
 extern s32                 D_800E81DC;
 extern s32                 D_800E81E0;
 extern Scena07BurstBuffer* D_801FDFC0;
-void                       func_801F9330(Scena07BurstBuffer* buffer);
+/* func_801F9330 */
+void                       Scene_DrawBurstRings(Scena07BurstBuffer* buffer);
 
-/* The burst rotation step func_801F7960 and func_801F7C9C share. Every change must keep both members matching. */
+/* The burst rotation step Scene_TurnBurstRight and Scene_TurnBurstLeft share. Every change must keep both members matching. */
 static inline void Scene_TurnBurst(s32 step) {
-    func_801F9330(D_801FDFC0);
+    Scene_DrawBurstRings(D_801FDFC0);
     if (SELF(Actor)->vel.x >= 9) {
         D_801FDFC0->angle += step;
     }
@@ -173,7 +168,7 @@ extern u8 D_801FDFC8;
 /* The panel's trail in the work memory: 32 points of 0x18 bytes. kept: a folded constant, so a symbol cannot replace it without growing every panel step. */
 #define SCENA07_TRAIL (&SCENE_SPHERE_WORK->panel_trail)
 
-/* The panel fade step func_801F72E0 and func_801F80F0 share. Every change must keep both members matching. */
+/* The panel fade step Scene_PanelFadeStep and func_801F80F0 share. Every change must keep both members matching. */
 #define SCENA07_PANEL_FADE_STEP()    \
     Trail_Update(SCENA07_TRAIL);     \
     Trail_Draw(SCENA07_TRAIL);       \
@@ -182,7 +177,7 @@ extern u8 D_801FDFC8;
         SELF(Actor)->header.step++;  \
     }
 
-/* The panel brighten step func_801F724C and func_801F805C share. Every change must keep both members matching. */
+/* The panel brighten step Scene_PanelBrightenStep and func_801F805C share. Every change must keep both members matching. */
 #define SCENA07_PANEL_BRIGHTEN_STEP() \
     Trail_Update(SCENA07_TRAIL);      \
     Trail_Draw(SCENA07_TRAIL);        \

@@ -18,7 +18,8 @@ MATCH void Area_DeisBurstDrawShards(void) {
     AREA_DRAW_SLOT_RECORDS(func_801F5580);
 }
 
-MATCH static void func_801F59F4(void) {
+/* func_801F59F4 */
+MATCH static void Area_AnswerSetFlag9(void) {
     MESSAGE_REQUEST_CLEAR();
     SYS_SetFlag(D_8014554C, 9);
     if (MENU_SELECTION_IDLE()) {
@@ -29,12 +30,12 @@ MATCH static void func_801F59F4(void) {
     }
 }
 
-/* func_801F5A68 */
+/* Area_AnswerMasterSubStep3 */
 MATCH static void Area_AnswerMasterSubStep3(void) {
     WORLD_END_ANSWER_MESSAGE(3);
 }
 
-/* func_801F5A98 */
+/* Area_AnswerMasterSubStep5 */
 MATCH static void Area_AnswerMasterSubStep5(void) {
     WORLD_END_ANSWER_MESSAGE(5);
 }
@@ -85,7 +86,8 @@ MATCH static void Area_DeisInitCells(void) {
     }
 }
 
-MATCH void func_801F5E1C(void) {
+/* func_801F5E1C */
+MATCH void Area_ChangeAreaEvent(void) {
     s8* flag;
 
     flag = &g_SceneEventState.step;

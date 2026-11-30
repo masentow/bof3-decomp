@@ -93,6 +93,41 @@ typedef struct DropChances {
 
 ASSERT_SIZE(DropChances, 0x8);
 
+/* The two bevels of each window frame Battle_DrawFrameBevel draws, top then bottom. The frame's window tile is two
+ * pixels wider than its bevel (D_801EAE50). */
+typedef enum BattleBevel {
+    BATTLE_BEVEL_0_TOP = 0, /* no caller in the image; window tiles 0 and 2 are 105 wide */
+    BATTLE_BEVEL_0_BOTTOM,
+    BATTLE_BEVEL_ENEMY_TOP, /* the enemy panel and the enemy name panel, window tile 8 */
+    BATTLE_BEVEL_ENEMY_BOTTOM,
+    BATTLE_BEVEL_SMALL_TOP, /* Battle_DrawSmallPanelFrame, window tile 6 */
+    BATTLE_BEVEL_SMALL_BOTTOM,
+    BATTLE_BEVEL_EVENT_TOP, /* Battle_DrawEventPanelFrame, window tile 10 */
+    BATTLE_BEVEL_EVENT_BOTTOM,
+    BATTLE_BEVEL_MESSAGE_TOP, /* Battle_DrawMessagePanelFrame, window tile 3 */
+    BATTLE_BEVEL_MESSAGE_BOTTOM,
+    BATTLE_BEVEL_LABEL_TOP, /* the panels of D_801EAEE8, window tile 5 */
+    BATTLE_BEVEL_LABEL_BOTTOM,
+    BATTLE_BEVEL_PARTY_1_TOP, /* the party panel for one member, window tile 14; each member adds a frame */
+    BATTLE_BEVEL_PARTY_1_BOTTOM,
+    BATTLE_BEVEL_PARTY_2_TOP,
+    BATTLE_BEVEL_PARTY_2_BOTTOM,
+    BATTLE_BEVEL_PARTY_3_TOP,
+    BATTLE_BEVEL_PARTY_3_BOTTOM,
+    BATTLE_BEVEL_COUNT,
+} BattleBevel;
+
+/* One edge of a frame (Battle_DrawFrameBevel): the four vertices of its quad as offsets from the panel origin, in
+ * the order setXY4 takes them. */
+typedef struct BattleFrameBevel {
+    Pos2 top_left;
+    Pos2 top_right;
+    Pos2 bottom_left;
+    Pos2 bottom_right;
+} BattleFrameBevel;
+
+ASSERT_SIZE(BattleFrameBevel, 0x10);
+
 /* The battle panel entries; BattlePanel is in battle/records.h. */
 /* The battle mode byte 0x801462E0 selects one of these six handlers, copied to
  * the stack from 0x801D0C04. */
@@ -146,8 +181,6 @@ typedef struct {
 extern u8              D_1F800002;
 extern u16*            D_800B4A64;
 extern u16*            D_800B4A68;
-extern u8              D_800B51F8[];
-extern void*           D_800B6178[];
 /* D_800B65F8 */
 extern BattleSelection g_BattleSelections[];
 /* D_80143F00 */
@@ -288,7 +321,7 @@ extern Callback                        g_BattleResultDefeatStepHandlers[];
 extern Callback                        g_BattleResultReloadStepHandlers[];
 /* D_801EAD20 */
 extern Callback                        g_BattleResultWriteBackStepHandlers[];
-extern s16                             D_801EAD30[]; /* Eight signed vertex offsets per shape, 0x10 bytes a shape. */
+extern BattleFrameBevel                g_BattleFrameBevels[BATTLE_BEVEL_COUNT / 2][2];
 extern u16                             D_801EAE50[];
 extern u16                             D_801EAE52[];
 /* D_801EAE94 */
@@ -641,7 +674,7 @@ void               Battle_DrawDamageLabel(s32 x, s32 y, s32 palette, s32 label);
 void               Battle_DrawDimOverlay(void);
 /* func_801D99AC */
 void               Battle_DrawFadeTile(s16 x, s16 y, u8 size_index);
-void               Battle_DrawPanelShape(s16 x, s16 y, s32 shape_index, s32 shade);
+void               Battle_DrawFrameBevel(s16 x, s16 y, s32 shape_index, s32 shade);
 void               Battle_DrawWindowTile(s16 x, s16 y, u8 template_index, u8 shade);
 void               func_801EA59C(u8* counter, s16* budget_max, u32 unused_a, u32 unused_b, s16* share, u8* budget, s16* step, u8* clear_flag);
 /* func_801D9DBC */
@@ -667,11 +700,14 @@ u8                 Battle_CanBattlerAct(u32 battler_index);
 u32                Battle_ApplyDamage(u8 attacker_slot, u8 target_slot);
 /* func_801DCEF8 */
 void               Battle_SetPoisonDamage(u32 battler_index);
-void               func_801DD08C(void);
-void               func_801DD29C(void);
+/* func_801DD08C */
+void               Battle_CopyCharactersToMembers(void);
+/* func_801DD29C */
+void               Battle_QueueAttackCommands(void);
 void               func_801DD3CC(PartyMember* work);
 u8                 Battle_CanPartyReprisal(void);
-void               func_801DD800(void);
+/* func_801DD800 */
+void               Battle_UpdateBlink(void);
 /* func_801DD8AC */
 void               Battle_SaveMemberStats(u32 battler_index);
 void               Battle_SpawnActorEffects(void);
@@ -1116,7 +1152,7 @@ static inline void BattleSetEnding(u32 value) {
 }
 
 /* Draw the battle panel frame, its two glyphs and the horizontal rails. */
-static inline void BattleDrawPanelFrame(s32 x, s32 y, s32 type, s32 glyph0, s32 glyph1, s32 width) {
+static inline void BattleDrawPanelFrame(s32 x, s32 y, s32 type, s32 bevel, s32 width) {
     u16 color;
     u8  r;
     u8  g;
@@ -1129,8 +1165,8 @@ static inline void BattleDrawPanelFrame(s32 x, s32 y, s32 type, s32 glyph0, s32 
     g     = PSX_COLOR_G(color) << 3;
     b     = PSX_COLOR_B(color) << 3;
     Battle_DrawWindowTile((s16)x, (s16)(y + 2), type, 1);
-    Battle_DrawPanelShape((s16)x, (s16)y, glyph0, 1);
-    Battle_DrawPanelShape((s16)x, (s16)(y + 0x11), glyph1, 1);
+    Battle_DrawFrameBevel((s16)x, (s16)y, bevel, 1);
+    Battle_DrawFrameBevel((s16)x, (s16)(y + 0x11), bevel + 1, 1);
     Battle_DrawPanelLine((s16)(x + 2), (s16)(y + 2), (s16)(x + width), (s16)(y + 2), r, g, b);
     Battle_DrawPanelLine((s16)(x + 2), (s16)(y + 3), (s16)(x + 2), (s16)(y + 0x10), r, g, b);
     Battle_DrawBlendedLine((s16)(x + width), (s16)(y + 2), (s16)(x + width), (s16)(y + 0x10), r, g, b);

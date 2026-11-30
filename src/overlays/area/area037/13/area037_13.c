@@ -8,15 +8,15 @@ MATCH void func_801F2C04(void) {
     u8     cell_index;
 
     if (SELF(Actor)->header.step == 0) {
-        SELF(Actor)->param.unk_0B = COORD_INT(SELF(Actor)->pos.x);
-        work                      = SELF(Actor);
-        work->pos.x.fixed         = ((D_801F3B34[work->param.unk_0B] - 0x80) << 7) + 0x38;
-        work->pos.y.fixed         = (D_801F3B38[work->param.unk_0B] - 0x80) << 7;
-        work->pos.z.fixed         = D_801F3B3C[work->param.unk_0B];
+        SELF(Actor)->param.value = COORD_INT(SELF(Actor)->pos.x);
+        work                     = SELF(Actor);
+        work->pos.x.fixed        = ((D_801F3B34[work->param.value] - 0x80) << 7) + 0x38;
+        work->pos.y.fixed        = (D_801F3B38[work->param.value] - 0x80) << 7;
+        work->pos.z.fixed        = D_801F3B3C[work->param.value];
         work->header.step += 1;
     }
     if (g_AreaDrawFlags & 0x4) {
-        cell_index = SELF(Actor)->param.unk_0B;
+        cell_index = SELF(Actor)->param.value;
         dx         = COORD_INT(g_AreaCamera.scroll_x) + 6;
         dx -= D_801F3B34[cell_index];
         if (ABS(dx) < 0xB) {
@@ -140,12 +140,12 @@ MATCH static void Area_AnswerFollowMe(void) {
     WORLD_ARM_ANSWER_MESSAGE_IDLE(MSG_AREA037_FOLLOW_ME, MSG_AREA037_DECLINED_COME_BACK);
 }
 
-/* func_801F34A8 */
+/* Area_RingSlotsStart */
 MATCH static void Area_AnswerMasterSubStep3(void) {
     WORLD_END_ANSWER_MESSAGE(3);
 }
 
-/* func_801F34D8 */
+/* Area_StepSceneModes */
 MATCH static void Area_AnswerMasterSubStep5(void) {
     WORLD_END_ANSWER_MESSAGE(5);
 }

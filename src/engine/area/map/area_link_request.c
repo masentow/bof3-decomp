@@ -1,6 +1,15 @@
 /* The area link request at a cell and the checks that follow it. */
 #include "engine/game/00/game_00.h"
 
+typedef struct {
+    u8                 pad_00[0x20]; /* 0x00-0x1F */
+    GameLocale*        entries;      /* 0x20 */
+    GameLocaleChoice** keys;         /* 0x24 */
+    u8*                counts;       /* 0x28 */
+    u8                 pad_2C[4];    /* 0x2C-0x2F */
+    u8                 outer;        /* 0x30 */
+} GameLocaleBank;
+
 /* Finds the area link at a map cell and makes its destination the pending area change; true when none. */
 /* func_801A0048 */
 MATCH bool Area_RequestLinkAtCell(s32 cell_x, s32 cell_y) {
@@ -49,7 +58,7 @@ MATCH bool Area_RequestLinkAtCell(s32 cell_x, s32 cell_y) {
             }
             g_ScratchPad.cells.bytes[1] = (g_GameEntryFacing >> 4) & 7;
             g_GameEntryFacing &= 0x8F;
-            func_801A02E8();
+            Area_PickEntryRequestType();
             func_801A0380(D_80143F16, D_80143F1A, g_GameEntryAreaId);
             return false;
         }
@@ -57,7 +66,8 @@ MATCH bool Area_RequestLinkAtCell(s32 cell_x, s32 cell_y) {
     return true;
 }
 
-MATCH void func_801A02E8(void) {
+/* func_801A02E8 */
+MATCH void Area_PickEntryRequestType(void) {
     u16* seed;
     s32  i;
 

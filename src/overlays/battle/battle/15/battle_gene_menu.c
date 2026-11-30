@@ -2,14 +2,14 @@
 #include "battle_15.h"
 
 static void Battle_SetGeneCount(void);
-static bool func_800A4FD8(void);
-static bool func_800A5D00(void);
-static u8   func_800A6C2C(void);
-static void func_800A7C14(u8 slot);
-static void func_800A6E14(u8 value);
-static u8   func_800A6D84(void);
-static bool func_800A6CF8(u8 selection_id, u8 column_index);
-static u8   func_800A805C(void);
+static bool Battle_CanPayLeftGeneRow(void);
+static bool Battle_CanPayRightGeneRow(void);
+static u8   Battle_PickGeneFormRow(void);
+static void Battle_ApplyFormStats(u8 slot);
+static void Battle_RebuildFormAffinities(u8 value);
+static u8   Battle_PickFusionFormation(void);
+static bool Battle_CheckGeneSlotFree(u8 selection_id, u8 column_index);
+static u8   Battle_PickFormation(void);
 static s32  Battle_AppendComboIds(u8 combination, u8 count);
 static bool Battle_HasGene(u8 selection_id);
 
@@ -140,24 +140,24 @@ MATCH void Battle_GeneChoicePick(void) {
  */
 /* func_800A4AD0 */
 MATCH void Battle_GeneChoiceEnter(void) {
-    u8 value = g_BattleSelection;
+    u8 selection = g_BattleSelection;
 
     g_Battle.ui_mode            = 0;
     g_Battle.cursor.panel_entry = 0;
-    g_Battle.ui_step            = value + 3;
-    g_Battle.selection          = value | BATTLE_SELECTION_ACTIVE;
+    g_Battle.ui_step            = selection + 3;
+    g_Battle.selection          = selection | BATTLE_SELECTION_ACTIVE;
 }
 
 /* Sets g_UIPanelTasks[21].state to 2 and increments g_Battle.ui_mode. */
 /* func_800A4B08 */
 MATCH void Battle_GeneChoiceClose(void) {
     u8* counter;
-    u8  value;
+    u8  mode;
 
     counter                  = (u8*)&g_Battle.ui_mode;
-    value                    = *counter;
+    mode                     = *counter;
     g_UIPanelTasks[21].state = 2;
-    *counter                 = value + 1;
+    *counter                 = mode + 1;
 }
 
 /* func_800A4B2C */
@@ -258,7 +258,7 @@ MATCH void Battle_GeneLeftListPick(void) {
         return;
     }
     if (pad & g_InputMasks[BATTLE_INPUT_CONFIRM]) {
-        if (func_800A4FD8() & BYTE_MASK) {
+        if (Battle_CanPayLeftGeneRow() & BYTE_MASK) {
             SND_SEPlay(EMI_SE_ID(SND_BANK_COMMON, 4));
             g_Battle.ui_mode = 5;
             return;
@@ -322,9 +322,10 @@ MATCH void Battle_GeneLeftListPick(void) {
 }
 
 /* Four-byte battle slot entries: the gate byte at +0x03 skips the entry, the three
- * slot bytes at +0x00..+0x02 index the D_800B4C7C value table. */
+ * slot bytes at +0x00..+0x02 index the g_GeneApCosts value table. */
 
-MATCH static bool func_800A4FD8(void) {
+/* func_800A4FD8 */
+MATCH static bool Battle_CanPayLeftGeneRow(void) {
     s32 entry_index;
     u32 sum;
     u8  slot_01;
@@ -334,14 +335,14 @@ MATCH static bool func_800A4FD8(void) {
     if (g_BattleTargetRows[entry_index].gate_03 == GAME_NONE) {
         return 0;
     }
-    sum     = D_800B4C7C[g_BattleTargetRows[entry_index].slot_00];
+    sum     = g_GeneApCosts[g_BattleTargetRows[entry_index].slot_00];
     slot_01 = g_BattleTargetRows[entry_index].slot_01;
     if (slot_01 != GAME_NONE) {
-        sum += D_800B4C7C[slot_01];
+        sum += g_GeneApCosts[slot_01];
     }
     slot_02 = g_BattleTargetRows[entry_index].slot_02;
     if (slot_02 != GAME_NONE) {
-        sum += D_800B4C7C[slot_02];
+        sum += g_GeneApCosts[slot_02];
     }
     return g_Game.members[g_BattleMessageSlot[5]].chr.ap >= (sum & BYTE_MASK);
 }
@@ -428,13 +429,13 @@ MATCH void Battle_RunGeneGrid(void) {
 /* func_800A5300 */
 MATCH void Battle_GeneGridBegin(void) {
     u8* counter;
-    u8  value;
+    u8  mode;
 
     counter                  = (u8*)&g_Battle.ui_mode;
     g_UIPanelTasks[17].state = 2;
-    value                    = *counter;
+    mode                     = *counter;
     g_BattleMessageState     = 1;
-    *counter                 = value + 1;
+    *counter                 = mode + 1;
 }
 
 /* The Accession gene grid and the most genes one transformation combines. */
@@ -688,7 +689,7 @@ MATCH void Battle_GeneRightListPick(void) {
         return;
     }
     if (pad_bits & g_InputMasks[BATTLE_INPUT_CONFIRM]) {
-        if (func_800A5D00() & BYTE_MASK) {
+        if (Battle_CanPayRightGeneRow() & BYTE_MASK) {
             SND_SEPlay(EMI_SE_ID(SND_BANK_COMMON, 4));
             g_Battle.ui_mode = 5;
             return;
@@ -743,9 +744,10 @@ MATCH void Battle_GeneRightListPick(void) {
 }
 
 /* Four-byte battle slot entries: the gate byte at +0x03 skips the entry, the three
- * slot bytes at +0x00..+0x02 index the D_800B4C7C value table. */
+ * slot bytes at +0x00..+0x02 index the g_GeneApCosts value table. */
 
-MATCH static bool func_800A5D00(void) {
+/* func_800A5D00 */
+MATCH static bool Battle_CanPayRightGeneRow(void) {
     s32 entry_index;
     u32 sum;
     u8  slot_01;
@@ -757,14 +759,14 @@ MATCH static bool func_800A5D00(void) {
     if (D_80145518[entry_index].gate_03 == GAME_NONE) {
         return 0;
     }
-    sum     = D_800B4C7C[D_80145518[entry_index].slot_00];
+    sum     = g_GeneApCosts[D_80145518[entry_index].slot_00];
     slot_01 = D_80145518[entry_index].slot_01;
     if (slot_01 != GAME_NONE) {
-        sum += D_800B4C7C[slot_01];
+        sum += g_GeneApCosts[slot_01];
     }
     slot_02 = D_80145518[entry_index].slot_02;
     if (slot_02 != GAME_NONE) {
-        sum += D_800B4C7C[slot_02];
+        sum += g_GeneApCosts[slot_02];
     }
     return g_Game.members[g_BattleMessageSlot[5]].chr.ap >= (sum & BYTE_MASK);
 }
@@ -997,7 +999,7 @@ MATCH static void Battle_GeneEditConfirmPrompt(void) {
 }
 
 /* Four-byte battle slot rows: the gate byte at +0x03 skips the row, the three
- * slot bytes at +0x00..+0x02 index the D_800B4C7C value table. */
+ * slot bytes at +0x00..+0x02 index the g_GeneApCosts value table. */
 
 MATCH static void Battle_GeneEditCopyRow(void) {
     u8* counter = (u8*)&g_Battle.ui_mode;
@@ -1130,9 +1132,9 @@ MATCH void func_800A68A4(void) {
     D_800B6F58                                               = 0;
     D_800B6F5C                                               = 0;
     g_Game.members[index].u.turn.action_flags.volatile_value = flags | BATTLER_ACTION_DRAGON_FORM;
-    slot                                                     = func_800A6C2C();
+    slot                                                     = Battle_PickGeneFormRow();
     if (slot != GAME_NONE) {
-        func_800A7C14(slot);
+        Battle_ApplyFormStats(slot);
         D_800B6F58 = slot + 4;
         if ((u8)(slot + 4) == DRAGON_FORM_BERSERK_KAISER) {
             g_Game.members[*battler].u.turn.action_flags.value |= BATTLER_ACTION_DRAGON_FORM_BERSERK;
@@ -1144,7 +1146,7 @@ MATCH void func_800A68A4(void) {
             g_Game.members[*battler].u.turn.action_flags.value |= BATTLER_ACTION_DRAGON_FORM_CONTROLLED;
         }
     } else {
-        func_800A6E14(0xFF);
+        Battle_RebuildFormAffinities(0xFF);
     }
     i = 5;
     for (; i != 0; i--) {
@@ -1166,27 +1168,28 @@ MATCH void func_800A68A4(void) {
 }
 
 /* picks the dragon form row whose three gene slots are all free:
- * func_800A6CF8 reports a slot as free while its gene is the 0xFF wildcard or
+ * Battle_CheckGeneSlotFree reports a slot as free while its gene is the 0xFF wildcard or
  * already one of the party's, and the first row that passes every slot copies
  * D_800B4D4C's companion gene into BATTLE_DRAGON_COMPANION and returns the row.
- * Row 6 asks func_800A6D84 for the battle formation first and returns its
+ * Row 6 asks Battle_PickFusionFormation for the battle formation first and returns its
  * pick when it has one; 0xFF means no row qualified.
  */
-MATCH static u8 func_800A6C2C(void) {
+/* func_800A6C2C */
+MATCH static u8 Battle_PickGeneFormRow(void) {
     u8 row;
     u8 slot;
     u8 pick;
 
     for (row = 0; row < COMBATANT_COUNT; row++) {
         if (row == 6) {
-            pick = func_800A6D84() & BYTE_MASK;
+            pick = Battle_PickFusionFormation() & BYTE_MASK;
             if (pick != 0) {
                 return pick;
             }
             row++;
         }
         for (slot = 0; slot < BATTLE_PARTY_CHARACTERS_COUNT; slot++) {
-            if ((func_800A6CF8(row, slot) & BYTE_MASK) == 0) {
+            if ((Battle_CheckGeneSlotFree(row, slot) & BYTE_MASK) == 0) {
                 break;
             }
         }
@@ -1198,7 +1201,8 @@ MATCH static u8 func_800A6C2C(void) {
     return 0xFF;
 }
 
-MATCH static bool func_800A6CF8(u8 selection_id, u8 column_index) {
+/* func_800A6CF8 */
+MATCH static bool Battle_CheckGeneSlotFree(u8 selection_id, u8 column_index) {
     u8 value;
     u8 count;
     u8 index;
@@ -1220,23 +1224,25 @@ MATCH static bool func_800A6CF8(u8 selection_id, u8 column_index) {
     return 0;
 }
 
-MATCH static u8 func_800A6D84(void) {
+/* func_800A6D84 */
+MATCH static u8 Battle_PickFusionFormation(void) {
     u8 index;
 
     for (index = 0; index < g_Battle.gene_count; index++) {
         if ((g_Battle.genes[index] == GENE_FUSION) && (g_Battle.living_party_count == 3)) {
-            return func_800A805C();
+            return Battle_PickFormation();
         }
     }
     return 0;
 }
 
-s8   func_800A7648(s8 index);
+s8   Battle_GetAffinityBonus(s8 index);
 void func_800A7694(s8 affinity_0, s8 affinity_1, s8 affinity_2, s8 affinity_3, s8 affinity_4);
-void func_800A78B8(void);
+void Battle_BuildGeneActionList(void);
 
 /* Rebuilds the dragon-form affinities from the queued genes and rescales the active member's stats. */
-MATCH static void func_800A6E14(u8 value) {
+/* func_800A6E14 */
+MATCH static void Battle_RebuildFormAffinities(u8 value) {
     Character* chr;
     Character* character;
     s16        percent;
@@ -1307,7 +1313,7 @@ MATCH static void func_800A6E14(u8 value) {
         D_800B6F58 = 1;
     }
 
-    percent = D_800B4E78[D_800B6F58][0] + func_800A7648(D_800B6F60[5]);
+    percent = D_800B4E78[D_800B6F58][0] + Battle_GetAffinityBonus(D_800B6F60[5]);
     if (percent > 0) {
         D_801EBEF0.max_hp = func_801DE0F8(character->base.max_hp, percent * 10);
     } else {
@@ -1319,7 +1325,7 @@ MATCH static void func_800A6E14(u8 value) {
     chr->hp           = stat;
 
     D_801EBEF0.power = chr->base.power;
-    percent          = D_800B4E78[D_800B6F58][1] + func_800A7648(D_800B6F60[6]);
+    percent          = D_800B4E78[D_800B6F58][1] + Battle_GetAffinityBonus(D_800B6F60[6]);
     if (percent > 0) {
         stat = Battle_ScaleStat(chr->base.power, percent * 10);
     } else {
@@ -1330,7 +1336,7 @@ MATCH static void func_800A6E14(u8 value) {
     chr->stats.power = stat;
 
     D_801EBEF0.defense = chr->base.defense;
-    percent            = D_800B4E78[D_800B6F58][2] + func_800A7648(D_800B6F60[7]);
+    percent            = D_800B4E78[D_800B6F58][2] + Battle_GetAffinityBonus(D_800B6F60[7]);
     if (percent > 0) {
         stat = Battle_ScaleStat(chr->base.defense, percent * 10);
     } else {
@@ -1341,7 +1347,7 @@ MATCH static void func_800A6E14(u8 value) {
     chr->stats.defense = stat;
 
     D_801EBEF0.agility = chr->base.agility;
-    percent            = D_800B4E78[D_800B6F58][3] + func_800A7648(D_800B6F60[8]);
+    percent            = D_800B4E78[D_800B6F58][3] + Battle_GetAffinityBonus(D_800B6F60[8]);
     if (percent > 0) {
         stat = Battle_ScaleStat(chr->base.agility, percent * 10);
     } else {
@@ -1352,7 +1358,7 @@ MATCH static void func_800A6E14(u8 value) {
     chr->stats.agility = stat;
 
     D_801EBEF0.intelligence = chr->base.intelligence;
-    percent                 = D_800B4E78[D_800B6F58][4] + func_800A7648(D_800B6F60[9]);
+    percent                 = D_800B4E78[D_800B6F58][4] + Battle_GetAffinityBonus(D_800B6F60[9]);
     if (percent > 0) {
         stat = Battle_ScaleStat(chr->base.intelligence, percent * 10);
     } else {
@@ -1374,10 +1380,11 @@ MATCH static void func_800A6E14(u8 value) {
         D_800B6F5C = 6;
     }
     func_800A7694(D_800B6F60[0], D_800B6F60[1], D_800B6F60[2], D_800B6F60[3], D_800B6F60[4]);
-    func_800A78B8();
+    Battle_BuildGeneActionList();
 }
 
-MATCH static s8 func_800A7648(s8 index) {
+/* func_800A7648 */
+MATCH static s8 Battle_GetAffinityBonus(s8 index) {
     index += 2;
     CLAMP_MIN(index, 0);
     if (index >= 5) {
@@ -1504,7 +1511,8 @@ MATCH static void func_800A7694(s8 affinity_0, s8 affinity_1, s8 affinity_2, s8 
 
 /* Builds the active battler's queued action list: copies up to three gene bytes, appends the combo ids
  * enabled by the gene flags, then terminates with 0xD9 and clears the rest. */
-MATCH static void func_800A78B8(void) {
+/* func_800A78B8 */
+MATCH static void Battle_BuildGeneActionList(void) {
     u8* dest;
     u8  count;
     u8  i;
@@ -1598,7 +1606,8 @@ MATCH static s32 Battle_AppendComboIds(u8 combination, u8 count) {
 }
 
 /* Rebuilds the stat display template from a dragon-form row and applies it to the active member's live record. */
-MATCH static void func_800A7C14(u8 slot) {
+/* func_800A7C14 */
+MATCH static void Battle_ApplyFormStats(u8 slot) {
     Character* battler;
     Character* character;
     u8         ability;
@@ -1613,37 +1622,37 @@ MATCH static void func_800A7C14(u8 slot) {
     battler   = &g_Game.members[g_Battle.active_battler].chr;
     character = &g_Characters[g_Game.members[g_Battle.active_battler].character_index];
 
-    D_801EBEF0.max_hp     = func_801DE0F8(character->base.max_hp, D_800B4EE0[slot][0] * 10);
+    D_801EBEF0.max_hp     = func_801DE0F8(character->base.max_hp, g_DragonFormStats[slot].multipliers[0] * 10);
     max_hp                = D_801EBEF0.max_hp - ((D_801EBEF0.max_hp * character->fatigue + 5) / 10);
     battler->base.max_hp  = max_hp;
     battler->stats.max_hp = max_hp;
     battler->hp           = max_hp;
 
     D_801EBEF0.power     = battler->base.power;
-    battler->stats.power = battler->base.power = Battle_ScaleStat(battler->base.power, D_800B4EE0[slot][1] * 10);
+    battler->stats.power = battler->base.power = Battle_ScaleStat(battler->base.power, g_DragonFormStats[slot].multipliers[1] * 10);
     D_801EBEF0.power                           = battler->stats.power - D_801EBEF0.power;
 
     D_801EBEF0.defense     = battler->base.defense;
-    battler->stats.defense = battler->base.defense = Battle_ScaleStat(battler->base.defense, D_800B4EE0[slot][2] * 10);
+    battler->stats.defense = battler->base.defense = Battle_ScaleStat(battler->base.defense, g_DragonFormStats[slot].multipliers[2] * 10);
     D_801EBEF0.defense                             = battler->stats.defense - D_801EBEF0.defense;
 
     D_801EBEF0.agility     = battler->base.agility;
-    battler->stats.agility = battler->base.agility = Battle_ScaleStat(battler->base.agility, D_800B4EE0[slot][3] * 10);
+    battler->stats.agility = battler->base.agility = Battle_ScaleStat(battler->base.agility, g_DragonFormStats[slot].multipliers[3] * 10);
     D_801EBEF0.agility                             = battler->stats.agility - D_801EBEF0.agility;
 
     D_801EBEF0.intelligence     = battler->base.intelligence;
-    battler->stats.intelligence = battler->base.intelligence = Battle_ScaleStat(battler->base.intelligence, D_800B4EE0[slot][4] * 10);
+    battler->stats.intelligence = battler->base.intelligence = Battle_ScaleStat(battler->base.intelligence, g_DragonFormStats[slot].multipliers[4] * 10);
     D_801EBEF0.intelligence                                  = battler->stats.intelligence - D_801EBEF0.intelligence;
 
-    D_801EBEF0.resistances[0] = battler->stats.resistances[0] = battler->base.resistances[0] = D_800B4EE0[slot][5];
-    D_801EBEF0.resistances[1] = battler->stats.resistances[1] = battler->base.resistances[1] = D_800B4EE0[slot][6];
-    D_801EBEF0.resistances[2] = battler->stats.resistances[2] = battler->base.resistances[2] = D_800B4EE0[slot][7];
-    D_801EBEF0.resistances[3] = battler->stats.resistances[3] = battler->base.resistances[3] = D_800B4EE0[slot][8];
-    D_801EBEF0.resistances[4] = battler->stats.resistances[4] = battler->base.resistances[4] = D_800B4EE0[slot][9];
-    D_801EBEF0.resistances[5] = battler->stats.resistances[5] = battler->base.resistances[5] = D_800B4EE0[slot][10];
-    D_801EBEF0.resistances[6] = battler->stats.resistances[6] = battler->base.resistances[6] = D_800B4EE0[slot][11];
-    D_801EBEF0.resistances[7] = battler->stats.resistances[7] = battler->base.resistances[7] = D_800B4EE0[slot][12];
-    D_801EBEF0.resistances[8] = battler->stats.resistances[8] = battler->base.resistances[8] = D_800B4EE0[slot][13];
+    D_801EBEF0.resistances[0] = battler->stats.resistances[0] = battler->base.resistances[0] = g_DragonFormStats[slot].resistances[0];
+    D_801EBEF0.resistances[1] = battler->stats.resistances[1] = battler->base.resistances[1] = g_DragonFormStats[slot].resistances[1];
+    D_801EBEF0.resistances[2] = battler->stats.resistances[2] = battler->base.resistances[2] = g_DragonFormStats[slot].resistances[2];
+    D_801EBEF0.resistances[3] = battler->stats.resistances[3] = battler->base.resistances[3] = g_DragonFormStats[slot].resistances[3];
+    D_801EBEF0.resistances[4] = battler->stats.resistances[4] = battler->base.resistances[4] = g_DragonFormStats[slot].resistances[4];
+    D_801EBEF0.resistances[5] = battler->stats.resistances[5] = battler->base.resistances[5] = g_DragonFormStats[slot].resistances[5];
+    D_801EBEF0.resistances[6] = battler->stats.resistances[6] = battler->base.resistances[6] = g_DragonFormStats[slot].resistances[6];
+    D_801EBEF0.resistances[7] = battler->stats.resistances[7] = battler->base.resistances[7] = g_DragonFormStats[slot].resistances[7];
+    D_801EBEF0.resistances[8] = battler->stats.resistances[8] = battler->base.resistances[8] = g_DragonFormStats[slot].resistances[8];
 
     for (index = 0, ability = 0; index < 8; index++, ability++) {
         if (ability == CHARACTER_ABILITY_COUNT - 1) {
@@ -1668,7 +1677,8 @@ MATCH static void func_800A7C14(u8 slot) {
  * non-active party slot, then accepts one of the six directional pairs,
  * retrying once with the pair swapped.
  */
-MATCH static u8 func_800A805C(void) {
+/* func_800A805C */
+MATCH static u8 Battle_PickFormation(void) {
     u8 slots[PARTY_SLOT_COUNT];
     u8 count; /* collected flag count; the swap below reuses its storage */
     u8 slot;
@@ -1772,7 +1782,7 @@ MATCH static void Battle_SetGeneCount(void) {
     D_801463B8[0] = 0;
     if (g_Battle.gene_count != 0) {
         do {
-            D_801463B8[0] = (D_801463B8[0] + D_800B4C7C[g_Battle.genes[index & BYTE_MASK]]);
+            D_801463B8[0] = (D_801463B8[0] + g_GeneApCosts[g_Battle.genes[index & BYTE_MASK]]);
             index++;
         } while ((u32)(index & BYTE_MASK) < g_Battle.gene_count);
     }

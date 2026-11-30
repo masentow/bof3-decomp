@@ -32,11 +32,11 @@ MATCH static void func_801F2D44(void) {
     u8 i;
 
     for (i = 0; i < 4; i++) {
-        SELF(Actor)->vel.x  = (D_801F543C[i].x0 << 16) | 0x8000;
-        SELF(Actor)->vel.y  = (D_801F543C[i].y0 << 16) | 0x8000;
-        SELF(Actor)->unk_18 = (D_801F543C[i].x1 << 16) | 0x8000;
-        SELF(Actor)->unk_1C = (D_801F543C[i].y1 << 16) | 0x8000;
-        func_801F2F30(&SELF(Actor)->vel.x, &SELF(Actor)->unk_18);
+        SELF(Actor)->vel.x   = (D_801F543C[i].x0 << 16) | 0x8000;
+        SELF(Actor)->vel.y   = (D_801F543C[i].y0 << 16) | 0x8000;
+        SELF(Actor)->vars[0] = (D_801F543C[i].x1 << 16) | 0x8000;
+        SELF(Actor)->vars[1] = (D_801F543C[i].y1 << 16) | 0x8000;
+        func_801F2F30(&SELF(Actor)->vel.x, &SELF(Actor)->vars[0]);
     }
     D_801F544C[SELF(Actor)->header.step]();
 }
@@ -449,7 +449,8 @@ MATCH static u8 Area_TestCellFacing(u8 x, u8 y) {
 
 /* Runs the area 145 opening scene: the two actor spawns, the scroll route and the window that
  * closes it. */
-MATCH void func_801F45EC(void) {
+/* func_801F45EC */
+MATCH void Area_RunOpeningScene(void) {
     u8 slot;
     u8 result;
 

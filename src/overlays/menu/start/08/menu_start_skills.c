@@ -1,6 +1,24 @@
 /* The skill screen of the start menu: the order list, the pack and the sort by cost. */
 #include "start_08.h"
 
+/* The start menu's skill order screen, which runs in the battle selection work area at 0x80148570: Menu_ReorderSkills moves the cursor and swaps two skills, Menu_PackSkills packs the empty slots to the end. func_80166AE4 resolves the character's ability list by party slot and ability group. */
+typedef struct SkillOrder {
+    u8 pad_00[0x0A];
+    u8 party_slot;    /* 0x0A; character whose ability list is shown */
+    u8 ability_group; /* 0x0B; healing, assist, attack or skill list */
+    u8 cursor;        /* 0x0C; index in the list */
+    u8 swap_cursor;   /* 0x0D; first picked skill, 0xFF until picked */
+    u8 pad_0E[0x46];
+    u8 unk_54;
+} SkillOrder;
+
+ASSERT_OFFSET(SkillOrder, party_slot, 0x0A);
+ASSERT_OFFSET(SkillOrder, ability_group, 0x0B);
+ASSERT_OFFSET(SkillOrder, cursor, 0x0C);
+ASSERT_OFFSET(SkillOrder, swap_cursor, 0x0D);
+ASSERT_OFFSET(SkillOrder, unk_54, 0x54);
+ASSERT_SIZE(SkillOrder, 0x55);
+
 static void func_801D9304(s32 step_index);
 static void Menu_SwapBytes_801D933C(u8* first, u8* second);
 static void Menu_SkillsClosePanels(void);
@@ -81,29 +99,32 @@ MATCH static void Menu_SkillsChooseCommand(void) {
     }
 }
 
-#ifdef NON_MATCHING
-/* Update of the start menu's skill-order list: the party slot and the ability
- * group cursors, the description of the selected skill, and the confirm that
- * picks it. */
-NON_MATCHING void func_801D759C(void) {
+/* Updates the party and ability group cursors in the skill order menu. */
+/* func_801D759C */
+MATCH void Menu_SkillOrderPickMember(void) {
     MenuPanelTask* task;
     u8*            window;
     s8*            chosen;
     s32            input;
-    s32            count;
+    u8             count;
     s8             slot;
     s8             previous;
     s32            limit;
+    u8             style;
+    u8             message_state;
 
     Menu_DrawClutStrip(g_WindowClut);
     window = &D_80148578;
+    style  = 3;
     if (D_801ED648 == 0) {
-        window[0] = 1;
+        style         = 1;
+        message_state = g_BattleMessageState;
     } else {
-        window[0] = 3;
+        message_state = g_BattleMessageState;
     }
+    window[0]  = style;
     D_80148624 = 0;
-    if (g_BattleMessageState == 0) {
+    if (message_state == 0) {
         window[0x64]              = 1;
         D_801485E7                = 1;
         g_UIPanelTasks[19].pos.vx = D_801483C4;
@@ -117,8 +138,7 @@ NON_MATCHING void func_801D759C(void) {
     D_8014857C = 0xFF;
     D_8014857D = 0xFF;
     task       = &g_UIPanelTasks[16];
-    /* FAKE: retail keeps the whole return word; the u8 prototype extends it. */
-    count      = ((s32 (*)(s32))Party_CountOrder)(PARTY_ORDER_FIELD);
+    count      = Party_CountOrder(PARTY_ORDER_FIELD);
     previous   = D_8014857A;
     if ((input & PADLup) != 0) {
         SND_SEPlay(EMI_SE_ID(SND_BANK_COMMON, 0));
@@ -170,9 +190,6 @@ NON_MATCHING void func_801D759C(void) {
         D_80148651--;
     }
 }
-#else
-INCLUDE_ASM(func_801D759C);
-#endif
 
 /* Updates the start menu's ability order list: the group and entry cursors. */
 MATCH static void func_801D78FC(void) {

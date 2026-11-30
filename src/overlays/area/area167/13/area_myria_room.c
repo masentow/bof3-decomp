@@ -100,7 +100,8 @@ call:
 #define AREA167_EFFECT_PART_WORD ((0xBB50u << 16) | 0x9100u)
 
 /* Draws the falling effect as three widening quads, one per layer step. */
-MATCH void func_801F39BC(void) {
+/* func_801F39BC */
+MATCH void Area_MyriaStationWorkersFallEffectDraw(void) {
     POLY_FT4* prim;
     SVECTOR*  quad;
     long      depth;
@@ -117,7 +118,7 @@ MATCH void func_801F39BC(void) {
     s32       left;
     s32       top;
 
-    layer = SELF(Actor)->param.unk_0B - 0x4B;
+    layer = SELF(Actor)->param.value - 0x4B;
     if (SELF(Actor)->header.step == 0) {
         SELF(Actor)->vel.y    = ((layer * 3) << 9) + 0xC00 + RANDOM_MASK(0xFF);
         side                  = COORD_FRAC(SELF(Actor)->pos.x) == 0;
@@ -345,7 +346,8 @@ MATCH static void func_801F42C4(void) {
     }
 }
 
-MATCH static void func_801F43B8(void) {
+/* func_801F43B8 */
+MATCH static void Area_MyriaStationWorkersSkipByCellType(void) {
     if ((g_GameCellType == 2) && (g_ScriptVars[2] == 0)) {
         g_ScriptState->cursor += 3;
     }
@@ -496,7 +498,8 @@ MATCH static u8 Area_TestEventTrigger(s32 x, s32 y) {
 }
 
 /* Sets the flag bit of the trigger record that matches the two cell coordinates and starts scene event 0x20. */
-MATCH s32 func_801F4914(s32 x, s32 y) {
+/* func_801F4914 */
+MATCH s32 Area_MyriaStationWorkersStartTrigger(s32 x, s32 y) {
     s32 i;
     s32 off;
     u8* mode;
@@ -521,7 +524,9 @@ MATCH s32 func_801F4914(s32 x, s32 y) {
     return 1;
 }
 
-MATCH static void func_801F49F0(void) {
+/* Area_MyriaWorkersInit */
+/* func_801F49F0 */
+MATCH static void Area_MyriaWorkersInit(void) {
     if ((g_GameCellType == 0) && (SYS_TestFlag(g_SceneEventFlags, 143) != 0) && (SYS_TestFlag(g_SceneEventFlags, 144) == 0)) {
         g_AreaCameraOffsetZ    = 0x980;
         g_SceneEventState.mode = 0x20;
