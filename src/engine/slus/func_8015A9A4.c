@@ -3,8 +3,7 @@
 #include <inline_c.h>
 
 /* Projects the area position through the GTE and registers visible actors. */
-#ifdef NON_MATCHING
-NON_MATCHING void func_8015A9A4(void) {
+MATCH void func_8015A9A4(void) {
     SVECTOR vec;
     s16     sxy[2];
     Actor*  task;
@@ -14,13 +13,10 @@ NON_MATCHING void func_8015A9A4(void) {
     s32     dy;
     s32     sum;
     u16     key;
+    u16     cell;
     s32     x;
-    s32     y;
     s32     pad;
-    u8      count;
     u16     sy;
-    u8      step;
-    s8      sstep;
 
     task = SELF(Actor);
     dx   = COORD_INT(task->pos.x) - g_AreaTileOriginX;
@@ -32,18 +28,20 @@ NON_MATCHING void func_8015A9A4(void) {
     dx++;
     dx--;
     sum = dx + dy;
-    key = sum + 1;
-    if (COORD_FRAC(SELF(Actor)->pos.y) == 0) {
-        key = sum;
+    /* FAKE: stops sched1 from sinking sum = dx + dy past the g_Self reload; pure C best 5 rows. */
+    FAKE_BARRIER();
+    if (COORD_FRAC(SELF(Actor)->pos.y) != 0) {
+        cell = sum + 1;
+    } else {
+        cell = sum;
     }
     actor           = SELF(Actor);
-    task->sort_key  = key;
+    task->sort_key  = cell;
     key             = (actor->sort_key + (s8)((u8*)actor->range_54.table)[1]) << 8;
     actor->sort_key = key;
     if (g_AreaDrawMode == GFX_LAYER_BATTLE_SCENE) {
         if (D_8014933F != 0) {
-            sum             = actor->pos.x.fixed >> 15;
-            actor->sort_key = key | (sum & BYTE_MASK);
+            actor->sort_key = key | ((actor->pos.x.fixed >> 15) & BYTE_MASK);
         } else {
             actor->sort_key = key | ((actor->pos.y.fixed >> 15) & BYTE_MASK);
         }
@@ -70,12 +68,9 @@ NON_MATCHING void func_8015A9A4(void) {
         return;
     }
     actor->header.flags &= 0x7F;
-    count = g_AreaGridActorCount;
-    if (count < 40) {
-        g_AreaGridActorCount    = count + 1;
-        g_AreaGridActors[count] = (s32)g_Self;
+    sum = g_AreaGridActorCount;
+    if ((u8)sum < 40) {
+        g_AreaGridActorCount      = sum + 1;
+        g_AreaGridActors[(u8)sum] = (s32)g_Self;
     }
 }
-#else
-INCLUDE_ASM(func_8015A9A4);
-#endif
