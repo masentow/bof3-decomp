@@ -37,7 +37,7 @@ MATCH void func_8015A9A4(void) {
     }
     actor           = SELF(Actor);
     task->sort_key  = cell;
-    key             = (actor->sort_key + (s8)((u8*)actor->range_54.table)[1]) << 8;
+    key             = (actor->sort_key + (s8)actor->range_54.table[1]) << 8;
     actor->sort_key = key;
     if (g_AreaDrawMode == GFX_LAYER_BATTLE_SCENE) {
         if (D_8014933F != 0) {
@@ -48,7 +48,7 @@ MATCH void func_8015A9A4(void) {
     } else {
         actor->sort_key = key | ((((u16)COORD_INT(actor->pos.z) >> 5) & BYTE_MASK) ^ 0x80);
     }
-    if (!(((u8*)SELF(Actor)->range_54.table)[3] & 0x10)) {
+    if (!(SELF(Actor)->range_54.table[3] & 0x10)) {
         Actor_ReadValue();
     }
     view = SELF(Actor);
@@ -61,7 +61,7 @@ MATCH void func_8015A9A4(void) {
     actor->screen_x = sxy[0];
     sy              = sxy[1];
     actor->screen_y = sy;
-    pad             = (((u8*)actor->range_54.table)[3] >> 1) & 4;
+    pad             = (actor->range_54.table[3] >> 1) & 4;
     x               = (s16)actor->screen_x;
     if ((((&D_80182174)[pad] + 320) < x) || (x < -(s32)(&D_80182175)[pad]) || (((&D_80182176)[pad] + 240) < (s16)sy) || ((s16)sy < -(s32)(&D_80182177)[pad])) {
         SELF(Actor)->header.flags |= 0x80;
