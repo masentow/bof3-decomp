@@ -69,8 +69,8 @@ MATCH void func_8015A9A4(void) {
     }
     actor->header.flags &= 0x7F;
     sum = g_AreaGridActorCount;
-    if ((u8)sum < 40) {
-        g_AreaGridActorCount      = sum + 1;
-        g_AreaGridActors[(u8)sum] = (s32)g_Self;
+    if ((sum & BYTE_MASK) < 40u) {
+        g_AreaGridActorCount              = sum + 1;
+        g_AreaGridActors[sum & BYTE_MASK] = (s32)g_Self;
     }
 }
