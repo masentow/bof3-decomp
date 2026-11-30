@@ -367,14 +367,17 @@ loop:
 
 /* func_801F656C */
 MATCH void Area_BuildMinimap(void) {
-    u8* cursor;
-    s32 col;
-    s32 row;
+    u8*  cursor;
+    u16* header;
+    s32  col;
+    s32  row;
 
-    cursor                 = MEM_PTR(u8, AREA_CODE_BASE);
-    FIELD(u16, cursor, 0u) = 20;
+    cursor  = MEM_PTR(u8, AREA_CODE_BASE);
+    header  = (u16*)cursor;
+    *header = 20;
     cursor += 2;
-    FIELD(u16, cursor, 0u) = 68;
+    header  = (u16*)cursor;
+    *header = 68;
     cursor += 2;
     for (row = 13; row < 0x52; row++) {
         for (col = 5; col < 0x55; col += 2) {
