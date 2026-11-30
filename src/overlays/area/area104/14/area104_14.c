@@ -56,7 +56,7 @@ MATCH static void func_801F2E8C(void) {
         g_SceneEventState.step = 0;
         g_AreaSceneMode++;
     } else {
-        func_801F656C();
+        Area_BuildMinimap();
         g_SceneEventState.step = 2;
     }
 }
