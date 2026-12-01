@@ -1,16 +1,14 @@
 #include "magic060_00.h"
 
-#ifdef NON_MATCHING
 /* Draws the targeted enemy's resistance bar: one 12x12 textured segment per element. */
 /* func_801EFCE8 */
-NON_MATCHING void BMagic_IdentifyDrawResistances(s32 x, s32 y) {
+MATCH void BMagic_IdentifyDrawResistances(s32 x, s32 y) {
     POLY_FT4* prim;
-    Vec2U16*  cell;
     s32       selector;
     s32       i;
 
     selector = g_Battle.target_selector - 3;
-    for (i = 0; i < 6; i++) {
+    for (i = 0; i < 6; i++, x += 20) {
         prim = GFX_CURSOR(POLY_FT4);
         SetPolyFT4(prim);
         setXYWH(prim, x, y, 12, 12);
@@ -47,15 +45,10 @@ NON_MATCHING void BMagic_IdentifyDrawResistances(s32 x, s32 y) {
                 }
                 break;
         }
-        cell = &g_BMagicIdentifyResistanceCells[i];
         setRGB0(prim, g_ScratchPad.cells.words[1], g_ScratchPad.cells.words[1], g_ScratchPad.cells.words[1]);
         prim->tpage = GetTPage(TPAGE_DEPTH_4BIT, TPAGE_ABR_ADD, 0x3C0, 0x100);
         prim->clut  = GetClut(0, 0x1E0);
-        setUV4(prim, cell->x, cell->y, cell->x + 12, cell->y, cell->x, cell->y + 12, cell->x + 12, cell->y + 12);
+        setUVWH(prim, g_BMagicIdentifyResistanceCells[i].x, g_BMagicIdentifyResistanceCells[i].y, 12, 12);
         GFX_AddPrim(GFX_LAYER_EFFECT_FRONT, sizeof(POLY_FT4));
-        x += 20;
     }
 }
-#else
-INCLUDE_ASM(BMagic_IdentifyDrawResistances);
-#endif
