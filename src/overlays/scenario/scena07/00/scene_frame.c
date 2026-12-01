@@ -11,6 +11,7 @@ static u8            Scene_EffectRowsRun(void);
 static void          Scene_DrawBurstColumn(Scena07Burst* burst);
 static void          func_801F90F4(Scena07BurstBuffer* buffer);
 static void          Scene_SparkStart(FallingSpark* spark);
+static void          Scene_BuildSphereMesh(void);
 static void          func_801FA38C(void);
 #include "area/map.h"
 
@@ -370,7 +371,7 @@ MATCH static void Scene_RunActorStep_801F7D28(void) {
 
 MATCH static void func_801F7D6C(void) {
     Scene_PlaceAtLead();
-    func_801FA01C();
+    Scene_BuildSphereMesh();
     SELF(Actor)->vel.x = 120;
     SELF(Actor)->header.step += 1;
 }
@@ -919,8 +920,8 @@ MATCH static u8 Scene_EffectRowsRun(void) {
     return ran;
 }
 
-#ifdef NON_MATCHING
-NON_MATCHING void func_801FA01C(void) {
+/* func_801FA01C */
+MATCH static void Scene_BuildSphereMesh(void) {
     SVECTOR* vertex;
     u16*     quad;
     u8*      shade;
@@ -931,27 +932,25 @@ NON_MATCHING void func_801FA01C(void) {
     u16      next;
     s32      dot;
 
-    D_800E595C = 0;
-    D_800E595E = 0;
-    D_800E5960 = 0x1000;
-    vertex     = &SCENE_SPHERE_WORK->vertices[1];
-    angle      = 0;
+    vertex     = SCENE_SPHERE_WORK->vertices;
+    vertex->vx = 0;
+    vertex->vy = 0;
+    vertex->vz = 0x1000;
+    vertex++;
+    angle = 0;
     for (ring = 0; ring < 15; ring++) {
         angle += 0x80;
         for (phase = 0, col = 0; col < 32; phase += 0x80, col++) {
-            vertex->vx = (rsin((u16)angle) * rcos(phase)) >> 12;
-            vertex->vy = (rsin((u16)angle) * rsin(phase)) >> 12;
+            vertex->vx = FIXED_MUL(rsin((u16)angle), rcos(phase));
+            vertex->vy = FIXED_MUL(rsin((u16)angle), rsin(phase));
             vertex->vz = rcos((u16)angle);
             vertex++;
         }
     }
     angle -= 0x80;
-    quad = (u16*)SCENE_SPHERE_WORK->quads;
-    /* FAKE: the loop weight lifts the ring vertex pointer over the phase counter in the allocator (s5 above s6); pure C best 17 rows. */
-    do {
-        vertex->vx = 0;
-        vertex->vy = 0;
-    } while (0);
+    quad       = &SCENE_SPHERE_WORK->quads[0][0];
+    vertex->vx = 0;
+    vertex->vy = 0;
     vertex->vz = -0x1000;
     for (col = 0; col < 32; col++) {
         if (col + 1 < 32) {
@@ -990,7 +989,6 @@ NON_MATCHING void func_801FA01C(void) {
         quad[2] = quad[3] = 0x1E1;
         quad += 4;
     }
-
     D_800E81D8 = 0;
     D_800E81DC = 0x1000;
     D_800E81E0 = 0x1000;
@@ -1012,9 +1010,6 @@ NON_MATCHING void func_801FA01C(void) {
         shade++;
     }
 }
-#else
-INCLUDE_ASM(func_801FA01C);
-#endif
 
 MATCH static void func_801FA38C(void) {
     s32      pos[3];
@@ -1067,14 +1062,14 @@ MATCH static void Scene_RunFrame(void) {
     SYS_DISPATCH_BYTE(g_SceneFrameHandlers, D_80146872);
 }
 
-MATCH static void func_801FA698(void) {
+MATCH void func_801FA698(void) {
     D_80144EC0 = 0;
     D_80146872 = 1;
 }
 
 /* Sets up the scena07 areas on entry: scroll, tiles and the scene script each area starts with. */
 /* func_801FA6B4 */
-MATCH static void Scene_ModeEnterArea(void) {
+MATCH void Scene_ModeEnterArea(void) {
     u8* bgm;
 
     if (g_GameAreaId == AREA_ID_CAMP_BEFORE_ANGEL_TOWER && !SYS_TestFlag(g_SceneFlags, 7)) {
@@ -1145,7 +1140,7 @@ MATCH static void Scene_ModeEnterArea(void) {
 }
 
 /* func_801FAA2C */
-MATCH static void Scene_ModeRun(void) {
+MATCH void Scene_ModeRun(void) {
     SYS_DISPATCH_BYTE(g_SceneStateHandlers, g_ScenarioState.state_04);
 }
 
@@ -1159,7 +1154,7 @@ MATCH static void Scene_Mode1Run(void) {
 
     switch (*step) {
         case 0:
-            if (g_SysThreads[2].state == 0) {
+            if (WINDOW_EFFECT_IDLE()) {
                 MESSAGE_START_WAIT(MSG_SCENA07_001);
                 *step = 1;
             }
@@ -1175,7 +1170,7 @@ MATCH static void Scene_Mode1Run(void) {
             }
             break;
         case 2:
-            if (g_SysThreads[2].state == 0) {
+            if (WINDOW_EFFECT_IDLE()) {
                 *g_ScriptVars = 1;
                 *step         = 3;
             }
@@ -1212,14 +1207,14 @@ MATCH static void Scene_Mode2Run(void) {
         case 3:
             if (g_GameStateIndex != GAME_REQUEST_MESSAGE) {
                 UI_ModeSet(UI_MODE_FADE_OUT);
-                if (g_SndBGMId != 0xFF) {
+                if (g_SndBGMId != BGM_NONE) {
                     SND_BGMFadeOut(g_SndBGMId, BGM_CUE_LEVEL_DEFAULT, BGM_CUE_SHAPE_DEFAULT);
                 }
                 g_ScenarioState.step = 4;
             }
             break;
         case 4:
-            if (g_SysThreads[2].state == 0) {
+            if (WINDOW_EFFECT_IDLE()) {
                 g_ScenarioState.timer_06 = 0x1E;
                 g_AreaDrawFlags          = 0;
                 g_ScenarioState.step     = 5;
@@ -1229,21 +1224,21 @@ MATCH static void Scene_Mode2Run(void) {
             if (--g_ScenarioState.timer_06 == 0) {
                 g_ScenarioState.flags_01 |= 1;
                 func_801C1DF0(0);
-                func_8019FA28(0xAF, 0x240000, 0x1E0000, 0x81);
-                g_GameArea.entry_mode   = 0xFF;
-                g_GameArea.request_type = 0xFF;
+                func_8019FA28(AREA_ID_FAIRY_VILLAGE_DOLPHIN, 0x240000, 0x1E0000, AREA_ENTRY_MAP_LOADING | FACING_UP);
+                g_GameArea.entry_mode   = GAME_NONE;
+                g_GameArea.request_type = GAME_NONE;
                 g_ScenarioState.step    = 6;
             }
             break;
         case 6:
-            if (g_SysThreads[2].state == 0) {
+            if (WINDOW_EFFECT_IDLE()) {
                 g_AreaDrawFlags = AREA_DRAW_ALL_FLAGS;
                 UI_ModeSet(UI_MODE_FADE_IN);
                 g_ScenarioState.step = 7;
             }
             break;
         case 7:
-            if (g_SysThreads[2].state == 0) {
+            if (WINDOW_EFFECT_IDLE()) {
                 g_ScenarioState.timer_06 = 0x1E;
                 g_ScenarioState.step     = 8;
             }
@@ -1258,7 +1253,7 @@ MATCH static void Scene_Mode2Run(void) {
             if (g_ScriptVars[0] == 3) {
                 g_ScratchPad.cells.bytes[0] = Actor_FindFreeSpawned();
                 if (g_ScratchPad.cells.bytes[0] != GAME_NONE) {
-                    g_SpawnedActors[g_ScratchPad.cells.bytes[0]].header.flags   = 1;
+                    g_SpawnedActors[g_ScratchPad.cells.bytes[0]].header.flags   = ACTOR_FLAG_IN_USE;
                     g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type           = 0x13;
                     g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.x = g_AreaCameraAngle.vx;
                     g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.y = g_AreaCameraAngle.vy;
@@ -1278,7 +1273,7 @@ MATCH static void Scene_Mode2Run(void) {
             if (g_ScriptVars[0] == 5) {
                 g_ScratchPad.cells.bytes[0] = Actor_FindFreeSpawned();
                 if (g_ScratchPad.cells.bytes[0] != GAME_NONE) {
-                    g_SpawnedActors[g_ScratchPad.cells.bytes[0]].header.flags   = 1;
+                    g_SpawnedActors[g_ScratchPad.cells.bytes[0]].header.flags   = ACTOR_FLAG_IN_USE;
                     g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type           = 0x13;
                     g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.x = g_AreaCameraAngle.vx;
                     g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.y = g_AreaCameraAngle.vy;
@@ -1299,7 +1294,7 @@ MATCH static void Scene_Mode2Run(void) {
             if (g_ScriptVars[0] == 0xB) {
                 g_ScratchPad.cells.bytes[0] = Actor_FindFreeSpawned();
                 if (g_ScratchPad.cells.bytes[0] != GAME_NONE) {
-                    g_SpawnedActors[g_ScratchPad.cells.bytes[0]].header.flags   = 1;
+                    g_SpawnedActors[g_ScratchPad.cells.bytes[0]].header.flags   = ACTOR_FLAG_IN_USE;
                     g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type           = 0x13;
                     g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.x = -0x35A;
                     g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.y = g_AreaCameraAngle.vy;
@@ -1314,7 +1309,7 @@ MATCH static void Scene_Mode2Run(void) {
             if (g_ScriptVars[0] == 0xC) {
                 g_ScratchPad.cells.bytes[0] = Actor_FindFreeSpawned();
                 if (g_ScratchPad.cells.bytes[0] != GAME_NONE) {
-                    g_SpawnedActors[g_ScratchPad.cells.bytes[0]].header.flags   = 1;
+                    g_SpawnedActors[g_ScratchPad.cells.bytes[0]].header.flags   = ACTOR_FLAG_IN_USE;
                     g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type           = 0x31;
                     g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.x = g_AreaCameraAngle.vx;
                     g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.y = g_AreaCameraAngle.vy;
@@ -1332,7 +1327,7 @@ MATCH static void Scene_Mode2Run(void) {
             }
             break;
         case 16:
-            if (g_SysThreads[2].state == 0) {
+            if (WINDOW_EFFECT_IDLE()) {
                 SND_BGMFadeOut(0x63, BGM_CUE_LEVEL_DEFAULT, BGM_CUE_SHAPE_DEFAULT);
                 g_AreaDrawFlags      = 0;
                 g_ScenarioState.step = 0x11;
@@ -1351,7 +1346,7 @@ MATCH static void Scene_Mode2Run(void) {
             }
             break;
         case 18:
-            if (g_SysThreads[2].state == 0) {
+            if (WINDOW_EFFECT_IDLE()) {
                 g_ScenarioState.step = 0x13;
                 g_ScriptVars[0]++;
             }
@@ -1360,7 +1355,7 @@ MATCH static void Scene_Mode2Run(void) {
             if (g_ScriptVars[0] == 0x22) {
                 g_ScratchPad.cells.bytes[0] = Actor_FindFreeSpawned();
                 if (g_ScratchPad.cells.bytes[0] != GAME_NONE) {
-                    g_SpawnedActors[g_ScratchPad.cells.bytes[0]].header.flags = 1;
+                    g_SpawnedActors[g_ScratchPad.cells.bytes[0]].header.flags = ACTOR_FLAG_IN_USE;
                     g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type         = 0x38;
                     g_ScenarioState.step                                      = 0x14;
                 }
@@ -1371,7 +1366,7 @@ MATCH static void Scene_Mode2Run(void) {
             g_ScenarioState.step = 0x16;
             break;
         case 22:
-            if (g_SysThreads[2].state == 0) {
+            if (WINDOW_EFFECT_IDLE()) {
                 g_ScriptVars[0]++;
                 UI_ModeSet(UI_MODE_FADE_IN);
                 g_ScenarioState.step = 0x19;

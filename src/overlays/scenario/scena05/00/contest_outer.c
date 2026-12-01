@@ -5,12 +5,12 @@
 #include "overlays/area/shared/Actor_SeedPartySlot.h"
 
 /* func_801F8564 */
-MATCH static void Scene_ContestOuterPart1Run(void) {
+MATCH void Scene_ContestOuterPart1Run(void) {
     switch (g_ScenarioState.step) {
         case 0:
             g_ScriptVars[2]      = 2;
             g_ScenarioState.step = 1;
-            func_8019FA28(0x34, TO_COORD(0x3E), TO_COORD(0x27), 0x84);
+            func_8019FA28(AREA_ID_DUMP, TO_COORD(0x3E), TO_COORD(0x27), AREA_ENTRY_MAP_LOADING | FACING_DOWN_RIGHT);
             g_GamePrevSelection = GAME_NONE;
             break;
         case 1:
@@ -42,7 +42,7 @@ MATCH static void Scene_ContestOuterPart1Run(void) {
                 g_ScriptVars[2]      = 3;
                 g_ScenarioState.step = 9;
                 SYS_SetFlag(g_SceneFlags, 5);
-                func_8019FA28(0x34, TO_COORD(0x85), TO_COORD(0xF), 0x85);
+                func_8019FA28(AREA_ID_DUMP, TO_COORD(0x85), TO_COORD(0xF), AREA_ENTRY_MAP_LOADING | FACING_DOWN);
                 g_GamePrevSelection = 0x3B;
             }
             break;
@@ -76,7 +76,7 @@ MATCH static void Scene_ContestOuterPart1Run(void) {
 #include "overlays/area/shared/Actor_SeedPartySlot.h"
 
 /* func_801F87C4 */
-MATCH static void Scene_ContestOuterPart2Run(void) {
+MATCH void Scene_ContestOuterPart2Run(void) {
     switch (g_ScenarioState.step) {
         case 0:
             break;
@@ -224,7 +224,7 @@ MATCH static void Scene_ContestOuterPart2Run(void) {
 #include "overlays/area/shared/Actor_SeedPartySlot.h"
 
 /* func_801F8B94 */
-MATCH static void Scene_ContestOuterPart3Run(void) {
+MATCH void Scene_ContestOuterPart3Run(void) {
     if (g_ScenarioState.step == 0) {
         if (g_ScriptVars[0] == 0x18) {
             SYS_SetFlag(g_SceneFlags, 10);
@@ -236,7 +236,7 @@ MATCH static void Scene_ContestOuterPart3Run(void) {
 }
 
 /* func_801F8C1C */
-MATCH static void Scene_ContestOuterPart4Run(void) {
+MATCH void Scene_ContestOuterPart4Run(void) {
     u8* state;
 
     state = &g_ScenarioState.step;
@@ -258,7 +258,7 @@ MATCH static void Scene_ContestOuterPart4Run(void) {
 #include "overlays/area/shared/Actor_SeedPartySlot.h"
 
 /* func_801F8CAC */
-MATCH static void Scene_ContestOuterPart5Run(void) {
+MATCH void Scene_ContestOuterPart5Run(void) {
     switch (g_ScenarioState.step) {
         case 0:
             g_ScenarioState.step = 1;
@@ -267,7 +267,7 @@ MATCH static void Scene_ContestOuterPart5Run(void) {
             UI_ModeSet(UI_MODE_LONG_FADE_OUT);
             break;
         case 1:
-            if (g_SysThreads[2].state == 0) {
+            if (WINDOW_EFFECT_IDLE()) {
                 g_AreaDrawFlags = 0;
                 func_801C16B8();
                 g_ScenarioState.step = 2;
@@ -312,7 +312,7 @@ MATCH static void Scene_ContestOuterPart5Run(void) {
 #include "overlays/area/shared/Actor_SeedPartySlot.h"
 
 /* func_801F8EB0 */
-MATCH static void Scene_ContestOuterPart6Run(void) {
+MATCH void Scene_ContestOuterPart6Run(void) {
     switch (g_ScenarioState.step) {
         case 0:
             SND_BGMPlay(1, BGM_CUE_LEVEL_DEFAULT, BGM_CUE_SHAPE_DEFAULT);
@@ -385,7 +385,7 @@ MATCH static void Scene_ContestOuterPart6Run(void) {
 #include "overlays/area/shared/Actor_SeedPartySlot.h"
 
 /* func_801F9148 */
-MATCH static void Scene_ContestOuterPart7Run(void) {
+MATCH void Scene_ContestOuterPart7Run(void) {
     u8* step = &g_ScenarioState.step;
 
     switch (*step) {
@@ -427,7 +427,7 @@ MATCH static void Scene_ContestOuterPart7Run(void) {
 }
 
 /* func_801F92EC */
-MATCH static void Scene_ContestOuterPart8Run(void) {
+MATCH void Scene_ContestOuterPart8Run(void) {
     u8* state;
 
     state = &g_ScenarioState.step;
@@ -447,5 +447,5 @@ MATCH static void Scene_ContestOuterPart8Run(void) {
 }
 
 /* func_801F937C */
-MATCH static void Scene_ModeIdle_801F937C(void) {
+MATCH void Scene_ModeIdle_801F937C(void) {
 }

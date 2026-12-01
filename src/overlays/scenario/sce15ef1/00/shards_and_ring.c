@@ -250,7 +250,7 @@ MATCH static void Scene_Scenario15DissolveRun(void) {
 
 /* Spawn an actor from the current one's record, start its script when it is drawn, and advance the mode. */
 /* func_801D21B4 */
-MATCH static void Scene_Scenario15DissolveSpawnCopy(void) {
+MATCH void Scene_Scenario15DissolveSpawnCopy(void) {
     u8            slot;
     SpawnedActor* spawned_actor;
     Actor*        actor;
@@ -263,7 +263,7 @@ MATCH static void Scene_Scenario15DissolveSpawnCopy(void) {
         GFX_ClearRect(0x340, 0x100, 0x80, 0x100);
         *spawned_actor      = *(SpawnedActor*)SELF(Actor)->unk_4C;
         actor               = (Actor*)spawned_actor;
-        actor->header.flags = 1;
+        actor->header.flags = ACTOR_FLAG_IN_USE;
         actor->header.mode  = 2;
         actor->header.step  = 0;
         actor->work[2]      = 0x3A;
@@ -293,7 +293,7 @@ MATCH static void Scene_Scenario15DissolveSpawnCopy(void) {
 }
 
 /* func_801D23A0 */
-MATCH static void Scene_Scenario15DissolveCapture(void) {
+MATCH void Scene_Scenario15DissolveCapture(void) {
     u8     mode;
     RECT   rect;
     Actor* actor;
@@ -313,10 +313,10 @@ MATCH static void Scene_Scenario15DissolveCapture(void) {
 }
 
 /* func_801D2474 */
-MATCH static void Scene_Scenario15DissolveSampleDots(void){SCENE_APPEND_TRAIL_DOTS()}
+MATCH void Scene_Scenario15DissolveSampleDots(void){SCENE_APPEND_TRAIL_DOTS()}
 
 /* func_801D26BC */
-MATCH static void Scene_Scenario15DissolveScatterDots(void) {
+MATCH void Scene_Scenario15DissolveScatterDots(void) {
     u8        order[16];
     u16       i;
     u16       j;
@@ -325,7 +325,7 @@ MATCH static void Scene_Scenario15DissolveScatterDots(void) {
     u8        temp;
     TrailDot* dot;
 
-    for (i = 0; i < 16; i++) {
+    for (i = 0; i < ARRAY_COUNT(order); i++) {
         order[i] = i & 1;
     }
 
@@ -375,7 +375,7 @@ MATCH static void Scene_Scenario15DissolveScatterDots(void) {
 }
 
 /* func_801D2934 */
-MATCH static void Scene_Scenario15DissolveStepDots(void) {
+MATCH void Scene_Scenario15DissolveStepDots(void) {
     Actor*    actor;
     TrailDot* dot;
     TILE_1*   tile;
@@ -415,7 +415,7 @@ MATCH static void Scene_Scenario15DissolveStepDots(void) {
 }
 
 /* func_801D2B44 */
-MATCH static void Scene_ClearActor(void) {
+MATCH void Scene_ClearActor(void) {
     Actor_Clear();
 }
 
@@ -425,7 +425,7 @@ MATCH static void Scene_Scenario15RingRun(void) {
 }
 
 /* func_801D2BA8 */
-MATCH static void Scene_Scenario15RingStart(void) {
+MATCH void Scene_Scenario15RingStart(void) {
     Actor* work;
 
     work          = SELF(Actor);
@@ -439,7 +439,7 @@ MATCH static void Scene_Scenario15RingStart(void) {
 }
 
 /* func_801D2C00 */
-MATCH static void Scene_Scenario15RingGrow(void) {
+MATCH void Scene_Scenario15RingGrow(void) {
     Actor* work;
     u8     timer;
 
@@ -458,7 +458,7 @@ MATCH static void Scene_Scenario15RingGrow(void) {
 
 /* Runs the actor's speed up over 20 steps, then reverses the accumulated speed and hands over to the next mode. */
 /* func_801D2C94 */
-MATCH static void Scene_Scenario15RingRewind(void) {
+MATCH void Scene_Scenario15RingRewind(void) {
     Actor* work;
     Actor* actor;
     Actor* arm;
@@ -489,7 +489,7 @@ MATCH static void Scene_Scenario15RingRewind(void) {
 }
 
 /* func_801D2D5C */
-MATCH static void Scene_Scenario15RingShrink(void) {
+MATCH void Scene_Scenario15RingShrink(void) {
     Actor* work;
     Actor* work2;
     u8     timer;
@@ -529,7 +529,7 @@ MATCH static void Scene_Scenario15ReformSpawnCopy(void) {
             GFX_ClearRect(0x340, 0x100, 0x80, 0x100);
             *spawned_actor      = *(SpawnedActor*)SELF(Actor)->unk_4C;
             actor               = (Actor*)spawned_actor;
-            actor->header.flags = 1;
+            actor->header.flags = ACTOR_FLAG_IN_USE;
             actor->header.mode  = 2;
             actor->header.step  = 0;
             actor->work[2]      = 0x3A;
@@ -583,7 +583,7 @@ MATCH static void Scene_Scenario15ReformScatterDots(void) {
     u8        temp;
     TrailDot* dot;
 
-    for (i = 0; i < 16; i++) {
+    for (i = 0; i < ARRAY_COUNT(order); i++) {
         order[i] = i & 1;
     }
 

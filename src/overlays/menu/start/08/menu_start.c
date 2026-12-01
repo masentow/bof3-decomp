@@ -121,7 +121,7 @@ MATCH void func_801D0F2C(u8 start) {
     }
     g_SaveData.found_genes = D_801EBA44[start].unk_58;
     if (D_801EBA44[start].unk_58 != 0) {
-        Char_AbilityAdd(0x97, D_80181B17, 0, 0);
+        Char_AbilityAdd(ABILITY_ACCESSION, D_80181B17, 0, 0);
     }
     for (i = 0; i < 3; i++) {
         D_801454F4[i][0] = 0;
@@ -239,7 +239,7 @@ MATCH void Menu_RunStartMain(void) {
 }
 
 /* func_801D1B60 */
-MATCH static void Menu_StartChooseCampIcon(void) {
+MATCH void Menu_StartChooseCampIcon(void) {
     u8*  saved_work;
     u8*  step;
     u16* counter;
@@ -331,7 +331,7 @@ MATCH static void Menu_StartChooseCampIcon(void) {
 }
 
 /* func_801D1F38 */
-MATCH static void Menu_StartEnterCommand(void) {
+MATCH void Menu_StartEnterCommand(void) {
     u8* timer;
 
     Menu_DrawClutStrip(g_WindowClut);
@@ -345,7 +345,7 @@ MATCH static void Menu_StartEnterCommand(void) {
     }
 }
 
-MATCH static void func_801D1FB4(void) {
+MATCH void func_801D1FB4(void) {
     Menu_DrawClutStrip(g_WindowClut);
 }
 
@@ -530,7 +530,7 @@ MATCH void Menu_StatsChooseMember(void) {
     g_UIPanelTasks[19].active = 1;
     g_UIPanelTasks[19].pos.vx = g_UIPanelTasks[selection_index + 4].pos.vx;
     g_UIPanelTasks[19].pos.vy = g_UIPanelTasks[selection_index + 4].pos.vy;
-    UI_MessageSetVariable(0U, 5U, g_CharSlot[g_PartyFieldOrder[selection_index]] * 0xA4 + panel_data);
+    UI_MessageSetVariable(0U, 5U, g_CharSlot[g_PartyFieldOrder[selection_index]] * PARTY_RECORD_STRIDE + panel_data);
     g_UIPanelTasks[MENU_START_PANEL_DESCRIPTION].u.message.id = 0x12;
     input                                                     = INPUT_REPEATED(g_PadStates[0].pressed, (PADLup | PADLdown));
     count                                                     = Party_CountOrder(PARTY_ORDER_FIELD);
@@ -589,7 +589,7 @@ MATCH void Menu_StatsShowMember(void) {
     panel_data = &g_WindowClut;
     Menu_DrawClutStrip(*panel_data);
     records = panel_data + 0x15;
-    UI_MessageSetVariable(0, 5, g_CharSlot[g_PartyFieldOrder[D_80148656]] * 0xA4 + records);
+    UI_MessageSetVariable(0, 5, g_CharSlot[g_PartyFieldOrder[D_80148656]] * PARTY_RECORD_STRIDE + records);
     g_UIPanelTasks[MENU_START_PANEL_DESCRIPTION].u.message.id = 0x12;
     if (D_80148654 == 0) {
         if (g_PadStates[0].pressed & g_InputMasks[MENU_INPUT_CANCEL]) {

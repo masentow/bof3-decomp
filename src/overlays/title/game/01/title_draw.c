@@ -66,7 +66,7 @@ MATCH void SND_StopSelectionEffect(void) { /* func_801D1184 */
  */
 /* func_801D11E4 */
 MATCH void Title_DrawChoicePrompt(void) { /* func_801D11E4 */
-    if (g_SysThreads[0].tail.game_entry.request == GAME_REQUEST_AREA_CHANGE && g_SysThreads[0].tail.game_entry.state == 2u && g_SysThreads[2].state == 0u) {
+    if (g_SysThreads[0].tail.game_entry.request == GAME_REQUEST_AREA_CHANGE && g_SysThreads[0].tail.game_entry.state == 2u && WINDOW_EFFECT_IDLE()) {
         LOBU(g_SysThreads[1].tail.title_screen.popup.request) = 0u;
     }
 
@@ -238,7 +238,7 @@ MATCH void Title_UpdateBannerFade(void) { /* func_801D18F8 */
     one                   = 1;
     alpha                 = &state->alpha;
     sc                    = g_UITitleBannerScroll + 2;
-    x                     = 320 - sc;
+    x                     = SCREEN_WIDTH - sc;
     g_UITitleBannerScroll = sc;
     marker                = 320;
 

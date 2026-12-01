@@ -82,7 +82,7 @@ MATCH static void BMagic_UpdateBurnSprites(void) {
 }
 
 /* func_801EEFF4 */
-MATCH static void BMagic_BurnFlameStart(void) {
+MATCH void BMagic_BurnFlameStart(void) {
     PartyMember* src;
     PartyMember* dest;
     s32          z;
@@ -103,7 +103,7 @@ MATCH static void BMagic_BurnFlameStart(void) {
     }
 }
 
-MATCH static void func_801EF0A4(void) {
+MATCH void func_801EF0A4(void) {
     PartyMember* member;
     s32          sum;
 
@@ -167,7 +167,7 @@ MATCH static void BMagic_DrawBurnSprites(void) {
         g_ScratchPadVectors[3].vz    = 0;
         x                            = (g_ScratchPadVectors[1].vx << 9) + SELF(PartyMember)->pos.x.fixed;
         y                            = (g_ScratchPadVectors[1].vx << 9) + SELF(PartyMember)->pos.y.fixed;
-        tpage                        = getTPage(0, 1, 320, 256);
+        tpage                        = getTPage(TPAGE_DEPTH_4BIT, TPAGE_ABR_ADD, 320, 256);
         SetDrawMode(GFX_CURSOR(DR_MODE), 0, 1, tpage, NULL);
         Area_CellAddPrim(x, y, 2, sizeof(DR_MODE));
         prim = GFX_CURSOR(POLY_GT4);

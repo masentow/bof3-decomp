@@ -2,7 +2,7 @@
 #include "scena06_00.h"
 
 /* func_801FA8EC */
-MATCH static void Scene_MaekyssGorgePart1Run(void) {
+MATCH void Scene_MaekyssGorgePart1Run(void) {
     switch (g_ScenarioState.step) {
         case 0:
             g_ScenarioState.step = 1;
@@ -74,7 +74,7 @@ MATCH static void Scene_MaekyssGorgePart1Run(void) {
 
 /* Runs the scene script one step per frame, keyed on g_ScenarioState.step. */
 /* func_801FAB08 */
-MATCH static void Scene_MaekyssGorgePart2Run(void) {
+MATCH void Scene_MaekyssGorgePart2Run(void) {
     switch (g_ScenarioState.step) {
         case 0:
             func_801FCB80(0x91);
@@ -117,7 +117,7 @@ MATCH static void Scene_MaekyssGorgePart2Run(void) {
             }
             break;
         case 7:
-            if (g_SysThreads[2].state == 0) {
+            if (WINDOW_EFFECT_IDLE()) {
                 g_AreaDrawFlags = 0;
                 g_ScriptVars[0] = 0x1F;
                 SND_SeqStop(0, 1);
@@ -128,7 +128,7 @@ MATCH static void Scene_MaekyssGorgePart2Run(void) {
         case 8:
             if (g_UIWindowChannel & 2) {
                 Party_MemberAdd(2);
-                g_GameStateIndex     = 6;
+                g_GameStateIndex     = GAME_REQUEST_SHOP;
                 D_8014865F           = 0;
                 g_ScenarioState.step = 10;
             }
@@ -140,7 +140,7 @@ MATCH static void Scene_MaekyssGorgePart2Run(void) {
             break;
         case 11:
             g_Characters[g_CharSlot[CHAR_ID_GARR]].party_flags &= ~0x02;
-            g_GameStateIndex     = 1;
+            g_GameStateIndex     = GAME_REQUEST_MENU;
             D_80148660           = 1;
             g_ScenarioState.step = 12;
             break;
@@ -172,7 +172,7 @@ MATCH static void Scene_MaekyssGorgePart2Run(void) {
             }
             break;
         case 16:
-            if (g_SysThreads[2].state == 0) {
+            if (WINDOW_EFFECT_IDLE()) {
                 g_AreaDrawFlags      = 0;
                 g_ScenarioState.step = 17;
             }
@@ -180,22 +180,22 @@ MATCH static void Scene_MaekyssGorgePart2Run(void) {
         case 17:
             g_ScenarioState.step = 18;
             SYS_SetFlag(g_SceneFlags, 1);
-            switch (g_EmiLoadedCharacterIndex & 0x7F) {
+            switch (g_EmiLoadedCharacterIndex & EMI_LOADED_INDEX_MASK) {
                 case 0:
                     g_ScriptVars[2] = 0;
-                    func_8019FA28(0x43, TO_COORD(0x1D), TO_COORD(0x1C), 0x82);
+                    func_8019FA28(AREA_ID_MAEKYSS_GORGE, TO_COORD(0x1D), TO_COORD(0x1C), AREA_ENTRY_MAP_LOADING | FACING_UP_RIGHT);
                     break;
                 case 3:
                     g_ScriptVars[2] = 0;
                     func_801C1E3C(6);
                     func_801C1DF0(6);
-                    func_8019FA28(0x43, TO_COORD(0x1D), TO_COORD(0x1C), 0x82);
+                    func_8019FA28(AREA_ID_MAEKYSS_GORGE, TO_COORD(0x1D), TO_COORD(0x1C), AREA_ENTRY_MAP_LOADING | FACING_UP_RIGHT);
                     break;
                 case 4:
                     g_ScriptVars[2] = 0;
                     func_801C1E3C(4);
                     func_801C1DF0(6);
-                    func_8019FA28(0x43, TO_COORD(0x1D), TO_COORD(0x1C), 0x82);
+                    func_8019FA28(AREA_ID_MAEKYSS_GORGE, TO_COORD(0x1D), TO_COORD(0x1C), AREA_ENTRY_MAP_LOADING | FACING_UP_RIGHT);
                     break;
             }
             break;
@@ -217,7 +217,7 @@ MATCH static void Scene_MaekyssGorgePart2Run(void) {
 }
 
 /* func_801FB014 */
-MATCH static void Scene_MaekyssGorgePart3Run(void) {
+MATCH void Scene_MaekyssGorgePart3Run(void) {
     SpawnedActor* actor;
     s32           index;
 
@@ -233,7 +233,7 @@ MATCH static void Scene_MaekyssGorgePart3Run(void) {
             index = Actor_FindFreeSpawned() & BYTE_MASK;
             if (index != GAME_NONE) {
                 actor               = &g_SpawnedActors[index];
-                actor->header.flags = 1;
+                actor->header.flags = ACTOR_FLAG_IN_USE;
                 actor->type         = 0x45;
             }
             SYS_ClearFlag(g_SceneFlags, 38);

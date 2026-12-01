@@ -128,7 +128,7 @@ MATCH void Scene_DaunaMineWhelpPart1Run(void) {
             id                          = Actor_FindFreeSpawned();
             g_ScratchPad.cells.bytes[0] = id;
             if (id != 0xFFu) {
-                g_SpawnedActors[g_ScratchPad.cells.bytes[0]].header.flags = 1;
+                g_SpawnedActors[g_ScratchPad.cells.bytes[0]].header.flags = ACTOR_FLAG_IN_USE;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type         = 0x1Eu;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].pos.x.fixed  = g_Game.members[0].pos.x.fixed;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].pos.y.fixed  = g_Game.members[0].pos.y.fixed;
@@ -194,7 +194,7 @@ MATCH void Scene_DaunaMineWhelpPart1Run(void) {
             }
             SYS_SetFlag(g_SceneFlags, 4u);
             Game_RequestAreaChange(AREA_ID_DAUNA_MINE_WHELP, TO_COORD(99), TO_COORD(17), FACING_RIGHT);
-            g_GameRequestType    = 9u;
+            g_GameRequestType    = UI_MODE_WHITE_IN;
             g_GameEntryMode      = GAME_NONE;
             g_ScenarioState.step = 0xBu;
             return;

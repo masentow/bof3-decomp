@@ -6,14 +6,14 @@
 MATCH static void Scene_DragnierSurfaceRun(void) {
     switch (g_ScenarioState.step) {
         case 0:
-            func_8019FA28(0x8F, 0x3A8000, 0x1F8000, 0x82);
+            func_8019FA28(AREA_ID_DRAGNIER_SURFACE, 0x3A8000, 0x1F8000, AREA_ENTRY_MAP_LOADING | FACING_UP_RIGHT);
             g_ScenarioState.step = 1;
             break;
         case 1:
             if (g_ScriptVars[0] == 7) {
                 D_801FBFEC = func_8019601C();
                 if (D_801FBFEC != 0xFF) {
-                    g_SpawnedActors[D_801FBFEC].header.flags   = 1;
+                    g_SpawnedActors[D_801FBFEC].header.flags   = ACTOR_FLAG_IN_USE;
                     g_SpawnedActors[D_801FBFEC].type           = 0x13;
                     g_SpawnedActors[D_801FBFEC].camera_angle.x = g_AreaCameraAngle.vx;
                     g_SpawnedActors[D_801FBFEC].camera_angle.y = g_AreaCameraAngle.vy;
@@ -32,7 +32,7 @@ MATCH static void Scene_DragnierSurfaceRun(void) {
         case 3:
             if (g_ScriptVars[0] == 0xE) {
                 SYS_SetFlag(g_SceneFlags, 0x20);
-                func_8019FA28(0x8F, 0x98000, 0x518000, 0x28);
+                func_8019FA28(AREA_ID_DRAGNIER_SURFACE, 0x98000, 0x518000, 0x28);
                 g_ScenarioState.step = 4;
             }
             break;
@@ -40,14 +40,14 @@ MATCH static void Scene_DragnierSurfaceRun(void) {
             if (g_ScriptVars[0] == 0xD) {
                 SYS_SetFlag(g_SceneFlags, 0x11);
                 SYS_SetFlag(g_SceneFlags, 0x21);
-                func_8019FA28(0x8F, 0x350000, 0x330000, 0x84);
+                func_8019FA28(AREA_ID_DRAGNIER_SURFACE, 0x350000, 0x330000, AREA_ENTRY_MAP_LOADING | FACING_DOWN_RIGHT);
                 g_GameRequestType    = GAME_NONE;
                 g_GamePrevSelection  = GAME_NONE;
                 g_ScenarioState.step = 5;
             }
             break;
         case 5:
-            if (g_SysThreads[2].state == 0) {
+            if (WINDOW_EFFECT_IDLE()) {
                 SYS_ClearFlag(g_SceneFlags, 0x20);
                 g_ScenarioState.timer_06 = 0x3C;
                 g_ScenarioState.step     = 6;
@@ -61,7 +61,7 @@ MATCH static void Scene_DragnierSurfaceRun(void) {
                 g_AreaCameraOffsetZ  = -0x780;
                 D_801FBFEC           = func_8019601C();
                 if (D_801FBFEC != 0xFF) {
-                    g_SpawnedActors[D_801FBFEC].header.flags   = 1;
+                    g_SpawnedActors[D_801FBFEC].header.flags   = ACTOR_FLAG_IN_USE;
                     g_SpawnedActors[D_801FBFEC].type           = 0x31;
                     g_SpawnedActors[D_801FBFEC].camera_angle.x = -0x2AA;
                     g_SpawnedActors[D_801FBFEC].camera_angle.y = g_AreaCameraAngle.vy;
@@ -82,7 +82,7 @@ MATCH static void Scene_DragnierSurfaceRun(void) {
             if (g_ScriptVars[0] == 0xB) {
                 D_801FBFEC = func_8019601C();
                 if (D_801FBFEC != 0xFF) {
-                    g_SpawnedActors[D_801FBFEC].header.flags = 1;
+                    g_SpawnedActors[D_801FBFEC].header.flags = ACTOR_FLAG_IN_USE;
                     g_SpawnedActors[D_801FBFEC].type         = 0x81;
                 }
                 g_ScenarioState.step = 9;
@@ -95,7 +95,7 @@ MATCH static void Scene_DragnierSurfaceRun(void) {
             }
             break;
         case 10:
-            if (g_SysThreads[2].state == 0) {
+            if (WINDOW_EFFECT_IDLE()) {
                 g_ScenarioState.timer_06 = 0x3C;
                 g_AreaDrawFlags          = 0;
                 g_ScenarioState.step     = 11;
@@ -111,21 +111,21 @@ MATCH static void Scene_DragnierSurfaceRun(void) {
             if (g_GameStateIndex != GAME_REQUEST_MESSAGE) {
                 SYS_SetFlag(g_SceneFlags, 0x22);
                 SYS_ClearFlag(g_SceneFlags, 0x21);
-                func_8019FA28(0x8F, 0x90000, 0x4C0000, 0x85);
+                func_8019FA28(AREA_ID_DRAGNIER_SURFACE, 0x90000, 0x4C0000, AREA_ENTRY_MAP_LOADING | FACING_DOWN);
                 g_GameEntryMode      = GAME_NONE;
                 g_GameRequestType    = GAME_NONE;
                 g_ScenarioState.step = 13;
             }
             break;
         case 13:
-            if (g_SysThreads[2].state == 0) {
+            if (WINDOW_EFFECT_IDLE()) {
                 UI_ModeSet(UI_MODE_FADE_IN);
                 g_AreaDrawFlags      = AREA_DRAW_ALL_FLAGS;
                 g_ScenarioState.step = 14;
             }
             break;
         case 14:
-            if (g_SysThreads[2].state == 0) {
+            if (WINDOW_EFFECT_IDLE()) {
                 g_ScenarioState.step = 15;
                 g_ScriptVars[0]++;
             }
@@ -164,7 +164,7 @@ MATCH static void Scene_DragnierSurfaceRun(void) {
             if (g_ScriptVars[0] == 2) {
                 SYS_SetFlag(g_SceneFlags, 0x14);
                 SYS_ClearFlag(g_SceneFlags, 0x22);
-                func_8019FA28(0x8F, 0x78000, 0x508000, 0x88);
+                func_8019FA28(AREA_ID_DRAGNIER_SURFACE, 0x78000, 0x508000, 0x88);
                 g_GameEntryMode      = GAME_NONE;
                 g_GameRequestType    = GAME_NONE;
                 g_AreaDrawFlags      = 0;
@@ -172,7 +172,7 @@ MATCH static void Scene_DragnierSurfaceRun(void) {
             }
             break;
         case 27:
-            if (g_SysThreads[2].state == 0) {
+            if (WINDOW_EFFECT_IDLE()) {
                 g_AreaDrawFlags = AREA_DRAW_ALL_FLAGS;
                 SCENARIO_MESSAGE_WAIT(MSG_SCENA13_042, 28);
             }
@@ -180,7 +180,7 @@ MATCH static void Scene_DragnierSurfaceRun(void) {
         case 28:
             if (g_GameStateIndex != GAME_REQUEST_MESSAGE) {
                 SYS_SetFlag(g_SceneFlags, 0x15);
-                func_8019FA28(0x8F, 0xC8000, 0x218000, 0x89);
+                func_8019FA28(AREA_ID_DRAGNIER_SURFACE, 0xC8000, 0x218000, 0x89);
                 g_ScenarioState.step = 29;
             }
             break;

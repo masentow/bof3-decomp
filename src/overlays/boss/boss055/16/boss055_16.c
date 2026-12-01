@@ -222,7 +222,7 @@ MATCH static void func_800C2158(void) {
     }
     state = &g_Battle.flags;
     *state |= 0x800;
-    g_BattleCurrentEnemy->turn.command.type = 0;
+    g_BattleCurrentEnemy->turn.command.type = BATTLE_COMMAND_EXAMINE;
     SELF(PartyMember)->header.step += 1;
 }
 
@@ -319,7 +319,7 @@ MATCH static void Boss_ChooseBattleEnding(void) {
         BOSS_SEND_PARTY_TO_ENDING_POSE(2)
         g_ScenarioState.step = 15;
         Battle_EndToArea();
-        g_SndBGMId = 0xFF;
+        g_SndBGMId = BGM_NONE;
         return;
     }
     Battle_EndDefeat();

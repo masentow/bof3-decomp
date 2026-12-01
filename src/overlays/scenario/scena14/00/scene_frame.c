@@ -119,11 +119,11 @@ MATCH static void Scene_ModeEnterArea(void) {
                 func_801C1DF0(0xC);
                 func_801BE1B0(0xB);
                 SYS_SetFlag(g_SceneFlags, 0x30);
-                slot = func_8019601C() & 0xFF;
+                slot = func_8019601C() & BYTE_MASK;
                 if (slot != 0xFF) {
                     actor               = &g_SpawnedActors[slot];
                     actor->pos.x.fixed  = 0x1C8000;
-                    actor->header.flags = 1;
+                    actor->header.flags = ACTOR_FLAG_IN_USE;
                     actor->type         = 0x98;
                     actor->pos.y.fixed  = 0x268000;
                     actor->pos.z.fixed  = TO_COORD(Area_HeightSample(actor->pos.x.fixed, 0x268000)) + 0x800000;
@@ -132,7 +132,7 @@ MATCH static void Scene_ModeEnterArea(void) {
         }
     }
     if (g_GameAreaId == AREA_ID_DESERT_OF_DEATH_MAP && SYS_TestFlag(g_SceneFlags, 1)) {
-        g_SpawnedActors[0].header.flags |= 0x40;
+        g_SpawnedActors[0].header.flags |= ACTOR_FLAG_HIDDEN;
     }
     if (g_GameAreaId == AREA_ID_DESERT_CAMP_FIRST) {
         if (g_GameCellType == 0 && SYS_TestFlag(g_SceneFlags, 5)) {
@@ -193,21 +193,21 @@ MATCH void func_801F7960(void) {
     row = 0;
     do {
         col      = 0;
-        row_base = AREA_PALETTE_WORK + (row & 0xFF) * AREA_PALETTE_ROW;
+        row_base = AREA_PALETTE_WORK + (row & BYTE_MASK) * AREA_PALETTE_ROW;
         do {
-            cell    = MEM_PTR(u16, (col & 0xFFFF) * 2 + row_base);
+            cell    = MEM_PTR(u16, (col & HALF_MASK) * 2 + row_base);
             color   = *cell;
             red     = PSX_COLOR_R(color);
-            rgb     = color & 0xFFFF;
+            rgb     = color & HALF_MASK;
             average = (red + PSX_COLOR_G(rgb) + ((rgb >> 10) & 0x1F)) / 3;
             packed  = color & 0x8000;
             packed |= average << 10;
             packed |= average << 5;
             *cell = average | packed;
             col++;
-        } while ((col & 0xFFFF) < AREA_PALETTE_COLORS);
+        } while ((col & HALF_MASK) < AREA_PALETTE_COLORS);
         row++;
-    } while ((row & 0xFF) < AREA_PALETTE_ROWS);
+    } while ((row & BYTE_MASK) < AREA_PALETTE_ROWS);
     g_GfxPalettePending = 1;
 }
 
@@ -240,7 +240,7 @@ MATCH static void func_801F7BA0(void) {
                 SYS_SetFlag(g_SceneFlags, 1);
                 Game_RequestAreaChange(AREA_ID_DESERT_OF_DEATH_MAP, TO_COORD(0x1000), TO_COORD(0x1400), FACING_UP_RIGHT);
                 flags                          = &g_ScenarioState.flags_01;
-                g_SaveData.return_point.facing = 2;
+                g_SaveData.return_point.facing = FACING_UP_RIGHT;
                 g_SaveData.desert.clock        = 0;
                 g_ScenarioState.step           = 2;
                 g_GamePrevSelection            = g_SndBGMId;
@@ -507,7 +507,7 @@ MATCH static void func_801F7FB8(void) {
             Game_ClearScriptActive();
             Scene_SetupParty(3);
             SYS_SetFlag(g_SceneFlags, 8);
-            Item_Add(0, 0x5A, 1, 0);
+            Item_Add(ITEM_CATEGORY_ITEM, ITEM_RAKDA_MEAT, 1, 0);
             g_ScenarioState.state_04 = 0;
             g_ScenarioState.step     = 0;
             break;
@@ -525,7 +525,7 @@ MATCH static void func_801F7FB8(void) {
             slot       = Actor_FindFreeSpawned();
             D_801FC4C0 = slot;
             if ((slot & BYTE_MASK) != GAME_NONE) {
-                g_SpawnedActors[slot].header.flags = 1;
+                g_SpawnedActors[slot].header.flags = ACTOR_FLAG_IN_USE;
                 g_SpawnedActors[D_801FC4C0].type   = 0x91;
             }
             g_ScenarioState.step = 31;
@@ -533,7 +533,7 @@ MATCH static void func_801F7FB8(void) {
         case 32:
             Game_RequestAreaChange(AREA_ID_DESERT_OF_DEATH_MAP, TO_COORD(0x1800), TO_COORD(0xC00), FACING_UP_RIGHT);
             flags                          = &g_ScenarioState.flags_01;
-            g_SaveData.return_point.facing = 2;
+            g_SaveData.return_point.facing = FACING_UP_RIGHT;
             g_SaveData.desert.clock        = 0;
             *flags |= 1;
             g_ScenarioState.step = 33;
@@ -559,7 +559,7 @@ MATCH static void func_801F7FB8(void) {
         case 36:
             Game_RequestAreaChange(AREA_ID_OASIS, TO_COORD_HALF(28), TO_COORD_HALF(20), FACING_DOWN);
             exit_flags               = &g_ScenarioState.flags_01;
-            g_GameEntryMode          = 0;
+            g_GameEntryMode          = UI_MODE_FADE_OUT;
             bits                     = *exit_flags;
             g_ScenarioState.state_04 = 3;
             g_ScenarioState.step     = 0;

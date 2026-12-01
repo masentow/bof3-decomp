@@ -158,7 +158,7 @@ MATCH static void Scene_Mode2Run(void) {
             if (g_ScratchPad.cells.bytes[0] == GAME_NONE) {
                 break;
             }
-            g_SpawnedActors[g_ScratchPad.cells.bytes[0]].header.flags = 1;
+            g_SpawnedActors[g_ScratchPad.cells.bytes[0]].header.flags = ACTOR_FLAG_IN_USE;
             g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type         = 0x2C;
             g_ScenarioState.step                                      = 15;
             break;
@@ -223,7 +223,7 @@ MATCH static void Scene_Mode2Run(void) {
             }
             g_GameFlags &= ~0x80;
             Game_RequestAreaChange(AREA_ID_ROCKET_LANDING, TO_COORD(14), TO_COORD(16), AREA_ENTRY_MAP_LOADING);
-            g_GameEntryMode      = 0;
+            g_GameEntryMode      = UI_MODE_FADE_OUT;
             g_ScenarioState.step = 22;
             break;
         case 22:
@@ -327,11 +327,11 @@ MATCH static void Scene_Mode2Begin(void) {
 
 /* func_801FA0B4 */
 MATCH static void Party_ResetToRyuNinaYoung(void) {
-    EMI_PartyLoadArchives(CHAR_ID_RYU_YOUNG, CHAR_ID_NINA_YOUNG, CHAR_ID_MOMO, 0);
-    g_PartyFieldOrder     = 255;
+    EMI_PartyLoadArchives(CHAR_ID_RYU_YOUNG, CHAR_ID_NINA_YOUNG, CHAR_ID_MOMO, EMI_FAMILY_PL);
+    g_PartyFieldOrder     = GAME_NONE;
     D_80144F5B            = 255;
     D_80144F5C            = 255;
-    g_PartyBattleOrder[0] = 255;
+    g_PartyBattleOrder[0] = GAME_NONE;
     D_80144F5E            = 255;
     D_80144F5F            = 255;
     g_Game.party_size     = 0;

@@ -26,7 +26,7 @@ MATCH void Game_EnterArea(u16 area_id, u32 entry_x, u32 entry_y, u8 entry_facing
     if ((entry_facing & 0x80u) != 0)
         g_AreaWalkFlags |= AREA_WALK_MAP_LOADING;
     else
-        g_AreaWalkFlags &= 0x7FFFu;
+        g_AreaWalkFlags &= ~AREA_WALK_MAP_LOADING;
     Actor_ClearAll();
     GFX_PaletteResetFades();
 
@@ -36,9 +36,9 @@ MATCH void Game_EnterArea(u16 area_id, u32 entry_x, u32 entry_y, u8 entry_facing
     g_GameLastY        = g_AreaScrollTargetY;
     seed               = g_GamePrevSelection;
     if (seed != 0xFFu)
-        SND_BGMStart(seed, 100, 8);
+        SND_BGMStart(seed, BGM_CUE_LEVEL_DEFAULT, BGM_CUE_SHAPE_DEFAULT);
     else
-        g_SndBGMId = 0xFFu;
+        g_SndBGMId = BGM_NONE;
 
     if (g_GameAreaId != area_id && g_GameStateIndex == GAME_REQUEST_AREA_CHANGE) {
         g_GameAreaId = area_id;
@@ -58,11 +58,11 @@ MATCH void Game_EnterArea(u16 area_id, u32 entry_x, u32 entry_y, u8 entry_facing
     entry = (AreaLoad*)g_AreaLoads[g_GameAreaId];
     if (entry->matrix != 0) {
         SetColorMatrix((MATRIX*)entry->matrix);
-        entry                = (AreaLoad*)g_AreaLoads[g_GameAreaId];
-        *(Cpy8u*)&D_801481E0 = *(Cpy8u*)((u8*)entry->matrix + 0x20);
+        entry                      = (AreaLoad*)g_AreaLoads[g_GameAreaId];
+        *(Cpy8u*)&g_AreaCameraBias = *(Cpy8u*)((u8*)entry->matrix + 0x20);
     } else {
         SetColorMatrix((MATRIX*)D_8018214C);
-        *(Cpy8u*)&D_801481E0 = *(Cpy8u*)s_ScriptCopyBlock;
+        *(Cpy8u*)&g_AreaCameraBias = *(Cpy8u*)s_ScriptCopyBlock;
     }
 
     if (((s8)g_ScenarioState.flags_01 & SCENARIO_STATE_CHAPTER_ADVANCE) != 0) {

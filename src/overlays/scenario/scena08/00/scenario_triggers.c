@@ -35,7 +35,7 @@ MATCH static void Scene_Mode7Run(void) {
             }
             break;
         case 12:
-            if (g_SysThreads[2].state == 0) {
+            if (WINDOW_EFFECT_IDLE()) {
                 g_AreaDrawFlags = 0;
                 Char_RebuildPartyStats();
                 SND_BGMPause(g_SndBGMId);
@@ -52,7 +52,7 @@ MATCH static void Scene_Mode7Run(void) {
             }
             break;
         case 14:
-            if (g_SysThreads[2].state == 0) {
+            if (WINDOW_EFFECT_IDLE()) {
                 SYS_SetFlag(g_SceneFlags, 11);
                 g_ScenarioState.step = 15;
                 g_ScriptVars[0]++;
@@ -112,7 +112,7 @@ MATCH static void Scene_Mode8Run(void) {
                 slot       = Actor_FindFreeSpawned();
                 D_801FEA6C = slot;
                 if (slot != 0xFF) {
-                    g_SpawnedActors[slot].header.flags         = 1;
+                    g_SpawnedActors[slot].header.flags         = ACTOR_FLAG_IN_USE;
                     g_SpawnedActors[D_801FEA6C].type           = 0x13;
                     g_SpawnedActors[D_801FEA6C].camera_angle.x = -0x44C;
                     g_SpawnedActors[D_801FEA6C].camera_angle.y = g_AreaCameraAngle.vy;
@@ -165,7 +165,7 @@ MATCH static void Scene_Mode8Run(void) {
                 slot       = Actor_FindFreeSpawned();
                 D_801FEA6C = slot;
                 if (slot != 0xFF) {
-                    g_SpawnedActors[slot].header.flags         = 1;
+                    g_SpawnedActors[slot].header.flags         = ACTOR_FLAG_IN_USE;
                     g_SpawnedActors[D_801FEA6C].type           = 0x13;
                     g_SpawnedActors[D_801FEA6C].camera_angle.x = g_AreaCameraAngle.vx;
                     g_SpawnedActors[D_801FEA6C].camera_angle.y = g_AreaCameraAngle.vy;
@@ -190,7 +190,7 @@ MATCH static void Scene_Mode8Run(void) {
                 slot       = Actor_FindFreeSpawned();
                 D_801FEA6C = slot;
                 if (slot != 0xFF) {
-                    g_SpawnedActors[slot].header.flags         = 1;
+                    g_SpawnedActors[slot].header.flags         = ACTOR_FLAG_IN_USE;
                     g_SpawnedActors[D_801FEA6C].type           = 0x13;
                     g_SpawnedActors[D_801FEA6C].camera_angle.x = g_AreaCameraAngle.vx;
                     g_SpawnedActors[D_801FEA6C].camera_angle.y = g_AreaCameraAngle.vy;
@@ -220,7 +220,7 @@ MATCH static void Scene_Mode8Run(void) {
                 slot       = Actor_FindFreeSpawned();
                 D_801FEA6C = slot;
                 if (slot != 0xFF) {
-                    g_SpawnedActors[slot].header.flags         = 1;
+                    g_SpawnedActors[slot].header.flags         = ACTOR_FLAG_IN_USE;
                     g_SpawnedActors[D_801FEA6C].type           = 0x13;
                     g_SpawnedActors[D_801FEA6C].camera_angle.x = g_AreaCameraAngle.vx;
                     g_SpawnedActors[D_801FEA6C].camera_angle.y = g_AreaCameraAngle.vy;
@@ -235,7 +235,7 @@ MATCH static void Scene_Mode8Run(void) {
                 slot       = Actor_FindFreeSpawned();
                 D_801FEA6C = slot;
                 if (slot != 0xFF) {
-                    g_SpawnedActors[slot].header.flags         = 1;
+                    g_SpawnedActors[slot].header.flags         = ACTOR_FLAG_IN_USE;
                     g_SpawnedActors[D_801FEA6C].type           = 0x13;
                     g_SpawnedActors[D_801FEA6C].camera_angle.x = -0x2AA;
                     g_SpawnedActors[D_801FEA6C].camera_angle.y = g_AreaCameraAngle.vy;
@@ -252,7 +252,7 @@ MATCH static void Scene_Mode8Run(void) {
                 slot       = Actor_FindFreeSpawned();
                 D_801FEA6C = slot;
                 if (slot != 0xFF) {
-                    g_SpawnedActors[slot].header.flags         = 1;
+                    g_SpawnedActors[slot].header.flags         = ACTOR_FLAG_IN_USE;
                     g_SpawnedActors[D_801FEA6C].type           = 0x13;
                     g_SpawnedActors[D_801FEA6C].camera_angle.x = -0x2AA;
                     g_SpawnedActors[D_801FEA6C].camera_angle.y = g_AreaCameraAngle.vy;
@@ -315,14 +315,14 @@ MATCH static void Scene_SpawnTwoPartyActors(void) {
     if (first == GAME_NONE) {
         return;
     }
-    g_Actors[first].header.flags = 1;
+    g_Actors[first].header.flags = ACTOR_FLAG_IN_USE;
     second                       = Actor_FindFreeField();
     D_801FEA78                   = second;
     if (second == GAME_NONE) {
         g_Actors[D_801FEA74].header.flags = 0;
         return;
     }
-    g_Actors[second].header.flags = 1;
+    g_Actors[second].header.flags = ACTOR_FLAG_IN_USE;
     /* kept: one base register for both writes; writing the view member directly adds four bytes. */
     counter                       = &g_ScratchPad.cells.halves[0];
     *counter                      = D_801FEA74;
@@ -354,7 +354,7 @@ MATCH static void Scene_Mode9Run(void) {
         case 1:
             progress       = &g_ScriptVars[0];
             progress_value = *progress;
-            if ((progress_value & 0xFF) != 0x14) {
+            if ((progress_value & BYTE_MASK) != 0x14) {
                 break;
             }
             *progress                = progress_value + 1;
@@ -392,7 +392,7 @@ MATCH static void Scene_Mode9Run(void) {
             g_ScratchPad.cells.bytes[0] = object_index;
             if (object_index != 0xFF) {
                 record               = &g_SpawnedActors[object_index];
-                record->header.flags = 1;
+                record->header.flags = ACTOR_FLAG_IN_USE;
                 record->type         = 0x5F;
                 record->header.mode  = 6;
             }
@@ -504,7 +504,7 @@ MATCH static void Scene_Mode11Run(void) {
             if ((slot & BYTE_MASK) != GAME_NONE) {
                 SpawnedActor* actor = &g_SpawnedActors[slot];
 
-                actor->header.flags = 1;
+                actor->header.flags = ACTOR_FLAG_IN_USE;
                 actor->type         = 0x5F;
                 actor->header.mode  = 8;
             }
@@ -540,7 +540,7 @@ MATCH static void Scene_Mode11Run(void) {
             if ((slot & BYTE_MASK) != GAME_NONE) {
                 SpawnedActor* actor = &g_SpawnedActors[slot];
 
-                actor->header.flags = 1;
+                actor->header.flags = ACTOR_FLAG_IN_USE;
                 actor->type         = 0x60;
                 actor->header.mode  = 0;
             }
@@ -852,7 +852,7 @@ MATCH static s8 Scene_Scenario8TestArriveTrigger(s32 x, s32 y) {
 
 /* func_801FE698 */
 MATCH static void Scene_SetPartyWhelp(void) {
-    EMI_PartyLoadArchives(CHAR_ID_RYU_ADULT, CHAR_ID_GARR, CHAR_ID_WHELP, 0);
+    EMI_PartyLoadArchives(CHAR_ID_RYU_ADULT, CHAR_ID_GARR, CHAR_ID_WHELP, EMI_FAMILY_PL);
     g_Game.party_size = 0;
     Party_MemberJoin(CHAR_ID_WHELP);
     Party_LoadPalettes();
@@ -872,7 +872,7 @@ MATCH static void Party_JoinGarr(void) {
 
 /* func_801FE760 */
 MATCH static void Party_LoadAndJoinRyuGarrAdult(void) {
-    EMI_PartyLoadArchives(CHAR_ID_RYU_ADULT, CHAR_ID_GARR, CHAR_ID_REI, 0);
+    EMI_PartyLoadArchives(CHAR_ID_RYU_ADULT, CHAR_ID_GARR, CHAR_ID_REI, EMI_FAMILY_PL);
     g_Game.party_size = 0;
     Party_MemberJoin(CHAR_ID_RYU_ADULT);
     Party_MemberJoin(CHAR_ID_GARR);
@@ -892,7 +892,7 @@ MATCH static void Party_JoinRyuNinaReiAdult(void) {
 
 /* func_801FE840 */
 MATCH static void Party_LoadAndJoinRyuNinaReiAdult(void) {
-    EMI_PartyLoadArchives(CHAR_ID_RYU_ADULT, CHAR_ID_NINA_ADULT, CHAR_ID_REI, 0U);
+    EMI_PartyLoadArchives(CHAR_ID_RYU_ADULT, CHAR_ID_NINA_ADULT, CHAR_ID_REI, EMI_FAMILY_PL);
     Party_JoinRyuNinaReiAdult();
 }
 

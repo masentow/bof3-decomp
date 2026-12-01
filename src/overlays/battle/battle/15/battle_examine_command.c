@@ -53,7 +53,7 @@ MATCH void Battle_ConfirmExamine(void) {
 
     SND_SEPlay(EMI_SE_ID(SND_BANK_COMMON, 4));
     g_Battle.selection_latch        = 0;
-    g_BattleActorTurn->command.type = 0;
+    g_BattleActorTurn->command.type = BATTLE_COMMAND_EXAMINE;
     g_BattleActorTurn->damage_flags.value |= BATTLER_DAMAGE_COMMAND_ENTERED;
 
     BATTLE_ACTIVE_MEMBER->header.mode = 2;
@@ -76,3 +76,5 @@ MATCH void Battle_CancelExamine(void) {
     g_Battle.phase.sub_step = 0u;
     g_Battle.ui_step        = 0u;
 }
+
+Callback g_BattleExamineStepHandlers[4] = {Battle_StartExamineTarget, Battle_SelectExamineEnemyTarget, Battle_ConfirmExamine, Battle_CancelExamine};

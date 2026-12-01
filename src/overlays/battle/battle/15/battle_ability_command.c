@@ -448,7 +448,7 @@ MATCH static void Battle_InitAbilityPanel(void) {
     panel->ability_type = D_801454F4[entry_index][0];
     panel->first_row    = D_801454F4[entry_index][1];
     cursor              = D_801454F4[entry_index][2];
-    panel->drawn_cursor = 0xFF;
+    panel->drawn_cursor = GAME_NONE;
     panel->type         = 2;
     panel->unk_09       = 0;
     panel->cursor       = cursor;
@@ -487,7 +487,7 @@ MATCH void Battle_OpenChoicePanel(void) {
     panel->ability_type = 2;
     entry_index         = message_slot[5];
     actor_turn          = g_BattleActorTurn;
-    panel->drawn_cursor = 0xFF;
+    panel->drawn_cursor = GAME_NONE;
     panel->type         = 2;
     panel->unk_09       = 0;
     panel->member       = entry_index;
@@ -501,3 +501,9 @@ MATCH void Battle_OpenChoicePanel(void) {
     panel->panel  = eight;
     panel->mode   = 0;
 }
+
+Callback g_BattleAbilityCommandStepHandlers[17] = {
+    Battle_RunAbilityCommandMode,    Battle_ChooseAbility,       Battle_ResetAbilitySelection, Battle_RouteAbilityTarget,   Battle_RunAbilityCommandSubstate,
+    Battle_RunExamineCommandMode,    Battle_AddMessageAndStep,   Battle_SetCommandType,        Battle_SetCommandId,         Battle_SelectAbilityEnemyTarget,
+    Battle_SelectAbilityPartyTarget, Battle_ResetSelectionLatch, Battle_SetPhaseStep,          Battle_SetAbilityTargetSide, Battle_ToggleAbilityTargetSide,
+    Battle_ResetSelectionLatch,      Battle_SetPhaseStep};

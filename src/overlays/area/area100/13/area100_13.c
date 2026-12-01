@@ -29,7 +29,7 @@ MATCH s32 Area_WyndiaBasementBeamStart(void) {
 }
 
 /* func_801F2D18 */
-MATCH static void Area_DrawActorLightPillar_801F2D18(void) {
+MATCH void Area_DrawActorLightPillar_801F2D18(void) {
     s32    pos[3];
     Actor* work = SELF(Actor);
 
@@ -148,16 +148,16 @@ MATCH void Area_WyndiaBasementChangeArea(void) {
     switch (state) {
         case 0:
         default:
-            func_8019FA28(0x3B, 0x478000, 0x2A0000, 0x81);
+            func_8019FA28(AREA_ID_DURANDAL, 0x478000, 0x2A0000, AREA_ENTRY_MAP_LOADING | FACING_UP);
             break;
         case 1:
-            func_8019FA28(0x24, 0x478000, 0x240000, 0x81);
+            func_8019FA28(AREA_ID_NO_SCRIPT_36, 0x478000, 0x240000, AREA_ENTRY_MAP_LOADING | FACING_UP);
             break;
         case 2:
-            func_8019FA28(0x74, 0x478000, 0x340000, 0x81);
+            func_8019FA28(AREA_ID_EMITAI_HOUSE, 0x478000, 0x340000, AREA_ENTRY_MAP_LOADING | FACING_UP);
             break;
         case 3:
-            func_8019FA28(0x70, 0xC8000, 0x580000, 0x81);
+            func_8019FA28(AREA_ID_RELAY_POINT_A_PORTAL, 0xC8000, 0x580000, AREA_ENTRY_MAP_LOADING | FACING_UP);
             break;
     }
 }
@@ -187,13 +187,13 @@ MATCH static void Area_WyndiaBasementPillarSpawn(void) {
         actor               = &g_SpawnedActors[slot];
         actor->type         = 0x9B;
         actor->pos.x.fixed  = TO_COORD(70);
-        actor->header.flags = 1;
+        actor->header.flags = ACTOR_FLAG_IN_USE;
         actor->pos.y.fixed  = TO_COORD(52);
     }
 }
 
 /* func_801F3724 */
-MATCH static void Area_SpawnEffectB7(void) {
+MATCH static void Area_SpawnActorB7(void) {
     SpawnedActor* actor;
     s32           slot;
 
@@ -204,7 +204,7 @@ MATCH static void Area_SpawnEffectB7(void) {
         actor               = &g_SpawnedActors[slot];
         actor->type         = 0xB7;
         actor->pos.x.fixed  = TO_COORD(70);
-        actor->header.flags = 1;
+        actor->header.flags = ACTOR_FLAG_IN_USE;
         actor->pos.y.fixed  = TO_COORD(52);
     }
 }

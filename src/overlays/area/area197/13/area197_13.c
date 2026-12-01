@@ -54,7 +54,7 @@ MATCH void func_801F2C48(void) {
 }
 
 /* func_801F2DA4 */
-MATCH static void Area_ChimeraShardsFall(void) {
+MATCH void Area_ChimeraShardsFall(void) {
     MATRIX matrix;
     u8     first;
     u8     second;
@@ -74,7 +74,7 @@ MATCH static void Area_ChimeraShardsFall(void) {
 }
 
 /* func_801F2E54 */
-MATCH static void Area_ClearActor(void) {
+MATCH void Area_ClearActor(void) {
     Actor_Clear();
 }
 
@@ -337,7 +337,7 @@ MATCH static void Area_ChimeraDrawFloor(s32 shade, s32 rise) {
             setUVWH(prim, u, 0x30, 0x1F, 0x1F);
             cell_x      = TO_COORD(col);
             cell_y      = TO_COORD(row);
-            prim->tpage = getTPage(0, 1, 0x2C0, 0x100);
+            prim->tpage = getTPage(TPAGE_DEPTH_4BIT, TPAGE_ABR_ADD, 0x2C0, 0x100);
             prim->clut  = getClut(160, 483);
             setRGB0(prim, shade / 2, shade, shade / 2);
             Area_CellAddPrim(cell_x, cell_y, 1, sizeof(POLY_FT4));
@@ -410,7 +410,7 @@ MATCH void func_801F3F80(void) {
     g_CurrentActor->unk_7E -= 2;
 }
 
-MATCH static void func_801F3FC0(void) {
+MATCH void func_801F3FC0(void) {
     if (SELF(Actor)->counter != 0) {
         SELF(Actor)->pos.x.fixed += D_801F4A88[SELF(Actor)->counter & 0xF] << 11;
         SELF(Actor)->pos.y.fixed -= D_801F4A88[SELF(Actor)->counter & 0xF] << 11;

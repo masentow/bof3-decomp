@@ -6,7 +6,7 @@ static void Menu_BateDrawTick(s16 x, s16 y);
 static s32  Char_GetExpForLevel(s32 character, s32 level);
 static void Menu_DrawPanelIcon(u16 x, u16 y, s32 u, s32 v, u16 clut, u8 color);
 
-MATCH static void Menu_BateEquipChooseItem(void) {
+MATCH void Menu_BateEquipChooseItem(void) {
     s32 cursor_x;
     s32 row;
     s32 first;
@@ -113,7 +113,7 @@ MATCH static void Menu_BateFadeOutCountdown(void) {
 }
 
 MATCH static void Menu_BateFadeOutEnd(void) {
-    if (g_SysThreads[2].state == 0) {
+    if (WINDOW_EFFECT_IDLE()) {
         D_80148654 = 0;
         D_80148650 = 1;
         D_80148651 = 0;
@@ -216,7 +216,7 @@ MATCH static void Menu_BateCalcPreviewStats(u16* base, u16* current, u16* trial,
     trial[3] = base[3] - (weapon->weight + armor->weight);
     if ((s16)trial[3] < 0)
         trial[3] = 0;
-    for (i = 0; (u8)i < 4; i++) {
+    for (i = 0; (u8)i < EQUIP_PREVIEW_STAT_COUNT; i++) {
         if (current[(u8)i] < trial[(u8)i])
             change[(u8)i] = 2;
         else if (trial[(u8)i] < current[(u8)i])
@@ -255,7 +255,7 @@ MATCH void func_801D1C90(void) {
     g_UIPanelTasks[0].v.equip.slot         = 0;
     g_UIPanelTasks[0].v.equip.cursor       = 0;
     g_UIPanelTasks[0].v.equip.first        = 0;
-    g_UIPanelTasks[0].v.equip.category     = 0;
+    g_UIPanelTasks[0].v.equip.category     = ITEM_CATEGORY_ITEM;
     g_UIPanelTasks[0].flags                = 0;
     g_UIPanelTasks[0].u.addr.unk_10        = 0;
     g_UIPanelTasks[0].item_table           = (s32)D_801D8EE0;
@@ -267,7 +267,7 @@ MATCH void func_801D1C90(void) {
     g_UIPanelTasks[1].pos.vy               = 0x3E;
     g_UIPanelTasks[1].v.selection.cursor   = 0;
     g_UIPanelTasks[1].v.selection.member   = 7;
-    g_UIPanelTasks[1].v.selection.selected = 0xFF;
+    g_UIPanelTasks[1].v.selection.selected = GAME_NONE;
     g_UIPanelTasks[1].flags                = 1;
     g_UIPanelTasks[1].item_table           = (s32)D_801D8EE0;
     g_UIPanelTasks[2].panel                = 2;
@@ -361,7 +361,7 @@ MATCH static void Menu_StartFadeIn_801D20E8(void) {
 MATCH static void Menu_BateStatsOpen(void) {
     Menu_DrawClutStrip(g_WindowClut);
     func_801D2304(0x37, 0x37);
-    if (g_SysThreads[2].state == 0) {
+    if (WINDOW_EFFECT_IDLE()) {
         Menu_BateStatsInit();
         D_80148658 = 0;
         D_80148652 = 0;
@@ -370,7 +370,7 @@ MATCH static void Menu_BateStatsOpen(void) {
 }
 
 /* Counts each shown stat gain up to its target in turn; a press jumps to the target, the last press leaves. */
-MATCH static void Menu_BateStatsCount(void) {
+MATCH void Menu_BateStatsCount(void) {
     s8*  stat;
     s32* shown;
     s32* counter;
@@ -393,8 +393,8 @@ MATCH static void Menu_BateStatsCount(void) {
     }
 }
 
-MATCH static void Menu_BateStatsEnd(void) {
-    if (g_SysThreads[2].state == 0) {
+MATCH void Menu_BateStatsEnd(void) {
+    if (WINDOW_EFFECT_IDLE()) {
         D_80148654 = 0;
         D_80148650 = 1;
         D_80148651 = 0;

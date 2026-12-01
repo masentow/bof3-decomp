@@ -14,7 +14,7 @@ MATCH static void func_801FBD6C(void) {
             }
             D_801FE554 = Actor_FindFreeSpawned();
             if (D_801FE554 != GAME_NONE) {
-                g_SpawnedActors[D_801FE554].header.flags   = 1;
+                g_SpawnedActors[D_801FE554].header.flags   = ACTOR_FLAG_IN_USE;
                 g_SpawnedActors[D_801FE554].type           = 0x13;
                 g_SpawnedActors[D_801FE554].camera_angle.x = -0x3C8;
                 g_SpawnedActors[D_801FE554].camera_angle.y = g_AreaCameraAngle.vy;
@@ -29,7 +29,7 @@ MATCH static void func_801FBD6C(void) {
             }
             D_801FE554 = Actor_FindFreeSpawned();
             if (D_801FE554 != GAME_NONE) {
-                g_SpawnedActors[D_801FE554].header.flags = 1;
+                g_SpawnedActors[D_801FE554].header.flags = ACTOR_FLAG_IN_USE;
                 g_SpawnedActors[D_801FE554].type         = 0x2B;
                 g_SpawnedActors[D_801FE554].pos.x.fixed  = TO_COORD_HALF(35);
                 g_SpawnedActors[D_801FE554].pos.y.fixed  = TO_COORD_HALF(31);
@@ -51,7 +51,7 @@ MATCH static void func_801FBD6C(void) {
             }
             D_801FE554 = Actor_FindFreeSpawned();
             if (D_801FE554 != GAME_NONE) {
-                g_SpawnedActors[D_801FE554].header.flags   = 1;
+                g_SpawnedActors[D_801FE554].header.flags   = ACTOR_FLAG_IN_USE;
                 g_SpawnedActors[D_801FE554].type           = 0x13;
                 g_SpawnedActors[D_801FE554].camera_angle.x = g_AreaCameraAngle.vx;
                 g_SpawnedActors[D_801FE554].camera_angle.y = g_AreaCameraAngle.vy;
@@ -73,7 +73,7 @@ MATCH static void func_801FBD6C(void) {
             }
             D_801FE554 = Actor_FindFreeSpawned();
             if (D_801FE554 != GAME_NONE) {
-                g_SpawnedActors[D_801FE554].header.flags   = 1;
+                g_SpawnedActors[D_801FE554].header.flags   = ACTOR_FLAG_IN_USE;
                 g_SpawnedActors[D_801FE554].type           = 0x13;
                 g_SpawnedActors[D_801FE554].camera_angle.x = g_AreaCameraAngle.vx;
                 g_SpawnedActors[D_801FE554].camera_angle.y = g_AreaCameraAngle.vy;
@@ -88,7 +88,7 @@ MATCH static void func_801FBD6C(void) {
             }
             D_801FE554 = Actor_FindFreeSpawned();
             if (D_801FE554 != GAME_NONE) {
-                g_SpawnedActors[D_801FE554].header.flags   = 1;
+                g_SpawnedActors[D_801FE554].header.flags   = ACTOR_FLAG_IN_USE;
                 g_SpawnedActors[D_801FE554].type           = 0x13;
                 g_SpawnedActors[D_801FE554].camera_angle.x = -0x2AA;
                 g_SpawnedActors[D_801FE554].camera_angle.y = g_AreaCameraAngle.vy;
@@ -772,7 +772,7 @@ MATCH static s32 func_801FDC70(void) {
 
 /* func_801FDCF4 */
 MATCH static void Scene_JoinAdultNinaWithGarr(void) {
-    EMI_PartyLoadArchives(CHAR_ID_RYU_ADULT, CHAR_ID_NINA_ADULT, CHAR_ID_GARR, 0U);
+    EMI_PartyLoadArchives(CHAR_ID_RYU_ADULT, CHAR_ID_NINA_ADULT, CHAR_ID_GARR, EMI_FAMILY_PL);
     Party_BattlersBuild(PARTY_ORDER_FIELD);
     Party_MemberJoin(CHAR_ID_NINA_ADULT);
     Party_LoadPalettes();
@@ -780,7 +780,7 @@ MATCH static void Scene_JoinAdultNinaWithGarr(void) {
 
 /* func_801FDD38 */
 MATCH static void Scene_JoinGarrWithAdultNina(void) {
-    EMI_PartyLoadArchives(CHAR_ID_RYU_ADULT, CHAR_ID_NINA_ADULT, CHAR_ID_GARR, 0U);
+    EMI_PartyLoadArchives(CHAR_ID_RYU_ADULT, CHAR_ID_NINA_ADULT, CHAR_ID_GARR, EMI_FAMILY_PL);
     Party_BattlersBuild(PARTY_ORDER_FIELD);
     Party_MemberJoin(CHAR_ID_GARR);
     Party_LoadPalettes();
@@ -805,7 +805,7 @@ MATCH static void Party_JoinPeco(void) {
 
 /* func_801FDF10 */
 MATCH static void Scene_JoinMomoWithPeco(void) {
-    EMI_PartyLoadArchives(CHAR_ID_RYU_ADULT, CHAR_ID_PECO, CHAR_ID_MOMO, 0U);
+    EMI_PartyLoadArchives(CHAR_ID_RYU_ADULT, CHAR_ID_PECO, CHAR_ID_MOMO, EMI_FAMILY_PL);
     Party_BattlersBuild(PARTY_ORDER_FIELD);
     Party_MemberJoin(CHAR_ID_MOMO);
     Party_LoadPalettes();
@@ -815,7 +815,7 @@ MATCH static void Scene_JoinMomoWithPeco(void) {
 
 /* func_801FE014 */
 MATCH static void Scene_JoinAdultNinaWithRei(void) {
-    EMI_PartyLoadArchives(CHAR_ID_RYU_ADULT, CHAR_ID_REI, CHAR_ID_NINA_ADULT, 0U);
+    EMI_PartyLoadArchives(CHAR_ID_RYU_ADULT, CHAR_ID_REI, CHAR_ID_NINA_ADULT, EMI_FAMILY_PL);
     Party_BattlersBuild(PARTY_ORDER_FIELD);
     Party_MemberJoin(CHAR_ID_NINA_ADULT);
     Party_LoadPalettes();
@@ -823,7 +823,7 @@ MATCH static void Scene_JoinAdultNinaWithRei(void) {
 
 /* func_801FE058 */
 MATCH static void Scene_JoinReiAdultNina(void) {
-    EMI_PartyLoadArchives(CHAR_ID_RYU_ADULT, CHAR_ID_REI, CHAR_ID_NINA_ADULT, 0);
+    EMI_PartyLoadArchives(CHAR_ID_RYU_ADULT, CHAR_ID_REI, CHAR_ID_NINA_ADULT, EMI_FAMILY_PL);
     Party_BattlersBuild(PARTY_ORDER_FIELD);
     Party_MemberJoin(CHAR_ID_REI);
     Party_MemberJoin(CHAR_ID_NINA_ADULT);
@@ -832,7 +832,7 @@ MATCH static void Scene_JoinReiAdultNina(void) {
 
 /* func_801FE0A4 */
 MATCH static void Scene_JoinReiWithAdultNina(void) {
-    EMI_PartyLoadArchives(CHAR_ID_RYU_ADULT, CHAR_ID_REI, CHAR_ID_NINA_ADULT, 0U);
+    EMI_PartyLoadArchives(CHAR_ID_RYU_ADULT, CHAR_ID_REI, CHAR_ID_NINA_ADULT, EMI_FAMILY_PL);
     Party_BattlersBuild(PARTY_ORDER_FIELD);
     Party_MemberJoin(CHAR_ID_REI);
     Party_LoadPalettes();
@@ -840,7 +840,7 @@ MATCH static void Scene_JoinReiWithAdultNina(void) {
 
 /* func_801FE0E8 */
 MATCH static void Scene_JoinRyuAdult(void) {
-    EMI_PartyLoadArchives(CHAR_ID_RYU_ADULT, CHAR_ID_REI, CHAR_ID_NINA_ADULT, 0U);
+    EMI_PartyLoadArchives(CHAR_ID_RYU_ADULT, CHAR_ID_REI, CHAR_ID_NINA_ADULT, EMI_FAMILY_PL);
     Party_BattlersBuild(PARTY_ORDER_FIELD);
     Party_MemberJoin(CHAR_ID_RYU_ADULT);
     Party_LoadPalettes();

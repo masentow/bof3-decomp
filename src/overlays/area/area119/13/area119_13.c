@@ -402,7 +402,7 @@ MATCH static void Area_HugeSlugSpawnStep(void) {
     }
     index = Actor_FindFreeSpawned();
     if (index != GAME_NONE) {
-        g_SpawnedActors[index].header.flags = 1;
+        g_SpawnedActors[index].header.flags = ACTOR_FLAG_IN_USE;
         g_SpawnedActors[index].type         = 0x18;
         g_SpawnedActors[index].header.mode  = 0x58;
         g_SpawnedActors[index].header.step  = 0;
@@ -470,8 +470,8 @@ MATCH static void Area_HugeSlugDrawColumn(s32 steps) {
 
     phase = (g_FrameCount * 4) & 7;
     step  = phase * steps;
-    x     = (SELF(Actor)->pos.x.fixed >> 9) - 0x4000;
-    y     = (SELF(Actor)->pos.y.fixed >> 9) - 0x4000;
+    x     = (SELF(Actor)->pos.x.fixed >> 9) - AREA_CELL_ORIGIN;
+    y     = (SELF(Actor)->pos.y.fixed >> 9) - AREA_CELL_ORIGIN;
     top   = -0x80;
     i     = 0;
     do {

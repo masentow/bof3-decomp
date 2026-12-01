@@ -4,7 +4,7 @@
 
 #include "overlays/area/shared/Actor_SeedPartySlot.h"
 
-MATCH static void func_801F9384(void) {
+MATCH void func_801F9384(void) {
     switch (g_ScenarioState.step) {
         case 0:
             if (g_UIWindowChannel & 2) {
@@ -63,7 +63,7 @@ MATCH static void func_801F9384(void) {
                     g_ScenarioState.step = 6;
                     SYS_SetFlag(g_SceneFlags, 0x17);
                     SYS_ClearFlag(g_SceneFlags, 0x16);
-                    func_8019FA28(0x4E, 0x270000, 0xAD0000, 3);
+                    func_8019FA28(AREA_ID_CONTEST_OUTER, 0x270000, 0xAD0000, FACING_RIGHT);
                 }
             }
             break;
@@ -108,7 +108,7 @@ MATCH static void func_801F9384(void) {
                     g_ScenarioState.step = 6;
                     SYS_SetFlag(g_SceneFlags, 0x16);
                     SYS_ClearFlag(g_SceneFlags, 0x17);
-                    func_8019FA28(0x4E, 0x270000, 0xAD0000, 3);
+                    func_8019FA28(AREA_ID_CONTEST_OUTER, 0x270000, 0xAD0000, FACING_RIGHT);
                 }
             }
             break;

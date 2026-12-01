@@ -173,11 +173,11 @@ MATCH void Actor_RockRoll(void) {
         SELF(Actor)->gravity          = 0;
         COORD_INT(SELF(Actor)->pos.z) = (u16)dist;
     }
-    if ((Actor_RockHit() & 0xFF) == 0) {
-        if ((Actor_RockIsPointBlocked(SELF(Actor)->pos.x.fixed, SELF(Actor)->pos.y.fixed) & 0xFF) != 0) {
+    if ((Actor_RockHit() & BYTE_MASK) == 0) {
+        if ((Actor_RockIsPointBlocked(SELF(Actor)->pos.x.fixed, SELF(Actor)->pos.y.fixed) & BYTE_MASK) != 0) {
             SELF(Actor)->work[3]      = 1;
             SELF(Actor)->option_flags = 2;
-        } else if ((Actor_RockIsBlockedAhead() & 0xFF) != 0) {
+        } else if ((Actor_RockIsBlockedAhead() & BYTE_MASK) != 0) {
             SELF(Actor)->work[3]      = 1;
             SELF(Actor)->option_flags = 1;
         }
@@ -634,7 +634,7 @@ MATCH void Actor_ProjectileFly(void) {
     } else if ((SELF(Actor)->counter & 0x1) == 0) {
         index = Actor_FindFreeSpawned();
         if (index != GAME_NONE) {
-            g_SpawnedActors[index].header.flags = 1;
+            g_SpawnedActors[index].header.flags = ACTOR_FLAG_IN_USE;
             g_SpawnedActors[index].type         = 0x1B;
             g_SpawnedActors[index].header.mode  = 3;
         }

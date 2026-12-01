@@ -76,7 +76,7 @@ MATCH static void func_801F9320(void) {
                 slot = Actor_FindFreeSpawned();
                 if (slot != GAME_NONE) {
                     actor               = &g_SpawnedActors[slot];
-                    actor->header.flags = 1;
+                    actor->header.flags = ACTOR_FLAG_IN_USE;
                     actor->type         = 0x8E;
                 }
                 *timer               = 0x64;
@@ -106,7 +106,7 @@ MATCH static void func_801F9320(void) {
         case 16:
             Game_ClearScriptActive();
             g_ScriptVars[0] = 0;
-            g_GameFlags &= 0xFFF7;
+            g_GameFlags &= ~GAME_FLAG_SCROLL_LOCK;
             SYS_SetFlag(g_SceneFlags, 0xF);
             goto clear_step;
         case 20:
@@ -516,7 +516,7 @@ MATCH static void func_801F9834(void) {
                 break;
             }
             Game_RequestAreaChange(AREA_ID_RYU_DREAM_FIRST, TO_COORD_HALF(95), TO_COORD_HALF(10), FACING_UP_LEFT);
-            g_GameRequestType    = 0xE;
+            g_GameRequestType    = UI_MODE_LONG_FADE_IN;
             g_GamePrevSelection  = GAME_NONE;
             g_ScenarioState.step = 0x44;
             break;
@@ -1013,7 +1013,7 @@ MATCH static s8 Scene_Scenario14TestArriveTrigger(s32 x, s32 y) {
 }
 
 MATCH static void Scene_JoinPartyRyuAdultReiNinaAdult(void) {
-    EMI_PartyLoadArchives(CHAR_ID_RYU_ADULT, CHAR_ID_NINA_ADULT, CHAR_ID_REI, 0);
+    EMI_PartyLoadArchives(CHAR_ID_RYU_ADULT, CHAR_ID_NINA_ADULT, CHAR_ID_REI, EMI_FAMILY_PL);
     g_Game.party_size = 0;
     Party_MemberJoin(CHAR_ID_RYU_ADULT);
     Party_MemberJoin(CHAR_ID_REI);
@@ -1033,7 +1033,7 @@ MATCH static void Party_SaveCompanionAndReplaceWithWhelp(void) {
     u8 ids[3];
     u8 slot;
 
-    for (slot = 0; slot < 3; slot++) {
+    for (slot = 0; slot < PARTY_SLOT_COUNT; slot++) {
         if (g_Game.members[slot].chr.character_id != CHAR_ID_RYU_ADULT && g_Game.members[slot].chr.character_id != CHAR_ID_REI) {
             D_80144908[0] = g_Game.members[slot].chr.character_id;
         }
@@ -1042,7 +1042,7 @@ MATCH static void Party_SaveCompanionAndReplaceWithWhelp(void) {
     for (slot = 0; slot < 3; slot++) {
         Party_MemberRemove(ids[slot]);
     }
-    EMI_PartyLoadArchives(CHAR_ID_WHELP, CHAR_ID_BLANK, CHAR_ID_BLANK, 0);
+    EMI_PartyLoadArchives(CHAR_ID_WHELP, CHAR_ID_BLANK, CHAR_ID_BLANK, EMI_FAMILY_PL);
     g_Game.party_size = 0;
     Party_MemberJoin(CHAR_ID_WHELP);
     Party_LoadPalettes();
@@ -1051,7 +1051,7 @@ MATCH static void Party_SaveCompanionAndReplaceWithWhelp(void) {
 /* func_801FBF18 */
 MATCH static void Party_JoinRyuReiNinaAdult(void) {
     g_Characters[g_CharSlot[10]].party_flags &= 0xFE;
-    EMI_PartyLoadArchives(CHAR_ID_RYU_ADULT, CHAR_ID_REI, CHAR_ID_NINA_ADULT, 0);
+    EMI_PartyLoadArchives(CHAR_ID_RYU_ADULT, CHAR_ID_REI, CHAR_ID_NINA_ADULT, EMI_FAMILY_PL);
     g_Game.party_size = 0;
     Party_MemberJoin(CHAR_ID_RYU_ADULT);
     Party_MemberJoin(CHAR_ID_REI);
@@ -1061,7 +1061,7 @@ MATCH static void Party_JoinRyuReiNinaAdult(void) {
 
 /* func_801FBFA8 */
 MATCH static void Party_JoinRyuNinaMomoYoung(void) {
-    EMI_PartyLoadArchives(CHAR_ID_RYU_YOUNG, CHAR_ID_NINA_YOUNG, CHAR_ID_MOMO, 0);
+    EMI_PartyLoadArchives(CHAR_ID_RYU_YOUNG, CHAR_ID_NINA_YOUNG, CHAR_ID_MOMO, EMI_FAMILY_PL);
     g_Game.party_size = 0;
     Party_MemberJoin(CHAR_ID_RYU_YOUNG);
     Party_MemberJoin(CHAR_ID_NINA_YOUNG);
@@ -1080,7 +1080,7 @@ MATCH static void Scene_SetPartyRyuAdultGarrPeco(void) {
 
 /* func_801FC0C8 */
 MATCH static void Party_JoinRyuReiSaved(void) {
-    EMI_PartyLoadArchives(CHAR_ID_RYU_ADULT, CHAR_ID_REI, *D_80144908, 0U);
+    EMI_PartyLoadArchives(CHAR_ID_RYU_ADULT, CHAR_ID_REI, *D_80144908, EMI_FAMILY_PL);
     g_Game.party_size = 0;
     Party_MemberJoin(CHAR_ID_RYU_ADULT);
     Party_MemberJoin(CHAR_ID_REI);
@@ -1094,13 +1094,13 @@ MATCH static void Party_SaveAndReplaceWithRyuNinaRei(void) {
     /* FAKE: the retail frame holds 8 bytes no statement explains. */
     FAKE_STACK_PADS(u8, 8);
 
-    for (slot = 0; slot < 3; slot++) {
+    for (slot = 0; slot < PARTY_SLOT_COUNT; slot++) {
         D_80144908[slot] = g_Game.members[slot].chr.character_id;
     }
     for (slot = 0; slot < 3; slot++) {
         Party_MemberRemove(D_80144908[slot]);
     }
-    EMI_PartyLoadArchives(CHAR_ID_RYU_ADULT, CHAR_ID_NINA_ADULT, CHAR_ID_REI, 0);
+    EMI_PartyLoadArchives(CHAR_ID_RYU_ADULT, CHAR_ID_NINA_ADULT, CHAR_ID_REI, EMI_FAMILY_PL);
     g_Game.party_size = 0;
     Party_MemberJoin(CHAR_ID_RYU_ADULT);
     Party_LoadPalettes();
@@ -1108,7 +1108,7 @@ MATCH static void Party_SaveAndReplaceWithRyuNinaRei(void) {
 
 /* func_801FC1E8 */
 MATCH static void Party_LoadRyuGarrPecoAdult(void) {
-    EMI_PartyLoadArchives(CHAR_ID_RYU_ADULT, CHAR_ID_GARR, CHAR_ID_PECO, 0);
+    EMI_PartyLoadArchives(CHAR_ID_RYU_ADULT, CHAR_ID_GARR, CHAR_ID_PECO, EMI_FAMILY_PL);
     g_Game.party_size = 0;
     Party_MemberJoin(CHAR_ID_RYU_ADULT);
     Party_LoadPalettes();
@@ -1127,7 +1127,7 @@ MATCH static void Party_JoinRyuReiSavedCompanion(void) {
             break;
         }
     }
-    EMI_PartyLoadArchives(CHAR_ID_RYU_ADULT, CHAR_ID_REI, character, 0);
+    EMI_PartyLoadArchives(CHAR_ID_RYU_ADULT, CHAR_ID_REI, character, EMI_FAMILY_PL);
     g_Game.party_size = 0;
     Party_MemberJoin(CHAR_ID_RYU_ADULT);
     Party_MemberJoin(CHAR_ID_REI);

@@ -945,8 +945,8 @@ MATCH s32 func_801F5880(s32 x, s32 y) {
         return 0;
     }
     i    = 0;
-    id0  = x & 0xFF;
-    id1  = y & 0xFF;
+    id0  = x & BYTE_MASK;
+    id1  = y & BYTE_MASK;
     mode = &g_Game.members[0].facing;
     off  = 0;
     for (; i < 2; i++, off += 4) {
@@ -1129,7 +1129,7 @@ MATCH static void Actor_InitSlot(s32 type) {
     slot = Actor_FindFreeSpawned();
     if (slot != GAME_NONE) {
         record               = &g_SpawnedActors[slot];
-        record->header.flags = 1;
+        record->header.flags = ACTOR_FLAG_IN_USE;
         record->type         = type;
     }
 }

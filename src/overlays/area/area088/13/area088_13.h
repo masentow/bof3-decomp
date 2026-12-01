@@ -7,7 +7,7 @@
 #include "overlays/area/worlds/world02.h"
 
 /* D_801F58DC */
-extern u8          g_AreaModeHandlers[];
+extern Callback    g_AreaModeHandlers[9];
 /* The world-map entry keys WORLD_MAP_SELECT_KEY_SCRIPT scans. */
 extern WorldMapKey D_801F5900[7];
 extern u8          D_801F591C[];
@@ -53,5 +53,20 @@ void Trail_Draw(Trail* trail);
 extern u8 D_801F6171[];
 
 #include "overlays/area/shared/world_cloud.h"
+
+void Actor_SetScreenBottom(void);
+void Actor_SlideScreenLeft(void);
+void Actor_SlideScreenX(void);
+void Area_CountHUDBannerHold(void);
+void Area_RaiseHUDBanner(void);
+void Area_RequestRestartOnEntryChange(void);
+void Area_RunStepAndSubStep_801F4004(void);
+void Area_SlideHUDBannerLeft(void);
+void Area_StepHUDBannerDown(void);
+void Area_WidenActor(void);
+void func_801F3BC4(void);
+void func_801F3C50(void);
+void Actor_SpawnFlock(void);
+void Actor_StartFlying(void);
 
 #endif

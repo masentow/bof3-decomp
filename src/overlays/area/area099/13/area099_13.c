@@ -24,7 +24,7 @@ MATCH void Area_StartTurnScript(void) {
     slot                          = Actor_FindFreeSpawned();
     SELF(Actor)->param.actor_slot = slot;
     if (SELF(Actor)->param.actor_slot != GAME_NONE) {
-        g_SpawnedActors[SELF(Actor)->param.actor_slot].header.flags = 1;
+        g_SpawnedActors[SELF(Actor)->param.actor_slot].header.flags = ACTOR_FLAG_IN_USE;
         g_SpawnedActors[SELF(Actor)->param.actor_slot].type         = 0x1B;
     }
 }
@@ -36,14 +36,14 @@ MATCH static void Area_RiseRun(void) {
 }
 
 /* func_801F2DAC */
-MATCH static void Area_RiseStart(void) {
+MATCH void Area_RiseStart(void) {
     SELF(Actor)->counter = 0x48;
     SELF(Actor)->work[1] = 1;
     g_CurrentActor->unk_7E -= 2;
 }
 
 /* func_801F2DEC */
-MATCH static void Area_RiseStep(void) {
+MATCH void Area_RiseStep(void) {
     Actor* actor;
 
     actor = SELF(Actor);

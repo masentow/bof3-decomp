@@ -334,11 +334,11 @@ MATCH void Fishing_SelectHudMode(void) {
 MATCH static void Fishing_DrawHUD(s16 panel_x, s16 panel_y) {
     s8 remaining;
 
-    Fishing_SetDrawMode(5, 3);
-    Fishing_DrawSprite(13, 3, (panel_x + 24), (panel_y + 8));
-    Fishing_SetDrawMode(0, 3);
-    Fishing_DrawSprite(14, 3, panel_x, panel_y);
-    Fishing_DrawSprite(15, 3, (panel_x + 256), panel_y);
+    Fishing_SetDrawMode(5, GFX_LAYER_EFFECT);
+    Fishing_DrawSprite(13, GFX_LAYER_EFFECT, (panel_x + 24), (panel_y + 8));
+    Fishing_SetDrawMode(0, GFX_LAYER_EFFECT);
+    Fishing_DrawSprite(14, GFX_LAYER_EFFECT, panel_x, panel_y);
+    Fishing_DrawSprite(15, GFX_LAYER_EFFECT, (panel_x + 256), panel_y);
 
     if (g_SpawnedActors[0].header.mode == 0) {
         remaining = 0;
@@ -586,8 +586,8 @@ MATCH void Fishing_CastGaugeSweep(void) {
                 break;
         }
     }
-    Fishing_SetDrawMode(0, 2);
-    Fishing_DrawSprite(16, 2, 135, 180);
+    Fishing_SetDrawMode(0, GFX_LAYER_EFFECT_FRONT);
+    Fishing_DrawSprite(16, GFX_LAYER_EFFECT_FRONT, 135, 180);
     Fishing_DrawGaugeFill(136, 203, ((SELF(FishingState)->pos_x * 96) / 255), 2);
     if (D_80145E92[0] == 3) {
         SELF(FishingState)->origin_x = 0xB8;
@@ -696,7 +696,7 @@ MATCH void Fishing_LureCast(void) {
     Script_Select(1);
     index = Actor_FindFreeSpawned() & BYTE_MASK;
     if (index != GAME_NONE) {
-        g_SpawnedActors[index].header.flags = 1;
+        g_SpawnedActors[index].header.flags = ACTOR_FLAG_IN_USE;
         g_SpawnedActors[index].type         = 10;
     }
     SELF(FishingState)->counter_07 = g_FishingLureRow->unk_0F;
@@ -708,7 +708,6 @@ MATCH void Fishing_LureCast(void) {
  * its Y coordinate toward the target and updates X/Z from the current motion. */
 /* func_801D23F4 */
 MATCH void Fishing_LureFly(void) {
-    s32           row;
     s32           target_y;
     s32           step;
     s32           current_y;
@@ -747,9 +746,8 @@ MATCH void Fishing_LureFly(void) {
         }
         Script_Select(4U);
     } else {
-        row = work_a->cue_index * 8;
-        if (current_y == (target_y + *(s32*)((u8*)&g_FishingLureFlyCueSteps + row))) {
-            work_a->bounce_accel = *(s32*)((u8*)&D_801E1D5C + row);
+        if (current_y == (target_y + g_FishingLureFlyCueSteps[work_a->cue_index].height_offset)) {
+            work_a->bounce_accel = g_FishingLureFlyCueSteps[work_a->cue_index].step_delta;
         }
         work_d               = SELF(FishingState);
         step                 = work_d->bounce_speed + work_d->bounce_accel;
@@ -814,7 +812,7 @@ MATCH void Fishing_LureFloat(void) {
             SELF(FishingState)->bounce_accel = -0x8000;
             slot                             = Actor_FindFreeSpawned() & BYTE_MASK;
             if (slot != GAME_NONE) {
-                g_SpawnedActors[slot].header.flags = 1;
+                g_SpawnedActors[slot].header.flags = ACTOR_FLAG_IN_USE;
                 g_SpawnedActors[slot].type         = 0xA;
             }
         }
@@ -1041,8 +1039,8 @@ MATCH void Fishing_ReelGaugeUpdate(void) {
     u8            timer;
     s8            flip;
 
-    Fishing_SetDrawMode(0, 2);
-    Fishing_DrawSprite(0x11, 2, 135, 180);
+    Fishing_SetDrawMode(0, GFX_LAYER_EFFECT_FRONT);
+    Fishing_DrawSprite(0x11, GFX_LAYER_EFFECT_FRONT, 135, 180);
     work = SELF(FishingState);
     if (work->cursor_10 == 0) {
         limit  = (s8)g_Actors[g_FishingHookedFish].counter;
@@ -1093,9 +1091,9 @@ MATCH void Fishing_ReelGaugeUpdate(void) {
     marker_y = line + size * 8 + 24;
     fish_y   = (s8)g_Actors[g_FishingHookedFish].counter + 185;
     if ((fish_y > marker_y) || (fish_y < line)) {
-        Fishing_DrawReelCursor(line, 203, band, (panel->step_index & 7) * 2, 2, 1);
+        Fishing_DrawReelCursor(line, 203, band, (panel->step_index & 7) * 2, GFX_LAYER_EFFECT_FRONT, 1);
     } else {
-        Fishing_DrawReelCursor(line, 203, band, (panel->step_index & 7) * 2, 2, 0);
+        Fishing_DrawReelCursor(line, 203, band, (panel->step_index & 7) * 2, GFX_LAYER_EFFECT_FRONT, 0);
     }
     if (g_Actors[g_FishingHookedFish].header.mode == 4) {
         prim = GFX_CURSOR(LINE_F2);
@@ -1146,7 +1144,7 @@ MATCH static void Fishing_DrawReelCursor(s16 panel_x, s16 panel_y, u8 panel_widt
     sprite->u0 = sprite->u0 + u_shift;
 
     if (enabled != 0 && (g_FrameCount & 0x8) == 0) {
-        Fishing_SetDrawMode(6, 2);
+        Fishing_SetDrawMode(6, GFX_LAYER_EFFECT_FRONT);
         prim = GFX_CURSOR(TILE);
         SetTile(prim);
         PSX_SET_SEMI_TRANSPARENT(prim);
@@ -1323,7 +1321,7 @@ MATCH void Fishing_PromptSpawnIcon(void) {
     if (g_FishingPromptSets[record->cue_index][3] != 0) {
         slot = Actor_FindFreeSpawned();
         if (slot != -1) {
-            g_SpawnedActors[slot].header.flags = 1;
+            g_SpawnedActors[slot].header.flags = ACTOR_FLAG_IN_USE;
             g_SpawnedActors[slot].type         = 0xF;
             area                               = SELF(FishingState)->cue_index;
             g_SpawnedActors[slot].unk_4A       = 0;
@@ -1532,7 +1530,7 @@ MATCH void Fishing_PromptGrowGlyphs(void) {
             if (g_SpawnedActors[3].header.mode != 7) {
                 entry = Actor_FindFreeSpawned();
                 if (entry != -1) {
-                    g_SpawnedActors[entry].header.flags = 1;
+                    g_SpawnedActors[entry].header.flags = ACTOR_FLAG_IN_USE;
                     g_SpawnedActors[entry].type         = 0xF;
                     g_SpawnedActors[entry].header.mode  = 8;
                     g_SpawnedActors[entry].unk_06       = SELF(FishingState)->cue_index;
@@ -2063,7 +2061,7 @@ MATCH void func_801D5398(void) {
 
     if (SELF(FishingState)->timer == 0) {
         index                               = Actor_FindFreeSpawned() & BYTE_MASK;
-        g_SpawnedActors[index].header.flags = 1;
+        g_SpawnedActors[index].header.flags = ACTOR_FLAG_IN_USE;
         g_SpawnedActors[index].type         = 0x1A;
         g_SpawnedActors[index].header.mode  = 0x10;
         g_SpawnedActors[index].header.step  = (u8) * (u16*)&COORD_INT(SELF(Actor)->pos.z);
@@ -2165,7 +2163,7 @@ MATCH void func_801D57B0(void) {
 
     index = Actor_FindFreeSpawned() & BYTE_MASK;
     if (index != GAME_NONE) {
-        g_SpawnedActors[index].header.flags = 1;
+        g_SpawnedActors[index].header.flags = ACTOR_FLAG_IN_USE;
         g_SpawnedActors[index].type         = 0x1A;
         g_SpawnedActors[index].header.mode  = 0x10;
         g_SpawnedActors[index].unk_03       = 2;
@@ -2173,7 +2171,7 @@ MATCH void func_801D57B0(void) {
 
     index = Actor_FindFreeSpawned() & BYTE_MASK;
     if (index != GAME_NONE) {
-        g_SpawnedActors[index].header.flags = 1;
+        g_SpawnedActors[index].header.flags = ACTOR_FLAG_IN_USE;
         g_SpawnedActors[index].type         = 0x1A;
         g_SpawnedActors[index].header.mode  = 0x10;
         g_SpawnedActors[index].unk_03       = 4;
@@ -2394,10 +2392,10 @@ MATCH void Fishing_ScrollBanner(void) {
         Script_AnimStepLoop();
     }
     Area_AddActor();
-    Fishing_SetDrawMode(0, 1);
-    Fishing_DrawSprite(21, 1, 50, 122);
-    Fishing_DrawSprite(22, 1, 188, 122);
-    Fishing_DrawSprite(16, 1, 54, 128);
+    Fishing_SetDrawMode(0, GFX_LAYER_UI);
+    Fishing_DrawSprite(21, GFX_LAYER_UI, 50, 122);
+    Fishing_DrawSprite(22, GFX_LAYER_UI, 188, 122);
+    Fishing_DrawSprite(16, GFX_LAYER_UI, 54, 128);
     work     = SELF(FishingState);
     previous = work->step_index - 1;
     mode     = D_801E200A[previous * 3];
@@ -2493,7 +2491,7 @@ MATCH void Fishing_ScrollTitleBanner(void) {
         BANNER_TIMER = D_801E2025[BANNER_INDEX * 3];
         if (D_801E2026[BANNER_INDEX * 3] == 0x50) {
             entry                               = Actor_FindFreeSpawned() & BYTE_MASK;
-            g_SpawnedActors[entry].header.flags = 1;
+            g_SpawnedActors[entry].header.flags = ACTOR_FLAG_IN_USE;
             g_SpawnedActors[entry].type         = 0x1A;
             g_SpawnedActors[entry].header.mode  = 0x10;
             g_SpawnedActors[entry].header.step  = 2;
@@ -2527,8 +2525,8 @@ MATCH void Fishing_ScrollTitleBanner(void) {
     }
     Fishing_DrawGaugeGradient(236, 112, 1);
     Fishing_DrawGaugeMarker(236, 128, 1);
-    Fishing_SetDrawMode(0, 1);
-    Fishing_DrawSprite(20, 1, 228, 104);
+    Fishing_SetDrawMode(0, GFX_LAYER_UI);
+    Fishing_DrawSprite(20, GFX_LAYER_UI, 228, 104);
     last = BANNER_INDEX;
     last -= 1;
     if (D_801E2026[last * 3] != 0) {
@@ -2782,10 +2780,10 @@ MATCH static void Fishing_ClampHudMarkers(s8 panel_type) {
     s32 right_x;
 
     Area_AddActor();
-    Fishing_SetDrawMode(0, 1);
-    Fishing_DrawSprite(21, 1, 50, 150);
-    Fishing_DrawSprite(22, 1, 188, 150);
-    Fishing_DrawSprite(17, 1, 54, 156);
+    Fishing_SetDrawMode(0, GFX_LAYER_UI);
+    Fishing_DrawSprite(21, GFX_LAYER_UI, 50, 150);
+    Fishing_DrawSprite(22, GFX_LAYER_UI, 188, 150);
+    Fishing_DrawSprite(17, GFX_LAYER_UI, 54, 156);
 
     {
         FishingState* work;
@@ -2807,9 +2805,9 @@ MATCH static void Fishing_ClampHudMarkers(s8 panel_type) {
         shown->cursor_10 = right_x;
 
         if ((pair->cursor_10 < pair->pos_x) || (pair->pos_x + 0x20 < pair->cursor_10)) {
-            Fishing_DrawReelCursor(pair->pos_x, 0xB3, 0x20u, ((pair->cue_index & 0x7u) << 1), 1u, 1);
+            Fishing_DrawReelCursor(pair->pos_x, 0xB3, 0x20u, ((pair->cue_index & 0x7u) << 1), GFX_LAYER_UI, 1);
         } else {
-            Fishing_DrawReelCursor(pair->pos_x, 0xB3, 0x20u, ((pair->cue_index & 0x7u) << 1), 1u, 0);
+            Fishing_DrawReelCursor(pair->pos_x, 0xB3, 0x20u, ((pair->cue_index & 0x7u) << 1), GFX_LAYER_UI, 0);
         }
     }
 
@@ -2851,7 +2849,7 @@ MATCH void func_801D6CB0(void) {
         direction = 0;
     }
     Fishing_ClampHudMarkers(direction);
-    Fishing_DrawReelCursor(0xCE, 0x5C, 0x20, 0, 1, 0);
+    Fishing_DrawReelCursor(0xCE, 0x5C, 0x20, 0, GFX_LAYER_UI, 0);
     Fishing_DrawFishArrow(227, 105, 0, 1);
 }
 
@@ -2894,7 +2892,7 @@ MATCH void func_801D6F34(void) {
         if ((D_801E20CC[SELF(FishingState)->step_index].animation_id & 0x7F) == 9) {
             slot = Actor_FindFreeSpawned();
             if (slot != GAME_NONE) {
-                g_SpawnedActors[slot].header.flags = 1;
+                g_SpawnedActors[slot].header.flags = ACTOR_FLAG_IN_USE;
                 g_SpawnedActors[slot].type         = 0x1A;
                 g_SpawnedActors[slot].header.mode  = 0x10;
                 g_SpawnedActors[slot].header.step  = 2;
@@ -2977,7 +2975,7 @@ MATCH static void Fishing_DrawRecordWindow(s16 panel_x, s16 panel_y) {
                 SELF(FishingState)->timer            = 0U;
                 SELF(FishingState)->counter_08       = 0U;
                 member                               = Actor_FindFreeSpawned() & BYTE_MASK;
-                g_SpawnedActors[member].header.flags = 1;
+                g_SpawnedActors[member].header.flags = ACTOR_FLAG_IN_USE;
                 g_SpawnedActors[member].type         = 0x1A;
                 g_SpawnedActors[member].header.mode  = 0x10;
                 g_SpawnedActors[member].header.step  = (u8)SELF(FishingState)->bounce.half.key;
@@ -3034,7 +3032,7 @@ MATCH static void Fishing_DrawRecordWindow(s16 panel_x, s16 panel_y) {
             count += 1;
         } while (count < bar_count);
     }
-    UI_WindowDraw(panel_x & HALF_MASK, (panel_y + 6) & HALF_MASK, 242, 14, 0, CHARACTER_BLOCK->window_style);
+    UI_WindowDraw(panel_x & HALF_MASK, (panel_y + 6) & HALF_MASK, 242, 14, UI_WINDOW_STYLE_PLAIN, CHARACTER_BLOCK->window_style);
     UI_WindowDraw(panel_x & HALF_MASK, (panel_y + 148) & HALF_MASK, 242, 11, UI_WINDOW_OPEN_BOTTOM_LEFT | UI_WINDOW_OPEN_BOTTOM_RIGHT, CHARACTER_BLOCK->window_style);
     UI_TextDraw((s16)(panel_x + 61), (s16)(panel_y + 6), UI_TEXT_NORMAL, TEXT_LENGTH_MAX, MESSAGE_TABLE_TEXT(AREA_MESSAGE_TABLE, D_801E2114[SELF(FishingState)->bounce.half.unk_3C]));
     Fishing_DrawRecordHeader(panel_x, panel_y);
@@ -3053,45 +3051,45 @@ MATCH static void Fishing_DrawRecordHeader(s16 list_x, s16 list_y) {
     s16 x;
     s16 y;
 
-    Fishing_SetDrawMode(9, 1);
-    Fishing_DrawSprite(37, 1, list_x, list_y);
+    Fishing_SetDrawMode(9, GFX_LAYER_UI);
+    Fishing_DrawSprite(37, GFX_LAYER_UI, list_x, list_y);
 
     for (i = 0; i < 23; i++) {
         offset = i * 8 + 32;
-        Fishing_DrawSprite(38, 1, (list_x + offset), list_y);
+        Fishing_DrawSprite(38, GFX_LAYER_UI, (list_x + offset), list_y);
     }
 
-    Fishing_DrawSprite(39, 1, (list_x + 216), list_y);
+    Fishing_DrawSprite(39, GFX_LAYER_UI, (list_x + 216), list_y);
 
     x = list_x + 240;
-    Fishing_DrawSprite(40, 1, x, list_y);
+    Fishing_DrawSprite(40, GFX_LAYER_UI, x, list_y);
 
     y = list_y + 24;
     Fishing_DrawWindowFill(list_x, y, 120, 0);
     Fishing_DrawWindowFill(x, y, 120, 1);
 
-    Fishing_DrawSprite(42, 1, list_x, (list_y + 144));
+    Fishing_DrawSprite(42, GFX_LAYER_UI, list_x, (list_y + 144));
 
     i      = 0;
     offset = 8;
     do {
-        Fishing_DrawSprite(43, 1, (list_x + offset), (list_y + 144));
+        Fishing_DrawSprite(43, GFX_LAYER_UI, (list_x + offset), (list_y + 144));
         i += 1;
         offset += 8;
     } while (i < 23);
 
-    Fishing_DrawSprite(44, 1, (list_x + 192), (list_y + 144));
+    Fishing_DrawSprite(44, GFX_LAYER_UI, (list_x + 192), (list_y + 144));
 
     i      = 0;
     offset = 200;
     do {
-        Fishing_DrawSprite(45, 1, (list_x + offset), (list_y + 144));
+        Fishing_DrawSprite(45, GFX_LAYER_UI, (list_x + offset), (list_y + 144));
         i += 1;
         offset += 8;
     } while (i < 3);
 
-    Fishing_DrawSprite(46, 1, (list_x + 224), (list_y + 144));
-    Fishing_DrawSprite(47, 1, (list_x + 231), (list_y + 144));
+    Fishing_DrawSprite(46, GFX_LAYER_UI, (list_x + 224), (list_y + 144));
+    Fishing_DrawSprite(47, GFX_LAYER_UI, (list_x + 231), (list_y + 144));
 }
 
 /* Draws a 0x28-byte textured quad at (x, y): the graph type selects
@@ -3138,8 +3136,8 @@ MATCH static void Fishing_DrawPageNumber(void) {
     FishingState* record;
     u8*           buffer;
 
-    Fishing_SetDrawMode(0, 1);
-    Fishing_DrawSprite(18, 1, 240, 66);
+    Fishing_SetDrawMode(0, GFX_LAYER_UI);
+    Fishing_DrawSprite(18, GFX_LAYER_UI, 240, 66);
     UI_TextDrawAscii(284, 69, UI_TEXT_NORMAL, D_801D0C10);
 
     buffer = g_UITextFormatBuffer;
@@ -3187,14 +3185,14 @@ MATCH void Fishing_DrawTabs(s32 x, s32 y, s32 flags) {
 MATCH static void Fishing_DrawTab(s16 x, s16 y, u8 column_mode) {
     s32 i;
 
-    UI_WindowDraw((x + 2), (y + 2), 40, 16, 0, g_WindowStyle);
-    Fishing_SetDrawMode(8, 1);
-    Fishing_DrawSprite((u8)(column_mode * 4 + 0x1D), 1, x, y);
-    Fishing_DrawSprite((u8)(column_mode * 4 + 0x1E), 1, x, y + 16);
+    UI_WindowDraw((x + 2), (y + 2), 40, 16, UI_WINDOW_STYLE_PLAIN, g_WindowStyle);
+    Fishing_SetDrawMode(8, GFX_LAYER_UI);
+    Fishing_DrawSprite((u8)(column_mode * 4 + 0x1D), GFX_LAYER_UI, x, y);
+    Fishing_DrawSprite((u8)(column_mode * 4 + 0x1E), GFX_LAYER_UI, x, y + 16);
     for (i = 0; i < 4; i++) {
-        Fishing_DrawSprite((u8)(column_mode * 4 + 0x1F), 1, x + (i + 1) * 8, y + 16);
+        Fishing_DrawSprite((u8)(column_mode * 4 + 0x1F), GFX_LAYER_UI, x + (i + 1) * 8, y + 16);
     }
-    Fishing_DrawSprite((u8)(column_mode * 4 + 0x20), 1, x + 40, y + 16);
+    Fishing_DrawSprite((u8)(column_mode * 4 + 0x20), GFX_LAYER_UI, x + 40, y + 16);
 }
 
 /* Draws the accessory slot list: two icon rows per accessory with
@@ -3488,41 +3486,41 @@ MATCH static void Fishing_ShopDrawPanelFrame(s32 x, s32 y) {
     palette = &g_WindowStyle;
     UI_WindowDraw(panel_x, ((y + 2)), FISHING_PANEL_WIDTH, 58, UI_WINDOW_OPEN_TOP_LEFT, *palette);
     UI_WindowDraw(panel_x, ((y + 66)), FISHING_PANEL_WIDTH, 92, UI_WINDOW_OPEN_TOP_LEFT, *palette);
-    Fishing_SetDrawMode(9, 1);
-    Fishing_DrawSprite(37, 1, panel_x, panel_y);
+    Fishing_SetDrawMode(9, GFX_LAYER_UI);
+    Fishing_DrawSprite(37, GFX_LAYER_UI, panel_x, panel_y);
     for (i = 0; i < FISHING_ICON_ROW_COUNT; i++) {
         offset = (i * FISHING_ICON_STRIDE) + 32;
-        Fishing_DrawSprite(38, 1, (panel_x + offset), panel_y);
+        Fishing_DrawSprite(38, GFX_LAYER_UI, (panel_x + offset), panel_y);
     }
-    Fishing_DrawSprite(39, 1, (panel_x + 112), panel_y);
-    Fishing_DrawSprite(40, 1, panel_x + FISHING_LABEL_COLUMN_X, panel_y);
+    Fishing_DrawSprite(39, GFX_LAYER_UI, (panel_x + 112), panel_y);
+    Fishing_DrawSprite(40, GFX_LAYER_UI, panel_x + FISHING_LABEL_COLUMN_X, panel_y);
     label_y = panel_y + 24;
     Fishing_DrawWindowFill(panel_x, label_y, 30, 0);
     Fishing_DrawWindowFill(panel_x + FISHING_LABEL_COLUMN_X, label_y, 30, 1);
     label_y = panel_y + 54;
-    Fishing_DrawSprite(60, 1, panel_x, label_y);
+    Fishing_DrawSprite(60, GFX_LAYER_UI, panel_x, label_y);
     for (i = 0; i < FISHING_LABEL_ROW_COUNT; i++) {
         offset = (i * FISHING_ICON_STRIDE) + FISHING_ICON_STRIDE;
-        Fishing_DrawSprite(61, 1, (panel_x + offset), label_y);
+        Fishing_DrawSprite(61, GFX_LAYER_UI, (panel_x + offset), label_y);
     }
-    Fishing_DrawSprite(62, 1, panel_x + FISHING_LABEL_COLUMN_X, (panel_y + 54));
-    Fishing_DrawSprite(37, 1, panel_x, panel_y + 64);
+    Fishing_DrawSprite(62, GFX_LAYER_UI, panel_x + FISHING_LABEL_COLUMN_X, (panel_y + 54));
+    Fishing_DrawSprite(37, GFX_LAYER_UI, panel_x, panel_y + 64);
     for (i = 0; i < FISHING_ICON_ROW_COUNT; i++) {
         offset = (i * FISHING_ICON_STRIDE) + 32;
-        Fishing_DrawSprite(38, 1, (panel_x + offset), panel_y + 64);
+        Fishing_DrawSprite(38, GFX_LAYER_UI, (panel_x + offset), panel_y + 64);
     }
-    Fishing_DrawSprite(39, 1, (panel_x + 112), panel_y + 64);
-    Fishing_DrawSprite(40, 1, panel_x + FISHING_LABEL_COLUMN_X, panel_y + 64);
+    Fishing_DrawSprite(39, GFX_LAYER_UI, (panel_x + 112), panel_y + 64);
+    Fishing_DrawSprite(40, GFX_LAYER_UI, panel_x + FISHING_LABEL_COLUMN_X, panel_y + 64);
     label_y = panel_y + 88;
     Fishing_DrawWindowFill(panel_x, label_y, 64, 0);
     Fishing_DrawWindowFill(panel_x + FISHING_LABEL_COLUMN_X, label_y, 64, 1);
     label_y = panel_y + 152;
-    Fishing_DrawSprite(60, 1, panel_x, label_y);
+    Fishing_DrawSprite(60, GFX_LAYER_UI, panel_x, label_y);
     for (i = 0; i < FISHING_LABEL_ROW_COUNT; i++) {
         offset = (i * FISHING_ICON_STRIDE) + FISHING_ICON_STRIDE;
-        Fishing_DrawSprite(61, 1, (panel_x + offset), label_y);
+        Fishing_DrawSprite(61, GFX_LAYER_UI, (panel_x + offset), label_y);
     }
-    Fishing_DrawSprite(62, 1, panel_x + FISHING_LABEL_COLUMN_X, (panel_y + 152));
+    Fishing_DrawSprite(62, GFX_LAYER_UI, panel_x + FISHING_LABEL_COLUMN_X, (panel_y + 152));
 }
 
 /* Draws the area status panel and its borders at (x, y + 2). */
@@ -3534,25 +3532,25 @@ MATCH static void Fishing_ShopDrawListHeader(s32 x, s16 y) {
     s32 i;
 
     panel_x = x;
-    UI_WindowDraw(panel_x, (y + 2), 139, 20, 0, g_WindowStyle);
-    Fishing_SetDrawMode(9, 1);
-    Fishing_DrawSprite(63, 1, sx, sy);
-    Fishing_DrawSprite(64, 1, (sx + 8), sy);
-    Fishing_DrawSprite(65, 1, (sx + 16), sy);
+    UI_WindowDraw(panel_x, (y + 2), 139, 20, UI_WINDOW_STYLE_PLAIN, g_WindowStyle);
+    Fishing_SetDrawMode(9, GFX_LAYER_UI);
+    Fishing_DrawSprite(63, GFX_LAYER_UI, sx, sy);
+    Fishing_DrawSprite(64, GFX_LAYER_UI, (sx + 8), sy);
+    Fishing_DrawSprite(65, GFX_LAYER_UI, (sx + 16), sy);
     for (i = 0; i < 8; i++) {
-        Fishing_DrawSprite(38, 1, (sx + 40 + i * 8), sy);
+        Fishing_DrawSprite(38, GFX_LAYER_UI, (sx + 40 + i * 8), sy);
     }
-    Fishing_DrawSprite(66, 1, (sx + 104), sy);
-    Fishing_DrawSprite(67, 1, (sx + 120), sy);
-    Fishing_DrawSprite(68, 1, (sx + 128), sy);
+    Fishing_DrawSprite(66, GFX_LAYER_UI, (sx + 104), sy);
+    Fishing_DrawSprite(67, GFX_LAYER_UI, (sx + 120), sy);
+    Fishing_DrawSprite(68, GFX_LAYER_UI, (sx + 128), sy);
     Fishing_DrawWindowFill(sx, (sy + 24), 120, 0);
-    Fishing_DrawSprite(70, 1, (sx + 128), (sy + 24));
+    Fishing_DrawSprite(70, GFX_LAYER_UI, (sx + 128), (sy + 24));
     Fishing_DrawWindowFill((sx + 128), (sy + 40), 104, 4);
-    Fishing_DrawSprite(42, 1, sx, (sy + 144));
+    Fishing_DrawSprite(42, GFX_LAYER_UI, sx, (sy + 144));
     for (i = 0; i < 15; i++) {
-        Fishing_DrawSprite(43, 1, (sx + 8 + i * 8), (sy + 144));
+        Fishing_DrawSprite(43, GFX_LAYER_UI, (sx + 8 + i * 8), (sy + 144));
     }
-    Fishing_DrawSprite(69, 1, (sx + 128), (sy + 136));
+    Fishing_DrawSprite(69, GFX_LAYER_UI, (sx + 128), (sy + 136));
 }
 
 /* func_801D934C */
@@ -3572,7 +3570,7 @@ MATCH static void Fishing_DrawWindowBody(u16 x, u16 y, u16 width, u16 height) {
     red            = PSX_COLOR_R(color) << 3;
     green          = PSX_COLOR_G(color) << 3;
     blue           = PSX_COLOR_B(color) << 3;
-    Fishing_SetDrawMode(6, 2);
+    Fishing_SetDrawMode(6, GFX_LAYER_EFFECT_FRONT);
 
     poly = GFX_CURSOR(POLY_F4);
     SetPolyF4(poly);
@@ -3640,9 +3638,9 @@ MATCH static void Fishing_DrawWindowOutline(u16 x, u16 y, u16 w, u16 h, u8 shade
     blue           = PSX_COLOR_B(color) << 3;
 
     if (shade) {
-        Fishing_SetDrawMode(7, 2);
+        Fishing_SetDrawMode(7, GFX_LAYER_EFFECT_FRONT);
     } else {
-        Fishing_SetDrawMode(6, 2);
+        Fishing_SetDrawMode(6, GFX_LAYER_EFFECT_FRONT);
     }
     prim = GFX_CURSOR(LINE_F3);
     SetLineF3(prim);
@@ -3657,9 +3655,9 @@ MATCH static void Fishing_DrawWindowOutline(u16 x, u16 y, u16 w, u16 h, u8 shade
     GFX_AddPrim(GFX_LAYER_EFFECT_FRONT, sizeof(LINE_F3));
 
     if (shade) {
-        Fishing_SetDrawMode(6, 2);
+        Fishing_SetDrawMode(6, GFX_LAYER_EFFECT_FRONT);
     } else {
-        Fishing_SetDrawMode(7, 2);
+        Fishing_SetDrawMode(7, GFX_LAYER_EFFECT_FRONT);
     }
     prim = GFX_CURSOR(LINE_F3);
     SetLineF3(prim);
@@ -3828,7 +3826,7 @@ MATCH void Fishing_ReadyBegin(void) {
 
     Fishing_SelectGear();
 
-    g_FishingHookedFish      = 0xFF;
+    g_FishingHookedFish      = GAME_NONE;
     /* FAKE: typed word stores let the scheduler hoist the later byte store; retail keeps them in order. */
     *(u32*)(SELF(u8) + 0x0C) = 0;
     *(u32*)(SELF(u8) + 0x10) = 0;
@@ -4390,7 +4388,7 @@ MATCH void Fishing_HookedStart(void) {
     g_SpawnedActors[2].header.mode = 0;
     g_SpawnedActors[4].header.mode = (counter + 1);
 
-    g_AreaScrollTargetCoordY.fixed = *(u32*)(D_801468C0 + g_FishingHookedFish * 152);
+    g_AreaScrollTargetCoordY.fixed = *(u32*)(D_801468C0 + g_FishingHookedFish * ACTOR_SIZE);
     SND_StartDecrescendo(0, 0, BGM_CUE_LEVEL_DEFAULT, 8);
     g_SpawnedActors[3].header.mode = 7;
     SELF(FishingState)->sub_index += 1;
@@ -4619,7 +4617,7 @@ MATCH void Fishing_CatchRowSlideIn(void) {
     Fishing_DrawCatchBar(0, FISHING_CATCH_BAR_Y);
     Fishing_DrawCatchIcon(FISHING_CATCH_ICON_X, FISHING_CATCH_ICON_Y, g_Actors[g_FishingHookedFish].work[3]);
 
-    offset = g_FishingHookedFish * 0x98;
+    offset = g_FishingHookedFish * ACTOR_SIZE;
     Fishing_DrawCatchRow(g_Actors[g_FishingHookedFish].work[3], 0, SELF(FishingState)->timer);
 
     if (SELF(FishingState)->timer == 0) {
@@ -4647,7 +4645,7 @@ MATCH void Fishing_CatchCountLength(void) {
     Fishing_DrawCatchBar(0, FISHING_CATCH_BAR_Y);
     Fishing_DrawCatchIcon(FISHING_CATCH_ICON_X, FISHING_CATCH_ICON_Y, g_Actors[g_FishingHookedFish].work[3]);
 
-    offset = g_FishingHookedFish * 0x98;
+    offset = g_FishingHookedFish * ACTOR_SIZE;
     Fishing_DrawCatchRow(g_Actors[g_FishingHookedFish].work[3], SELF(FishingState)->timer, 0);
 
     if (SELF(FishingState)->timer == g_Actors[g_FishingHookedFish].roll_90) {
@@ -4678,7 +4676,7 @@ MATCH void Fishing_CatchRankSlideIn(void) {
     Fishing_DrawCatchBar(0, FISHING_CATCH_BAR_Y);
     Fishing_DrawCatchIcon(FISHING_CATCH_ICON_X, FISHING_CATCH_ICON_Y, g_Actors[g_FishingHookedFish].work[3]);
 
-    offset = g_FishingHookedFish * 0x98;
+    offset = g_FishingHookedFish * ACTOR_SIZE;
     Fishing_DrawCatchRow(D_8014688E[offset], D_80146918[offset], 0);
     Fishing_DrawRank(FISHING_CATCH_RANK_X, SELF(FishingState)->timer * FISHING_CATCH_ROW_STEP + FISHING_CATCH_RANK_Y);
     Fishing_DrawNewRecord();
@@ -4703,7 +4701,7 @@ MATCH void Fishing_CatchPage(void) {
 
     Fishing_DrawCatchBar(0, FISHING_CATCH_BAR_Y);
     Fishing_DrawCatchIcon(FISHING_CATCH_ICON_X, FISHING_CATCH_ICON_Y, g_Actors[g_FishingHookedFish].work[3]);
-    offset = g_FishingHookedFish * 0x98;
+    offset = g_FishingHookedFish * ACTOR_SIZE;
     Fishing_DrawCatchRow(g_Actors[g_FishingHookedFish].work[3], D_80146918[offset], 0);
     Fishing_DrawRank(FISHING_CATCH_RANK_X, FISHING_CATCH_RANK_Y);
     Fishing_DrawNewRecord();
@@ -4714,7 +4712,7 @@ MATCH void Fishing_CatchPage(void) {
         /* pond record +6 (fish id), read through the table base: the
          * D_8014688E spelling lets gcc hold its address across the calls */
         /* FAKE: retail reads g_Actors as u8[]. */
-        fish                            = ((u8*)g_Actors)[g_FishingHookedFish * 0x98 + 6];
+        fish                            = ((u8*)g_Actors)[g_FishingHookedFish * ACTOR_SIZE + 6];
         if ((u8)fish == 0x16) {
             SELF(FishingState)->timer       = 4;
             SELF(FishingState)->saved_index = 1;
@@ -4747,7 +4745,7 @@ MATCH void func_801DBD6C(void) {
     Fishing_DrawCatchBar(0, FISHING_CATCH_BAR_Y);
     Fishing_DrawCatchIcon(FISHING_CATCH_ICON_X, FISHING_CATCH_ICON_Y, g_Actors[g_FishingHookedFish].work[3]);
 
-    offset = g_FishingHookedFish * 0x98;
+    offset = g_FishingHookedFish * ACTOR_SIZE;
     Fishing_DrawCatchRow(g_Actors[g_FishingHookedFish].work[3], D_80146918[offset], 0);
     Fishing_DrawRank(FISHING_CATCH_RANK_X, FISHING_CATCH_RANK_Y);
 
@@ -4787,7 +4785,7 @@ MATCH void Fishing_CatchWaitConfirm(void) {
     Fishing_DrawCatchBar(0, FISHING_CATCH_BAR_Y);
     Fishing_DrawCatchIcon(FISHING_CATCH_ICON_X, FISHING_CATCH_ICON_Y, g_Actors[g_FishingHookedFish].work[3]);
 
-    offset = g_FishingHookedFish * 0x98;
+    offset = g_FishingHookedFish * ACTOR_SIZE;
     Fishing_DrawCatchRow(g_Actors[g_FishingHookedFish].work[3], D_80146918[offset], 0);
     Fishing_DrawRank(FISHING_CATCH_RANK_X, FISHING_CATCH_RANK_Y);
     Fishing_DrawIconRow(8, FISHING_CATCH_ROW_Y, 66);
@@ -4812,7 +4810,7 @@ MATCH void Fishing_CatchWaitAnyButton(void) {
     Fishing_DrawCatchBar(0, FISHING_CATCH_BAR_Y);
     Fishing_DrawCatchIcon(FISHING_CATCH_ICON_X, FISHING_CATCH_ICON_Y, g_Actors[g_FishingHookedFish].work[3]);
 
-    offset = g_FishingHookedFish * 0x98;
+    offset = g_FishingHookedFish * ACTOR_SIZE;
     Fishing_DrawCatchRow(g_Actors[g_FishingHookedFish].work[3], D_80146918[offset], 0);
     Fishing_DrawRank(FISHING_CATCH_RANK_X, FISHING_CATCH_RANK_Y);
     Fishing_DrawIconRow(8, FISHING_CATCH_ROW_Y, 67);
@@ -4840,7 +4838,7 @@ MATCH void Fishing_CatchChoose(void) {
     Fishing_DrawCatchBar(0, FISHING_CATCH_BAR_Y);
     Fishing_DrawCatchIcon(FISHING_CATCH_ICON_X, FISHING_CATCH_ICON_Y, g_Actors[g_FishingHookedFish].work[3]);
 
-    offset = g_FishingHookedFish * 0x98;
+    offset = g_FishingHookedFish * ACTOR_SIZE;
     Fishing_DrawCatchRow(g_Actors[g_FishingHookedFish].work[3], D_80146918[offset], 0);
     Fishing_DrawRank(FISHING_CATCH_RANK_X, FISHING_CATCH_RANK_Y);
     Fishing_DrawIconRow(8, FISHING_CATCH_ROW_Y, 68);
@@ -4889,7 +4887,7 @@ MATCH void Fishing_CatchSlideOut(void) {
     Fishing_DrawCatchBar((-(FISHING_PAGE_STEP * TO_COORD(80)) >> 16), FISHING_CATCH_BAR_Y);
     Fishing_DrawCatchIcon((FISHING_PAGE_STEP * FISHING_CATCH_ICON_STEP) + FISHING_CATCH_ICON_X, FISHING_CATCH_ICON_Y, g_Actors[g_FishingHookedFish].work[3]);
 
-    offset = g_FishingHookedFish * 0x98;
+    offset = g_FishingHookedFish * ACTOR_SIZE;
     Fishing_DrawCatchRow(g_Actors[g_FishingHookedFish].work[3], D_80146918[offset], FISHING_PAGE_STEP);
     Fishing_DrawRank(FISHING_CATCH_RANK_X, (FISHING_PAGE_STEP * FISHING_CATCH_ROW_STEP) + FISHING_CATCH_RANK_Y);
 
@@ -5543,7 +5541,7 @@ MATCH void func_801DD9A0(void) {
             i += 1;
             SetLineF2(line);
             pos.vx = -0x4000;
-            y      = ((TO_COORD(62) - line_offset) >> 9) - 0x4000;
+            y      = ((TO_COORD(62) - line_offset) >> 9) - AREA_CELL_ORIGIN;
             pos.vy = y;
             pos.vz = 0;
             RotTransPers(&pos, sxy_out, depth_out, flag_out);
@@ -6314,7 +6312,7 @@ MATCH void Fishing_FishFight(void) {
             SELF(FishingState)->flag_04         = 0;
             SELF(FishingState)->counter_48      = 2;
             SELF(FishingState)->cursor_10       = 0;
-            g_SpawnedActors[0].header.flags &= ~0x40;
+            g_SpawnedActors[0].header.flags &= ~ACTOR_FLAG_HIDDEN;
         }
         if (SELF(FishingState)->flags_58 >= 0x15) {
             SELF(FishingState)->step_index += SELF(FishingState)->cursor_10;
@@ -6369,7 +6367,7 @@ MATCH void Fishing_FishFight(void) {
         }
 
         if (RANDOM_MASK(0xF) < odds[grade << 2] && SELF(FishingState)->bounce.half.key >= -0x3F && (s8)SELF(FishingState)->step_index > 0) {
-            g_SpawnedActors[0].header.flags |= 0x40;
+            g_SpawnedActors[0].header.flags |= ACTOR_FLAG_HIDDEN;
             SND_SEPlay(EMI_SE_ID(SND_BANK_AREA, 6));
             Area_SceneSelectRecord(FISHING_ENTRY(SELF(FishingState)->cue_index)->hook_scene_id);
             SELF(FishingState)->flags &= ~0x20;
@@ -7004,7 +7002,7 @@ MATCH static s32 Fishing_TotalScore(void) {
     s32 total;
 
     total = 0;
-    for (i = 0; i < 32; i++) {
+    for (i = 0; i < FISHING_RECORD_COUNT; i++) {
         if (g_FishingBestCatch[i] != 0) {
             total += Fishing_CatchScore(i, g_FishingBestCatch[i]);
         }
@@ -7076,9 +7074,9 @@ MATCH SPRT* Fishing_DrawSprite(s32 icon_index, s32 layer, s16 sprite_x, s16 spri
  * positions after selecting graphics mode 0. */
 /* func_801E0ED0 */
 MATCH static void Fishing_DrawCatchBar(s16 panel_x, s16 panel_y) {
-    Fishing_SetDrawMode(0, 1);
-    Fishing_DrawSprite(0, 1, (panel_x + 8), panel_y);
-    Fishing_DrawSprite(1, 1, (panel_x + 264), panel_y);
+    Fishing_SetDrawMode(0, GFX_LAYER_UI);
+    Fishing_DrawSprite(0, GFX_LAYER_UI, (panel_x + 8), panel_y);
+    Fishing_DrawSprite(1, GFX_LAYER_UI, (panel_x + 264), panel_y);
 }
 
 /* Configures the requested AREA030 sprite and its CLUT entry after
@@ -7089,8 +7087,8 @@ MATCH static void Fishing_DrawCatchIcon(s16 sprite_x, s16 sprite_y, u8 icon_inde
     u32   sprite_index;
     SPRT* sprite;
 
-    Fishing_SetDrawMode(1, 1);
-    sprite       = Fishing_DrawSprite(2, 1, sprite_x, sprite_y);
+    Fishing_SetDrawMode(1, GFX_LAYER_UI);
+    sprite       = Fishing_DrawSprite(2, GFX_LAYER_UI, sprite_x, sprite_y);
     sprite_index = icon_index & BYTE_MASK;
     if (sprite_index != GAME_NONE) {
         /* FAKE: base-hoist retains CLUT construction register order. */
@@ -7110,7 +7108,7 @@ MATCH static void Fishing_DrawCatchRow(s32 item, s32 count, s32 column) {
     u8*            src;
 
     anchors = D_801D0C30;
-    Fishing_SetDrawMode(0, 1);
+    Fishing_SetDrawMode(0, GFX_LAYER_UI);
     for (i = 0; i < BATTLE_PARTY_CHARACTERS_COUNT; i++) {
         s32 x;
         s32 y;
@@ -7125,7 +7123,7 @@ MATCH static void Fishing_DrawCatchRow(s32 item, s32 count, s32 column) {
             x              = pair[0] + ((column & BYTE_MASK) * 25);
             y              = pair[1];
         }
-        Fishing_DrawSprite((i + 3) & BYTE_MASK, 1, x, y);
+        Fishing_DrawSprite((i + 3) & BYTE_MASK, GFX_LAYER_UI, x, y);
     }
 
     dest = g_UITextFormatBuffer;
@@ -7185,9 +7183,9 @@ MATCH static void Fishing_DrawRank(s16 x, s16 y) {
     icons      = g_FishingRankIcons;
     thresholds = D_801D0C70;
 
-    Fishing_SetDrawMode(3, 1);
-    Fishing_DrawSprite(6, 1, x, y);
-    Fishing_DrawSprite(7, 1, (x + 88), y);
+    Fishing_SetDrawMode(3, GFX_LAYER_UI);
+    Fishing_DrawSprite(6, GFX_LAYER_UI, x, y);
+    Fishing_DrawSprite(7, GFX_LAYER_UI, (x + 88), y);
 
     value = Fishing_TotalScore();
     index = 0;
@@ -7200,11 +7198,11 @@ MATCH static void Fishing_DrawRank(s16 x, s16 y) {
 
     record        = &icons.records[index];
     D_801454EC[0] = index;
-    Fishing_DrawSprite(record->icon, 1, (x + 29), (y + 29));
+    Fishing_DrawSprite(record->icon, GFX_LAYER_UI, (x + 29), (y + 29));
     if (record->first != 0) {
-        Fishing_DrawSprite(72, 1, (record->offset + 29 + x), (y + 33));
+        Fishing_DrawSprite(72, GFX_LAYER_UI, (record->offset + 29 + x), (y + 33));
         if (record->second != 0) {
-            Fishing_DrawSprite(72, 1, (record->offset + x + 36), (y + 33));
+            Fishing_DrawSprite(72, GFX_LAYER_UI, (record->offset + x + 36), (y + 33));
         }
     }
 
@@ -7220,8 +7218,8 @@ MATCH static void Fishing_DrawRank(s16 x, s16 y) {
 /* Draws the AREA030 icon cell at the given position and queues the
  * sprite selected by the palette index, unless the index is the null value. */
 MATCH static void Fishing_DrawIconRow(s16 cell_x, s16 cell_y, u16 icon_index) {
-    Fishing_SetDrawMode(3, 1);
-    Fishing_DrawSprite(12, 1, cell_x, cell_y);
+    Fishing_SetDrawMode(3, GFX_LAYER_UI);
+    Fishing_DrawSprite(12, GFX_LAYER_UI, cell_x, cell_y);
 
     if (icon_index != 65535) {
         UI_TextDraw((cell_x + 10), (cell_y + 8), UI_TEXT_NORMAL, TEXT_LENGTH_MAX, (u8*)(*(u16*)((u8*)MEM_PTR(const volatile u16, 0x80010000u) + icon_index * 2) + 0x80010000u));
@@ -7234,7 +7232,7 @@ MATCH static void Fishing_DrawIconRow(s16 cell_x, s16 cell_y, u16 icon_index) {
 MATCH static void Fishing_DrawDimScreen(void) {
     TILE* prim;
 
-    Fishing_SetDrawMode(4, 2);
+    Fishing_SetDrawMode(4, GFX_LAYER_EFFECT_FRONT);
     prim = GFX_CURSOR(TILE);
     SetTile(prim);
     prim->b0 = 32;
@@ -7256,20 +7254,20 @@ MATCH static void Fishing_DrawPromptBox(s32 x, s32 y) {
     sy = y;
     sx = x;
     UI_WindowDraw(sx, y + 1, 100, 56, UI_WINDOW_OPEN_TOP_LEFT, g_WindowStyle);
-    Fishing_SetDrawMode(9, 1);
-    Fishing_DrawSprite(37, 1, sx, sy);
+    Fishing_SetDrawMode(9, GFX_LAYER_UI);
+    Fishing_DrawSprite(37, GFX_LAYER_UI, sx, sy);
     for (i = 0; i < 8; i++) {
-        Fishing_DrawSprite(38, 1, sx + 32 + i * 8, sy);
+        Fishing_DrawSprite(38, GFX_LAYER_UI, sx + 32 + i * 8, sy);
     }
-    Fishing_DrawSprite(39, 1, sx + 72, sy);
-    Fishing_DrawSprite(40, 1, sx + 96, sy);
+    Fishing_DrawSprite(39, GFX_LAYER_UI, sx + 72, sy);
+    Fishing_DrawSprite(40, GFX_LAYER_UI, sx + 96, sy);
     Fishing_DrawWindowFill(sx, sy + 24, 32, 0);
     Fishing_DrawWindowFill(sx + 96, sy + 24, 32, 1);
-    Fishing_DrawSprite(48, 1, sx, sy + 56);
+    Fishing_DrawSprite(48, GFX_LAYER_UI, sx, sy + 56);
     for (i = 0; i < 11; i++) {
-        Fishing_DrawSprite(49, 1, sx + 8 + i * 8, sy + 56);
+        Fishing_DrawSprite(49, GFX_LAYER_UI, sx + 8 + i * 8, sy + 56);
     }
-    Fishing_DrawSprite(50, 1, sx + 96, sy + 56);
+    Fishing_DrawSprite(50, GFX_LAYER_UI, sx + 96, sy + 56);
     UI_TextDraw(sx + 35, sy + 6, UI_TEXT_NORMAL, TEXT_LENGTH_MAX, MESSAGE_TABLE_TEXT(AREA_MESSAGE_TABLE, FISHING_MESSAGE_FISH));
     UI_TextDraw(sx + 10, sy + 25, UI_TEXT_NORMAL, TEXT_LENGTH_MAX, MESSAGE_TABLE_TEXT(AREA_MESSAGE_TABLE, FISHING_MESSAGE_RETRY));
     UI_TextDraw(sx + 10, sy + 41, UI_TEXT_NORMAL, TEXT_LENGTH_MAX, MESSAGE_TABLE_TEXT(AREA_MESSAGE_TABLE, FISHING_MESSAGE_EXIT));
@@ -7285,20 +7283,20 @@ MATCH static void Fishing_DrawCautionBox(s32 x, s32 y) {
 
     panel_x = x;
     UI_WindowDraw(panel_x, ((y + 1)), 179, 66, UI_WINDOW_OPEN_TOP_LEFT, g_WindowStyle);
-    Fishing_SetDrawMode(9, 1);
-    Fishing_DrawSprite(37, 1, sx, sy);
+    Fishing_SetDrawMode(9, GFX_LAYER_UI);
+    Fishing_DrawSprite(37, GFX_LAYER_UI, sx, sy);
     for (i = 0; i < 15; i++) {
-        Fishing_DrawSprite(38, 1, (sx + 32 + i * 8), sy);
+        Fishing_DrawSprite(38, GFX_LAYER_UI, (sx + 32 + i * 8), sy);
     }
-    Fishing_DrawSprite(39, 1, (sx + 152), sy);
-    Fishing_DrawSprite(40, 1, (sx + 176), sy);
+    Fishing_DrawSprite(39, GFX_LAYER_UI, (sx + 152), sy);
+    Fishing_DrawSprite(40, GFX_LAYER_UI, (sx + 176), sy);
     Fishing_DrawWindowFill(sx, (sy + 24), 40, 0);
     Fishing_DrawWindowFill((sx + 176), (sy + 24), 40, 1);
-    Fishing_DrawSprite(48, 1, sx, (sy + 64));
+    Fishing_DrawSprite(48, GFX_LAYER_UI, sx, (sy + 64));
     for (i = 0; i < 21; i++) {
-        Fishing_DrawSprite(49, 1, (sx + 8 + i * 8), (sy + 64));
+        Fishing_DrawSprite(49, GFX_LAYER_UI, (sx + 8 + i * 8), (sy + 64));
     }
-    Fishing_DrawSprite(50, 1, (sx + 176), (sy + 64));
+    Fishing_DrawSprite(50, GFX_LAYER_UI, (sx + 176), (sy + 64));
     UI_TextDraw((sx + 62), (sy + 6), UI_TEXT_NORMAL, TEXT_LENGTH_MAX, MESSAGE_TABLE_TEXT(AREA_MESSAGE_TABLE, FISHING_MESSAGE_CAUTION));
     UI_TextDraw((sx + 6), (sy + 25), UI_TEXT_NORMAL, TEXT_LENGTH_MAX, MESSAGE_TABLE_TEXT(AREA_MESSAGE_TABLE, FISHING_MESSAGE_TOO_MANY_ITEMS));
 }
@@ -7335,6 +7333,6 @@ MATCH static void Fishing_DrawNewRecord(void) {
     if ((g_FrameCount & 0x8) == 0) {
         return;
     }
-    Fishing_SetDrawMode(3, 1);
-    Fishing_DrawSprite(71, 1, 26, 92);
+    Fishing_SetDrawMode(3, GFX_LAYER_UI);
+    Fishing_DrawSprite(71, GFX_LAYER_UI, 26, 92);
 }

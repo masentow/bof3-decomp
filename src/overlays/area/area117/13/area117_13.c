@@ -143,8 +143,8 @@ MATCH static void Area_FactoryEntrancePanelRun(void) {
 /* func_801F33F8 */
 MATCH static void Area_FactoryEntrancePanelStart(void) {
     SELF(Actor)->param.value = COORD_INT(SELF(Actor)->pos.x);
-    SELF(Actor)->pos.x.fixed = D_801F4658[SELF(Actor)->param.value * 2] << 16;
-    SELF(Actor)->pos.y.fixed = D_801F4659[SELF(Actor)->param.value * 2] << 16;
+    SELF(Actor)->pos.x.fixed = TO_COORD(D_801F4658[SELF(Actor)->param.value * 2]);
+    SELF(Actor)->pos.y.fixed = TO_COORD(D_801F4659[SELF(Actor)->param.value * 2]);
     if (SYS_TestFlag(D_80144ED0, D_801F463C[SELF(Actor)->param.value])) {
         SELF(Actor)->header.step++;
         Area_FactoryEntrancePanelShown();
@@ -237,7 +237,7 @@ MATCH static void Area_FactoryEntranceDrawPanelLine(void) {
     s32      shade;
     s32      tpage;
 
-    tpage = getTPage(1, 0, 320, 256);
+    tpage = getTPage(TPAGE_DEPTH_8BIT, TPAGE_ABR_HALF, 320, 256);
     SetDrawMode(GFX_CURSOR(DR_MODE), 0, 1, tpage, NULL);
     Area_CellAddPrim(SELF(Actor)->pos.x.fixed, SELF(Actor)->pos.y.fixed, 1, sizeof(DR_MODE));
     prim = GFX_CURSOR(LINE_F2);
@@ -252,7 +252,7 @@ MATCH static void Area_FactoryEntranceDrawPanelLine(void) {
     RotTransPers3(&g_ScratchPadVectors[0], &g_ScratchPadVectors[1], &g_ScratchPadVectors[2], (long*)&prim->x0, (long*)&prim->x1, (long*)D_1F800034, &depth, &flag);
     Area_CellAddPrim(SELF(Actor)->pos.x.fixed, SELF(Actor)->pos.y.fixed, 1, sizeof(LINE_F2));
 
-    tpage = getTPage(1, 0, 320, 256);
+    tpage = getTPage(TPAGE_DEPTH_8BIT, TPAGE_ABR_HALF, 320, 256);
     SetDrawMode(GFX_CURSOR(DR_MODE), 0, 0, tpage, NULL);
     Area_CellAddPrim(SELF(Actor)->pos.x.fixed, SELF(Actor)->pos.y.fixed, 1, sizeof(DR_MODE));
 }
@@ -351,7 +351,7 @@ MATCH void func_801F41D8(void) {
     i     = 0;
     if (g_PartySize != 0) {
         do {
-            index       = i & 0xFF;
+            index       = i & BYTE_MASK;
             record      = &g_Game.members[index];
             g_GameState = record;
             SELF_SET(record);
@@ -401,7 +401,7 @@ MATCH void func_801F41D8(void) {
             g_GameFlags |= 0x2000;
         next_record:
             i++;
-        } while ((u32)(i & 0xFF) < g_PartySize);
+        } while ((u32)(i & BYTE_MASK) < g_PartySize);
     }
     if (g_GameStateIndex == GAME_REQUEST_AREA_CHANGE) {
         g_GameFlags &= 0xDFFF;

@@ -18,7 +18,7 @@ MATCH void func_801F71C0(void) {
 MATCH void func_801F729C(void) {
     POLY_G4* prim;
 
-    GFX_ADD_DITHERED_DRAW_MODE(GFX_LAYER_EFFECT_FRONT, GetTPage(TPAGE_DEPTH_8BIT, TPAGE_ABR_SUB, 0x140, 0) & 0xFFFF);
+    GFX_ADD_DITHERED_DRAW_MODE(GFX_LAYER_EFFECT_FRONT, GetTPage(TPAGE_DEPTH_8BIT, TPAGE_ABR_SUB, 0x140, 0) & HALF_MASK);
     prim = GFX_CURSOR(POLY_G4);
     SetPolyG4(prim);
     PSX_SET_SEMI_TRANSPARENT(prim);
@@ -36,7 +36,7 @@ MATCH void func_801F729C(void) {
     prim->b3 = 0;
     prim->b2 = 0;
     GFX_AddPrim(GFX_LAYER_EFFECT_FRONT, sizeof(POLY_G4));
-    GFX_ADD_LAYER_DRAW_MODE(GFX_LAYER_EFFECT_FRONT, GetTPage(TPAGE_DEPTH_15BIT, TPAGE_ABR_QUARTER, 0x140, 0x140) & 0xFFFF);
+    GFX_ADD_LAYER_DRAW_MODE(GFX_LAYER_EFFECT_FRONT, GetTPage(TPAGE_DEPTH_15BIT, TPAGE_ABR_QUARTER, 0x140, 0x140) & HALF_MASK);
 }
 
 /* func_801F73B8 */
@@ -235,7 +235,7 @@ MATCH static void Scene_RunFrame(void) {
 }
 
 /* func_801F8000 */
-MATCH static void Scene_EnterCedarWoods(void) {
+MATCH void Scene_EnterCedarWoods(void) {
     Scene_RunScenario(0);
     Game_RequestAreaChange(AREA_ID_CEDAR_WOODS_BEFORE_NUE, TO_COORD(87), TO_COORD(4), FACING_LEFT);
     *D_80144E90          = 0;
@@ -243,7 +243,7 @@ MATCH static void Scene_EnterCedarWoods(void) {
     D_80146872           = 1;
 }
 
-MATCH static void func_801F8050(void) {
+MATCH void func_801F8050(void) {
     s32 phase;
     u32 scene_flags;
     u8* flags_byte;
@@ -364,7 +364,7 @@ MATCH static void func_801F8050(void) {
                 if (!SYS_TestFlag(g_SceneFlags, 1)) {
                     g_ScratchPad.cells.bytes[0] = Actor_FindFreeSpawned();
                     if (g_ScratchPad.cells.bytes[0] != GAME_NONE) {
-                        g_SpawnedActors[g_ScratchPad.cells.bytes[0]].header.flags = 1;
+                        g_SpawnedActors[g_ScratchPad.cells.bytes[0]].header.flags = ACTOR_FLAG_IN_USE;
                         g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type         = 0x12;
                     }
                     g_ScenarioState.state_04 = 2;
@@ -468,7 +468,7 @@ MATCH static void func_801F8050(void) {
             case 3:
                 g_ScratchPad.cells.bytes[0] = Actor_FindFreeSpawned();
                 if (g_ScratchPad.cells.bytes[0] != GAME_NONE) {
-                    g_SpawnedActors[g_ScratchPad.cells.bytes[0]].header.flags = 1;
+                    g_SpawnedActors[g_ScratchPad.cells.bytes[0]].header.flags = ACTOR_FLAG_IN_USE;
                     g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type         = 0x11;
                     func_801C1DF0(2);
                 }
@@ -506,7 +506,7 @@ MATCH static void func_801F8050(void) {
 #include "overlays/area/shared/Actor_SeedPartySlot.h"
 
 /* func_801F8AA0 */
-MATCH static void Scene_ModeRun(void) {
+MATCH void Scene_ModeRun(void) {
     SYS_DISPATCH_BYTE(g_SceneStateHandlers, g_ScenarioState.state_04);
 }
 
@@ -521,7 +521,7 @@ MATCH static void func_801F8AE4(void) {
                 g_ScriptVars[1]      = 1;
                 g_ScriptVars[2]      = 1;
                 g_ScenarioState.step = 1;
-                func_8019FA28(0x9, 0x470000, 0x1D0000, 3);
+                func_8019FA28(AREA_ID_CEDAR_WOODS_BEFORE_NUE, 0x470000, 0x1D0000, FACING_RIGHT);
             }
             break;
         case 1:
@@ -536,7 +536,7 @@ MATCH static void func_801F8AE4(void) {
                 g_ScriptVars[1] = 0;
                 g_ScriptVars[2] = 0;
                 SCENARIO_RETURN_TO_START();
-                func_8019FA28(0xA, 0x2B0000, 0x200000, 3);
+                func_8019FA28(AREA_ID_CEDAR_WOODS_HOUSE_BEFORE_NUE, 0x2B0000, 0x200000, FACING_RIGHT);
             }
             break;
     }
@@ -704,7 +704,7 @@ MATCH static void func_801F8F34(void) {
             if (g_ScratchPad.cells.bytes[0] == GAME_NONE) {
                 break;
             }
-            g_SpawnedActors[g_ScratchPad.cells.bytes[0]].header.flags   = 1;
+            g_SpawnedActors[g_ScratchPad.cells.bytes[0]].header.flags   = ACTOR_FLAG_IN_USE;
             g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type           = 0x13;
             g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.x = -0x1CE;
             g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.y = g_AreaCameraAngle.vy;
@@ -734,7 +734,7 @@ MATCH static void func_801F8F34(void) {
             if (g_ScratchPad.cells.bytes[0] == GAME_NONE) {
                 break;
             }
-            g_SpawnedActors[g_ScratchPad.cells.bytes[0]].header.flags   = 1;
+            g_SpawnedActors[g_ScratchPad.cells.bytes[0]].header.flags   = ACTOR_FLAG_IN_USE;
             g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type           = 0x13;
             g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.x = -0x2AA;
             g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.y = g_AreaCameraAngle.vy;
@@ -750,7 +750,7 @@ MATCH static void func_801F8F34(void) {
             if (g_ScratchPad.cells.bytes[0] == GAME_NONE) {
                 break;
             }
-            g_SpawnedActors[g_ScratchPad.cells.bytes[0]].header.flags   = 1;
+            g_SpawnedActors[g_ScratchPad.cells.bytes[0]].header.flags   = ACTOR_FLAG_IN_USE;
             g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type           = 0x13;
             g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.x = -0x35A;
             g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.y = g_AreaCameraAngle.vy;
@@ -768,7 +768,7 @@ MATCH static void func_801F8F34(void) {
             if (g_ScratchPad.cells.bytes[0] == GAME_NONE) {
                 break;
             }
-            g_SpawnedActors[g_ScratchPad.cells.bytes[0]].header.flags   = 1;
+            g_SpawnedActors[g_ScratchPad.cells.bytes[0]].header.flags   = ACTOR_FLAG_IN_USE;
             g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type           = 0x13;
             g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.x = -0x2AA;
             g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.y = g_AreaCameraAngle.vy;
@@ -784,14 +784,14 @@ MATCH static void func_801F8F34(void) {
             g_ScriptVars[3]      = 0;
             g_ScriptVars[0]      = 0x19;
             g_ScenarioState.step = 0x16;
-            g_GameFlags |= 8;
+            g_GameFlags |= GAME_FLAG_SCROLL_LOCK;
             break;
         case 22:
             if (g_ScriptVars[0] != 0x22) {
                 break;
             }
             SYS_SetFlag(g_SceneFlags, 3);
-            g_GameFlags ^= 8;
+            g_GameFlags ^= GAME_FLAG_SCROLL_LOCK;
             Game_ClearScriptActive();
             SCRIPT_VARS_CLEAR_EXCEPT_CHOICE();
             SCENARIO_RETURN_TO_START();

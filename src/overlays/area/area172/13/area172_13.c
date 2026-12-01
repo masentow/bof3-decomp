@@ -84,7 +84,7 @@ MATCH static void Area_TeepoFlashOut(void) {
 
 /* func_801F2DF4 */
 MATCH static void Area_TeepoDrawScreenTint(s32 blend_mode) {
-    Screen_DrawTintLayer(5, GetTPage(TPAGE_DEPTH_4BIT, blend_mode & BYTE_MASK, FONT_TPAGE_X, FONT_TPAGE_Y));
+    Screen_DrawTintLayer(GFX_LAYER_SCENE_BACK, GetTPage(TPAGE_DEPTH_4BIT, blend_mode & BYTE_MASK, FONT_TPAGE_X, FONT_TPAGE_Y));
 }
 
 /* func_801F2ED8 */
@@ -197,7 +197,7 @@ MATCH static void Area_TeepoRingFade(void) {
     }
     Area_TeepoDrawDebris();
     Area_UpdateSpawnSlots();
-    if (g_SysThreads[2].state == 0) {
+    if (WINDOW_EFFECT_IDLE()) {
         UI_ModeSet(UI_MODE_WHITE_IN);
         g_AreaDrawFlags = 0;
         SELF(Actor)->header.mode++;
@@ -534,8 +534,8 @@ MATCH static void Area_TeepoFightRunFall(void) {
 MATCH static void func_801F440C(void) {
     Actor* actor;
 
-    SELF(Actor)->header.flags &= ~0x40;
-    SELF(Actor)->header.flags |= 0x20;
+    SELF(Actor)->header.flags &= ~ACTOR_FLAG_HIDDEN;
+    SELF(Actor)->header.flags |= ACTOR_FLAG_SEMI_TRANSPARENT;
     SELF(Actor)->tint.bytes.flags   = 1;
     SELF(Actor)->tint.steps.delta.r = -0x80;
     SELF(Actor)->tint.steps.delta.g = -0x80;
@@ -559,7 +559,7 @@ MATCH static void Area_TeepoFightFallStep(void) {
     Actor_MovementUpdate();
     height = ((s32 (*)(s32, s32))Area_HeightRead)(SELF(Actor)->pos.x.fixed, SELF(Actor)->pos.y.fixed);
     if (COORD_INT(SELF(Actor)->pos.z) < height) {
-        SELF(Actor)->header.flags &= ~0x20;
+        SELF(Actor)->header.flags &= ~ACTOR_FLAG_SEMI_TRANSPARENT;
         SELF(Actor)->tint.bytes.flags = 0;
         SELF(Actor)->tint.bytes.rgb.r = 0;
         SELF(Actor)->tint.bytes.rgb.g = 0;

@@ -3,14 +3,14 @@
 #include "area/map.h"
 
 /* func_801F7F08 */
-MATCH static void Scene_IngredientHuntRun(void) {
+MATCH void Scene_IngredientHuntRun(void) {
     u8  index;
     u8* name;
     u32 roll;
 
     switch (g_ScenarioState.step) {
         case 0:
-            if (g_Game.members[0].chr.character_id != 6) {
+            if (g_Game.members[0].chr.character_id != CHAR_ID_PECO) {
                 g_ScenarioState.step = 0x32;
                 break;
             }
@@ -19,7 +19,7 @@ MATCH static void Scene_IngredientHuntRun(void) {
             if (index == 0xFF) {
                 break;
             }
-            g_SpawnedActors[index].header.flags                      = 1;
+            g_SpawnedActors[index].header.flags                      = ACTOR_FLAG_IN_USE;
             g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type        = 0x34;
             g_SpawnedActors[g_ScratchPad.cells.bytes[0]].pos.x.fixed = TO_COORD(37);
             g_SpawnedActors[g_ScratchPad.cells.bytes[0]].pos.y.fixed = TO_COORD(11);
@@ -46,7 +46,7 @@ MATCH static void Scene_IngredientHuntRun(void) {
             SELF_SET(&g_Game.members[0]);
             g_GameState = &g_Game.members[0];
             Party_FlashDamage(PARTY_DAMAGE_COLOR_RED);
-            Char_HPLose(1, 6);
+            Char_HPLose(1, CHAR_ID_PECO);
             UI_MessageRequest(MSG_SYSTEM_STUNG_BY_CATERPILLAR);
             g_GameStateIndex     = GAME_REQUEST_MESSAGE;
             g_ScenarioState.step = 2;
@@ -58,7 +58,7 @@ MATCH static void Scene_IngredientHuntRun(void) {
             g_ScenarioState.step = 0x32;
             break;
         case 5:
-            if ((Item_Add(ITEM_CATEGORY_ITEM, ITEM_SHALY_SEED, 9, 0) & 0xFF) == 0) {
+            if ((Item_Add(ITEM_CATEGORY_ITEM, ITEM_SHALY_SEED, 9, 0) & BYTE_MASK) == 0) {
                 name = Item_GetRecord(ITEM_CATEGORY_ITEM, ITEM_SHALY_SEED);
                 strncpy((char*)g_TextVariables[0], (char*)name, 12);
                 D_801490E4[0] = 0;
@@ -79,7 +79,7 @@ MATCH static void Scene_IngredientHuntRun(void) {
             g_ScenarioState.step = 0x32;
             break;
         case 0x14:
-            if (g_Game.members[0].chr.character_id != 7) {
+            if (g_Game.members[0].chr.character_id != CHAR_ID_RYU_ADULT) {
                 g_ScenarioState.step = 0x32;
                 break;
             }

@@ -579,7 +579,7 @@ MATCH static void FairyCasino_DrawColumnPanel(s16 x, s16 y, u8 column, u8 style)
     s32 left;
     s16 text_x;
 
-    UI_WindowDraw(x, y, 0x2A, 0x14, 0, g_WindowStyle);
+    UI_WindowDraw(x, y, 0x2A, 0x14, UI_WINDOW_STYLE_PLAIN, g_WindowStyle);
     GFX_ADD_DRAW_MODE((GetGraphType() == 1 || GetGraphType() == 2) ? 0x2D : 0x1D);
     switch (style) {
         case 0:
@@ -668,7 +668,7 @@ MATCH static void FairyCasino_DrawFrame(s16 x, s16 y) {
     s32 tpage;
     s16 y2;
 
-    tpage = getTPage(0, 0, 832, 256);
+    tpage = getTPage(TPAGE_DEPTH_4BIT, TPAGE_ABR_HALF, 832, 256);
     GFX_ADD_DRAW_MODE(tpage);
     FairyCasino_DrawFramePiece(x, y, 0);
     for (i = 0; i < 6; i++) {
@@ -1178,7 +1178,7 @@ MATCH static void FairyCasino_DrawRecordFrame(s32 x, s32 y) {
     s32 tpage;
     s16 y2;
 
-    tpage = getTPage(0, 0, 832, 256);
+    tpage = getTPage(TPAGE_DEPTH_4BIT, TPAGE_ABR_HALF, 832, 256);
     GFX_ADD_DRAW_MODE(tpage);
     FairyCasino_DrawFramePiece((s16)x, (s16)y, 0xB);
     for (i = 0; i < 9; i++) {
@@ -1208,7 +1208,7 @@ MATCH static void FairyCasino_DrawGuessRecord(s16 x, s16 y, u8 flag) {
     u8  k;
     s8  sel;
 
-    UI_WindowDraw(x, y, 0x52, 0x7A, 0, g_WindowStyle);
+    UI_WindowDraw(x, y, 0x52, 0x7A, UI_WINDOW_STYLE_PLAIN, g_WindowStyle);
     FairyCasino_DrawRecordFrame(x, y);
     for (i = 0; i < 8; i++) {
         dy  = i * 14 + 7;
@@ -1318,7 +1318,7 @@ MATCH static void Fairy_StartWordPhraseBgm(void) {
     u8  bgm;
     u8  state;
 
-    if (g_SysThreads[2].state != 0) {
+    if (WINDOW_EFFECT_BUSY()) {
         return;
     }
     bgm               = g_SndBGMId;
@@ -1507,7 +1507,7 @@ MATCH static void Fairy_WaitWordPhraseKey(void) {
 MATCH static void Fairy_RestoreWordPhraseBgm(void) {
     s32 offset;
 
-    if (g_SysThreads[2].state == 0) {
+    if (WINDOW_EFFECT_IDLE()) {
         offset = g_SndBGMId * 4;
         SND_SeqStop(g_SelectionSepSlots[offset], g_SelectionSepSlots[offset + 1]);
         SND_BGMRequest(g_Commu02SavedBgm);
@@ -1527,7 +1527,7 @@ MATCH static void Fairy_RestoreWordPhraseBgm(void) {
 
 /* func_801D5A48 */
 MATCH static void Fairy_EndWordPhraseMessage(void) {
-    if (g_SysThreads[2].state == 0) {
+    if (WINDOW_EFFECT_IDLE()) {
         MESSAGE_START_WAIT(MSG_AREA175_CANNOT_HELP);
         D_801F294D = 0;
         D_801F294C += 1;
@@ -1688,7 +1688,7 @@ MATCH static void Fairy_NameFairyAsk(void) {
             cue = 0x104;
             goto play_cue;
         }
-        g_Commu02HeaderMessage = -1;
+        g_Commu02HeaderMessage = MESSAGE_NONE;
         SND_SEPlay(EMI_SE_ID(SND_BANK_COMMON, 0x04));
         SND_SEPlay(EMI_SE_ID(SND_BANK_COMMON, 0x02));
         g_Commu02Tick = 0;
@@ -1703,7 +1703,7 @@ MATCH static void Fairy_NameFairyAsk(void) {
         g_Commu02ChoiceCursor ^= 1;
         SND_SEPlay(EMI_SE_ID(SND_BANK_COMMON, 0x00));
     }
-    if (g_Commu02HeaderMessage != 0xFFFF) {
+    if (g_Commu02HeaderMessage != MESSAGE_NONE) {
         Fairy_DrawHeaderMessage();
         if (g_Commu02HeaderMessage == 0xF1) {
             UI_CursorDraw(((s32)g_Commu02ChoiceCursor * 32 + 0xF4) & 0xFFFC, 0x15, 0);
@@ -1994,7 +1994,7 @@ MATCH static void Fairy_NameMemberAsk(void) {
             cue = 0x104;
             goto play_cue;
         }
-        g_Commu02HeaderMessage = -1;
+        g_Commu02HeaderMessage = MESSAGE_NONE;
         SND_SEPlay(EMI_SE_ID(SND_BANK_COMMON, 0x04));
         SND_SEPlay(EMI_SE_ID(SND_BANK_COMMON, 0x02));
         g_Commu02Tick = 0;
@@ -2009,7 +2009,7 @@ MATCH static void Fairy_NameMemberAsk(void) {
         g_Commu02ChoiceCursor ^= 1;
         SND_SEPlay(EMI_SE_ID(SND_BANK_COMMON, 0x00));
     }
-    if (g_Commu02HeaderMessage != 0xFFFF) {
+    if (g_Commu02HeaderMessage != MESSAGE_NONE) {
         Fairy_DrawHeaderMessage();
         if (g_Commu02HeaderMessage == 0xF1) {
             UI_CursorDraw(((s32)g_Commu02ChoiceCursor * 32 + 0xF4) & 0xFFFC, 0x15, 0);
@@ -2045,7 +2045,7 @@ MATCH static void Fairy_NameMemberSlideApart(void) {
             } else {
                 x         = (drawn & 1) * 34;
                 remaining = 4 - g_Commu02Tick;
-                Fairy_DrawMemberWindow((s16)(x * remaining + 32), (s16)((((drawn_index >> 1) * 14) & 0xFF) * remaining + 43), (u8)i, 0);
+                Fairy_DrawMemberWindow((s16)(x * remaining + 32), (s16)((((drawn_index >> 1) * 14) & BYTE_MASK) * remaining + 43), (u8)i, 0);
             }
             drawn++;
         }
@@ -2351,7 +2351,7 @@ MATCH static void Fairy_DrawFairyBox(s32 x, s32 y, u8 fairy_id, u8 mode) {
     left  = x;
     top   = y;
     style = &g_WindowStyle;
-    UI_WindowDraw(left, top, 0x48, 0x26, 0x80, style[0]);
+    UI_WindowDraw(left, top, 0x48, 0x26, UI_WINDOW_OPEN_TOP_LEFT, style[0]);
     Fairy_DrawStatSlots(x, y);
     if (mode == 0) {
         offset = fairy_id * 5;
@@ -2424,7 +2424,7 @@ MATCH static void Fairy_DrawCellSprite(s16 x, s16 y, s32 index) {
     u8    slot;
 
     slot  = index;
-    tpage = getTPage(0, 0, 896, 256);
+    tpage = getTPage(TPAGE_DEPTH_4BIT, TPAGE_ABR_HALF, 896, 256);
     GFX_ADD_DRAW_MODE(tpage);
     sprt = GFX_CURSOR(SPRT);
     SetSprt(sprt);

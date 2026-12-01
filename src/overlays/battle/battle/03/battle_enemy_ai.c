@@ -131,7 +131,7 @@ MATCH static void Battle_RequestScriptForEnemy(u32 enemy_index, u32 script_index
 MATCH void Battle_ChooseEnemyAction(u8 battler) {
     EnemyBattler* enemy;
 
-    g_Battle.action_type = (g_BattleAiActionSlots[g_BattleEnemyBattlers[battler].choice_ai] >> (RANDOM_MASK(3) * 2)) & 3;
+    g_Battle.action_type = (g_BattleAIActionSlots[g_BattleEnemyBattlers[battler].choice_ai] >> (RANDOM_MASK(3) * 2)) & 3;
     if ((g_Battle.flags & BATTLE_STATE_OVER) && g_BattleEnemyBattlers[battler].stats.intelligence < 2) {
         g_Battle.action_type = 0;
     }
@@ -180,7 +180,7 @@ MATCH void Battle_ChooseEnemyAction(u8 battler) {
     }
     if (g_Battle.target_selector == GAME_NONE) {
         g_Battle.action_type                             = 0;
-        g_BattleEnemyBattlers[battler].turn.command.type = 0;
+        g_BattleEnemyBattlers[battler].turn.command.type = BATTLE_COMMAND_EXAMINE;
     } else {
         g_BattleEnemyBattlers[battler].turn.command.type = g_Battle.action_type;
     }
@@ -1148,7 +1148,7 @@ MATCH void Battle_EnemyPayCommandAp(void) {
     }
     battle_flags = &g_Battle.flags;
     *battle_flags |= 0x800;
-    g_BattleCurrentEnemy->turn.command.type = 0;
+    g_BattleCurrentEnemy->turn.command.type = BATTLE_COMMAND_EXAMINE;
     if ((D_801CA71C[g_Battle.action_id].mask & 0x800u) == 0u) {
         Battle_IsEnemyBlockedOnce();
     }

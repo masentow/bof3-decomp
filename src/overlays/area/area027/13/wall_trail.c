@@ -226,8 +226,8 @@ MATCH void Area_WallTrailOpen(void) {
     v = TO_COORD(71) + COORD_HALF;
     SetDrawMode(GFX_CURSOR(DR_MODE), 0, 0, getTPage(TPAGE_DEPTH_8BIT, TPAGE_ABR_HALF, 320, 256), NULL);
     Area_CellAddPrim(u, v, -1, sizeof(DR_MODE));
-    point[0] = ((u >> 9) - 0x4000);
-    point[1] = ((v >> 9) - 0x4000);
+    point[0] = ((u >> 9) - AREA_CELL_ORIGIN);
+    point[1] = ((v >> 9) - AREA_CELL_ORIGIN);
     point[2] = 0;
     func_801F3480((const Vec3S16*)point, ONE / 4, 0x13500126u);
     Area_CellAddPrim(u, v, -1, 0x28);
@@ -364,7 +364,7 @@ MATCH static void func_801F3710(void) {
         return;
     }
     slot               = &g_SpawnedActors[actor_slot];
-    slot->header.flags = 1;
+    slot->header.flags = ACTOR_FLAG_IN_USE;
     slot->type         = 0x2F;
 }
 

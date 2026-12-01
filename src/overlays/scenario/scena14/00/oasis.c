@@ -21,7 +21,7 @@ MATCH static void Scene_OasisRun(void) {
             SYS_SetFlag(g_SceneFlags, 0xA);
             Game_RequestAreaChange(AREA_ID_OASIS, TO_COORD_HALF(21), TO_COORD(35), FACING_RIGHT);
             g_GameRequestType    = GAME_NONE;
-            g_GameEntryMode      = 4;
+            g_GameEntryMode      = UI_MODE_SLOW_FADE_OUT;
             g_ScenarioState.step = 2;
             break;
         case 2:
@@ -111,7 +111,7 @@ MATCH static void Scene_OasisRun(void) {
             if (g_SysThreads[2].state) {
                 break;
             }
-            g_GameFlags &= 0xFFF7;
+            g_GameFlags &= ~GAME_FLAG_SCROLL_LOCK;
             Game_ClearScriptActive();
             g_ScenarioState.state_04 = 0;
             g_ScenarioState.step     = 0;

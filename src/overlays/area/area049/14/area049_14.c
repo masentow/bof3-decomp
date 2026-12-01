@@ -60,7 +60,7 @@ MATCH void func_801F2DCC(void) {
     if (g_PartySize != 0) {
         do {
             one         = 1;
-            index       = i & 0xFF;
+            index       = i & BYTE_MASK;
             record      = &g_Game.members[index];
             g_GameState = record;
             SELF_SET(record);
@@ -119,7 +119,7 @@ MATCH void func_801F2DCC(void) {
             g_GameFlags |= 0x2000;
         next_record:
             i++;
-        } while ((u32)(i & 0xFF) < g_PartySize);
+        } while ((u32)(i & BYTE_MASK) < g_PartySize);
     }
 
     if (g_GameStateIndex == GAME_REQUEST_AREA_CHANGE) {
@@ -182,13 +182,13 @@ MATCH static void Area_SetCellCodes(void) {
 }
 
 MATCH static void func_801F33A0(void) {
-    if (g_PartyFieldOrder[1] == 4) {
+    if (g_PartyFieldOrder[1] == CHAR_ID_REI) {
         g_ScriptVars[1] = 1;
     }
 }
 
 MATCH static void func_801F33C4(void) {
-    if (g_PartyFieldOrder[2] == 4) {
+    if (g_PartyFieldOrder[2] == CHAR_ID_REI) {
         g_ScriptVars[2] = 1;
     }
 }

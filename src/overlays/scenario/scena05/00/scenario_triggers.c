@@ -4,7 +4,7 @@
 
 #include "overlays/area/shared/Actor_SeedPartySlot.h"
 
-MATCH static void func_801FC380(void) {
+MATCH void func_801FC380(void) {
     switch (g_ScenarioState.step) {
         case 0:
             func_801FC8A0(0x91);
@@ -85,7 +85,7 @@ MATCH static void func_801FC380(void) {
 
 #include "overlays/area/shared/Actor_SeedPartySlot.h"
 
-MATCH static void func_801FC6A8(void) {
+MATCH void func_801FC6A8(void) {
     u8* state;
     u8  next;
 
@@ -114,7 +114,7 @@ MATCH static void func_801FC6A8(void) {
     }
 }
 
-MATCH static void func_801FC778(void) {
+MATCH void func_801FC778(void) {
     u8* state;
 
     state = &g_ScenarioState.step;
@@ -334,21 +334,21 @@ MATCH static void Party_JoinRyuYoung(void) {
 
 /* func_801FD38C */
 MATCH static void Party_LoadAndJoinMomo(void) {
-    EMI_PartyLoadArchives(CHAR_ID_RYU_YOUNG, CHAR_ID_NINA_YOUNG, CHAR_ID_MOMO, 0U);
+    EMI_PartyLoadArchives(CHAR_ID_RYU_YOUNG, CHAR_ID_NINA_YOUNG, CHAR_ID_MOMO, EMI_FAMILY_PL);
     Party_BattlersBuild(PARTY_ORDER_FIELD);
     Party_MemberJoin(CHAR_ID_MOMO);
 }
 
 /* func_801FD3C8 */
 MATCH static void Scene_JoinNinaYoung(void) {
-    EMI_PartyLoadArchives(CHAR_ID_RYU_YOUNG, CHAR_ID_NINA_YOUNG, CHAR_ID_MOMO, 0U);
+    EMI_PartyLoadArchives(CHAR_ID_RYU_YOUNG, CHAR_ID_NINA_YOUNG, CHAR_ID_MOMO, EMI_FAMILY_PL);
     Party_BattlersBuild(PARTY_ORDER_FIELD);
     Party_MemberJoin(CHAR_ID_NINA_YOUNG);
 }
 
 /* func_801FD404 */
 MATCH static void Party_LoadAndJoinPeco(void) {
-    EMI_PartyLoadArchives(CHAR_ID_RYU_YOUNG, CHAR_ID_NINA_YOUNG, CHAR_ID_PECO, 0U);
+    EMI_PartyLoadArchives(CHAR_ID_RYU_YOUNG, CHAR_ID_NINA_YOUNG, CHAR_ID_PECO, EMI_FAMILY_PL);
     Party_BattlersBuild(PARTY_ORDER_FIELD);
     Party_MemberJoin(CHAR_ID_PECO);
 }
