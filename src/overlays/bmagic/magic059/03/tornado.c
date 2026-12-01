@@ -33,13 +33,13 @@ MATCH void BMagic_TornadoStart(void) {
         BMAGIC_EFFECT_SLOTS[i].header.step  = 0;
     }
     SELF(PartyMember)->param.tick      = 0;
-    slot                               = (u8)Battle_AllocEffect(1, 0x40);
+    slot                               = Battle_AllocEffect(1, 0x40) & BYTE_MASK;
     g_BattleEffects[slot].target.party = SELF(PartyMember);
     g_BattleEffects[slot].header.mode  = 0;
     SELF(PartyMember)->param.tick++;
 
     for (i = 0; i < 8; i++) {
-        slot                                   = (u8)BMagic_AllocEffect();
+        slot                                   = BMagic_AllocEffect() & BYTE_MASK;
         BMAGIC_EFFECT_SLOTS[slot].target.party = SELF(PartyMember);
         BMAGIC_EFFECT_SLOTS[slot].header.mode  = 0;
         BMAGIC_EFFECT_SLOTS[slot].arg.count    = i << 3;
@@ -49,7 +49,7 @@ MATCH void BMagic_TornadoStart(void) {
         SELF(PartyMember)->param.tick++;
     }
     for (i = 0; i < 8; i++) {
-        slot                                   = (u8)BMagic_AllocEffect();
+        slot                                   = BMagic_AllocEffect() & BYTE_MASK;
         BMAGIC_EFFECT_SLOTS[slot].target.party = SELF(PartyMember);
         BMAGIC_EFFECT_SLOTS[slot].arg.count    = i * 8 + 2;
         BMAGIC_EFFECT_SLOTS[slot].header.mode  = 0;
@@ -59,7 +59,7 @@ MATCH void BMagic_TornadoStart(void) {
         SELF(PartyMember)->param.tick++;
     }
     for (i = 0; i < 8; i++) {
-        slot                                   = (u8)BMagic_AllocEffect();
+        slot                                   = BMagic_AllocEffect() & BYTE_MASK;
         BMAGIC_EFFECT_SLOTS[slot].target.party = SELF(PartyMember);
         BMAGIC_EFFECT_SLOTS[slot].header.mode  = 0;
         BMAGIC_EFFECT_SLOTS[slot].arg.count    = i * 8 + 4;
