@@ -25,7 +25,7 @@ MATCH static void BMagic_EvilEyeStart(void) {
     task->param.tick = 0;
     SELF(PartyMember)->header.mode += 1;
     for (i = 0; i < 2; i++) {
-        slot                               = Battle_AllocEffect(1, 6) & BYTE_MASK;
+        slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 6) & BYTE_MASK;
         work                               = SELF(PartyMember);
         g_BattleEffects[slot].header.mode  = 0;
         g_BattleEffects[slot].pick.variant = i;
@@ -65,7 +65,7 @@ MATCH static void BMagic_EvilEyeBeamRun(void) {
 }
 
 /* func_801EEEFC */
-MATCH static void BMagic_EvilEyeBeamAim(void) {
+MATCH void BMagic_EvilEyeBeamAim(void) {
     PartyMember* source;
     PartyMember* record;
     PartyMember* member;
@@ -117,7 +117,7 @@ MATCH static void BMagic_EvilEyeBeamAim(void) {
     SELF(PartyMember)->header.step++;
 }
 
-MATCH static void func_801EF138(void) {
+MATCH void func_801EF138(void) {
     VECTOR       pos;
     PartyMember* actor;
     s32          diff;
@@ -156,7 +156,7 @@ MATCH static void func_801EF138(void) {
 }
 
 /* func_801EF320 */
-MATCH static void BMagic_EvilEyeBeamTrail(void) {
+MATCH void BMagic_EvilEyeBeamTrail(void) {
     PartyMember* work;
     u32          slot;
     u8           count;
@@ -168,7 +168,7 @@ MATCH static void BMagic_EvilEyeBeamTrail(void) {
         Effect_RecordTrail();
     }
     if ((g_FrameCount & 0x3) == 0) {
-        slot = Battle_AllocEffect(1, 6) & BYTE_MASK;
+        slot = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 6) & BYTE_MASK;
         if (slot != GAME_NONE) {
             work                               = g_BattleEffectBattler;
             g_BattleEffects[slot].header.mode  = 1;
@@ -341,3 +341,7 @@ MATCH static void BMagic_EvilEyeBeamDrawWide(void) {
 /* func_801F0390 */
 
 #include "overlays/bmagic/shared/Effect_ClearTrail.h"
+
+Callback g_BMagicEvilEyeBeamStepHandlers[4] = {BMagic_EvilEyeBeamAim, func_801EF138, BMagic_EvilEyeBeamTrail, Effect_EndTrail};
+
+Callback g_BMagicEvilEyeSparkStepHandlers[3] = {BMagic_EvilEyeSparkStart, BMagic_EvilEyeSparkGrow, BMagic_EvilEyeSparkFade};

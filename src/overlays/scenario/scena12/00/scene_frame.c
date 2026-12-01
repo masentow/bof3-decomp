@@ -8,11 +8,11 @@ static void Scene_BoostCounterDraw(void);
 static void Scene_DrawBeamLine(s32* pos_a, s32* pos_b, u8 shade);
 
 /* func_801F71B8 */
-MATCH static void Scene_RunActorStep(void) {
+MATCH void Scene_RunActorStep(void) {
     SYS_DISPATCH_TASK(g_SceneActorStepHandlers, 2, g_Self);
 }
 
-MATCH static void func_801F71FC(void) {
+MATCH void func_801F71FC(void) {
     Actor* actor;
 
     D_801FD288.half    = (RANDOM_MASK(1)) << 15;
@@ -53,7 +53,7 @@ MATCH static void func_801F71FC(void) {
     }
 
 /* func_801F7240 */
-MATCH static void Scene_StepCounter(void) {
+MATCH void Scene_StepCounter(void) {
     SCENA12_STEP_COUNTER();
 }
 
@@ -67,17 +67,17 @@ MATCH static void Scene_StepCounter(void) {
     }
 
 /* func_801F7348 */
-MATCH static void Scene_StartScript(void) {
+MATCH void Scene_StartScript(void) {
     SCENA12_START_SCRIPT();
 }
 
 /* func_801F73CC */
-MATCH static void Scene_RunActorStep_801F73CC(void) {
+MATCH void Scene_RunActorStep_801F73CC(void) {
     SYS_DISPATCH_TASK(D_801FD190, 2, g_Self);
 }
 
 /* func_801F7410 */
-MATCH static void Scene_StepCounter_801F7410(void) {
+MATCH void Scene_StepCounter_801F7410(void) {
     SCENA12_STEP_COUNTER();
 }
 
@@ -87,7 +87,7 @@ MATCH void Scene_StartScript_801F7518(void) {
 }
 
 /* func_801F759C */
-MATCH static void Scene_BoostCounterRun(void) {
+MATCH void Scene_BoostCounterRun(void) {
     Scene_BoostCounterDraw();
     if ((g_GameStateIndex != GAME_REQUEST_MESSAGE) && (g_GameEntryState != GAME_MODE_MESSAGE)) {
         Actor_Clear();
@@ -115,7 +115,7 @@ MATCH static void Scene_RunActorMode(void) {
     SYS_DISPATCH_TASK(g_SceneActorModeHandlers, 1, g_Self);
 }
 
-MATCH static void func_801F7BEC(void) {
+MATCH void func_801F7BEC(void) {
     Actor* actor;
 
     actor              = SELF(Actor);
@@ -125,7 +125,7 @@ MATCH static void func_801F7BEC(void) {
 }
 
 /* Places the task on an orbit round the focus point by its angle; at frame 330 it plays a sound and moves on. */
-MATCH static void func_801F7C24(void) {
+MATCH void func_801F7C24(void) {
     VECTOR from;
     VECTOR to;
     s32    cos;
@@ -151,7 +151,7 @@ MATCH static void func_801F7C24(void) {
 }
 
 /* func_801F7E14 */
-MATCH static void Scene_ClearActor(void) {
+MATCH void Scene_ClearActor(void) {
     Actor_Clear();
 }
 
@@ -176,16 +176,16 @@ MATCH static void Scene_DrawBeamLine(s32* pos_a, s32* pos_b, u8 shade) {
 }
 
 /* func_801F7F28 */
-MATCH static void Scene_RunFrame(void) {
+MATCH void Scene_RunFrame(void) {
     SYS_DISPATCH_BYTE(g_SceneFrameHandlers, D_80146872);
 }
 
 /* func_801F7F64 */
-MATCH static void Scene_SelectFrameHandler1(void) {
+MATCH void Scene_SelectFrameHandler1(void) {
     D_80146872 = 1;
 }
 
-MATCH static void func_801F7F78(void) {
+MATCH void func_801F7F78(void) {
     u8 slot;
 
     if (g_GameAreaId == AREA_ID_LEGENDARY_MARINER_HUT) {
@@ -267,23 +267,23 @@ MATCH static void func_801F7F78(void) {
                 break;
             case 3:
                 g_GameFlags |= 0xE;
-                switch (g_EmiLoadedCharacterIndex & 0x7F) {
+                switch (g_EmiLoadedCharacterIndex & EMI_LOADED_INDEX_MASK) {
                     case 7:
                         break;
                     case 8:
-                        func_801C1E3C(1);
+                        Game_ScenarioDispatch(1);
                         Scene_RunScenario(3);
                         break;
                     case 13:
-                        func_801C1E3C(0);
+                        Game_ScenarioDispatch(0);
                         Scene_RunScenario(3);
                         break;
                     case 16:
-                        func_801C1E3C(2);
+                        Game_ScenarioDispatch(2);
                         Scene_RunScenario(3);
                         break;
                     case 17:
-                        func_801C1E3C(4);
+                        Game_ScenarioDispatch(4);
                         Scene_RunScenario(9);
                         break;
                     case 18:
@@ -295,7 +295,7 @@ MATCH static void func_801F7F78(void) {
                 if (slot != GAME_NONE) {
                     SpawnedActor* spawned = &g_SpawnedActors[slot];
 
-                    spawned->header.flags = 1;
+                    spawned->header.flags = ACTOR_FLAG_IN_USE;
                     spawned->type         = 0x77;
                     spawned->header.mode  = 1;
                 }
@@ -320,7 +320,7 @@ MATCH static void func_801F7F78(void) {
                 if (slot != GAME_NONE) {
                     SpawnedActor* spawned = &g_SpawnedActors[slot];
 
-                    spawned->header.flags = 1;
+                    spawned->header.flags = ACTOR_FLAG_IN_USE;
                     spawned->type         = 0x77;
                     spawned->header.mode  = 1;
                 }
@@ -333,7 +333,7 @@ MATCH static void func_801F7F78(void) {
             case 3:
                 break;
             case 1:
-                func_801C1E3C(3);
+                Game_ScenarioDispatch(3);
                 break;
             case 2:
                 Area_ScrollAdvance(0x200);
@@ -344,7 +344,7 @@ MATCH static void func_801F7F78(void) {
                 if (slot != GAME_NONE) {
                     SpawnedActor* spawned = &g_SpawnedActors[slot];
 
-                    spawned->header.flags = 1;
+                    spawned->header.flags = ACTOR_FLAG_IN_USE;
                     spawned->type         = 0x77;
                     spawned->header.mode  = 1;
                 }
@@ -360,7 +360,7 @@ MATCH static void func_801F7F78(void) {
                     slot                        = Actor_FindFreeSpawned();
                     g_ScratchPad.cells.bytes[0] = slot;
                     if ((slot & BYTE_MASK) != GAME_NONE) {
-                        g_SpawnedActors[slot].header.flags                = 1;
+                        g_SpawnedActors[slot].header.flags                = ACTOR_FLAG_IN_USE;
                         g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type = 0x76;
                     }
                 }
@@ -369,7 +369,7 @@ MATCH static void func_801F7F78(void) {
                 slot                        = Actor_FindFreeSpawned();
                 g_ScratchPad.cells.bytes[0] = slot;
                 if ((slot & BYTE_MASK) != GAME_NONE) {
-                    g_SpawnedActors[slot].header.flags                = 1;
+                    g_SpawnedActors[slot].header.flags                = ACTOR_FLAG_IN_USE;
                     g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type = 0x79;
                 }
                 SND_BGMRequest(0x8F);
@@ -379,7 +379,7 @@ MATCH static void func_801F7F78(void) {
                 SND_BGMPlay(0x8F, BGM_CUE_LEVEL_DEFAULT, BGM_CUE_SHAPE_DEFAULT);
                 break;
             case 3:
-                g_GameFlags |= 8;
+                g_GameFlags |= GAME_FLAG_SCROLL_LOCK;
                 Area_ScrollAdvance(0x290);
                 g_AreaCameraRefreshCount = 2;
                 break;
@@ -388,8 +388,8 @@ MATCH static void func_801F7F78(void) {
                 g_AreaCameraRefreshCount = 2;
                 break;
             case 5:
-                func_801C1E3C(2);
-                func_801C1E3C(3);
+                Game_ScenarioDispatch(2);
+                Game_ScenarioDispatch(3);
                 Scene_RunScenario(8);
                 break;
             case 6:
@@ -397,7 +397,7 @@ MATCH static void func_801F7F78(void) {
                 slot                        = Actor_FindFreeSpawned();
                 g_ScratchPad.cells.bytes[0] = slot;
                 if ((slot & BYTE_MASK) != GAME_NONE) {
-                    g_SpawnedActors[slot].header.flags                = 1;
+                    g_SpawnedActors[slot].header.flags                = ACTOR_FLAG_IN_USE;
                     g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type = 0x7B;
                 }
                 break;
@@ -405,7 +405,7 @@ MATCH static void func_801F7F78(void) {
                 slot                        = Actor_FindFreeSpawned();
                 g_ScratchPad.cells.bytes[0] = slot;
                 if ((slot & BYTE_MASK) != GAME_NONE) {
-                    g_SpawnedActors[slot].header.flags                = 1;
+                    g_SpawnedActors[slot].header.flags                = ACTOR_FLAG_IN_USE;
                     g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type = 0x7B;
                 }
                 break;
@@ -413,7 +413,7 @@ MATCH static void func_801F7F78(void) {
                 slot                        = Actor_FindFreeSpawned();
                 g_ScratchPad.cells.bytes[0] = slot;
                 if ((slot & BYTE_MASK) != GAME_NONE) {
-                    g_SpawnedActors[slot].header.flags                = 1;
+                    g_SpawnedActors[slot].header.flags                = ACTOR_FLAG_IN_USE;
                     g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type = 0x7C;
                 }
                 break;
@@ -436,15 +436,15 @@ MATCH static void func_801F7F78(void) {
 }
 
 /* func_801F886C */
-MATCH static void Scene_ModeRun(void) {
+MATCH void Scene_ModeRun(void) {
     SYS_DISPATCH_BYTE(g_SceneStateHandlers, g_ScenarioState.state_04);
 }
 
 /* func_801F88A8 */
-MATCH static void Scene_ModeIdle(void) {
+MATCH void Scene_ModeIdle(void) {
 }
 
-MATCH static void func_801F88B0(void) {
+MATCH void func_801F88B0(void) {
     u8* state;
     u8* script;
 
@@ -468,7 +468,7 @@ MATCH static void func_801F88B0(void) {
     }
 }
 
-MATCH static void func_801F894C(void) {
+MATCH void func_801F894C(void) {
     switch (g_ScenarioState.step) {
         case 51:
             if (g_GameStateIndex != GAME_REQUEST_MESSAGE) {
@@ -489,10 +489,10 @@ MATCH static void func_801F894C(void) {
 }
 
 /* func_801F89FC */
-MATCH static void Scene_ModeIdle_801F89FC(void) {
+MATCH void Scene_ModeIdle_801F89FC(void) {
 }
 
-MATCH static void func_801F8A04(void) {
+MATCH void func_801F8A04(void) {
     u8   row;
     u16  column;
     u16* line;
@@ -543,7 +543,7 @@ MATCH static void func_801F8A04(void) {
                 break;
             }
             g_ScriptVars[0] = 1;
-            func_801BE1B0(1);
+            Scene_SetupParty(1);
             g_ScenarioState.step = 21;
             break;
         case 21:
@@ -803,7 +803,7 @@ MATCH static void func_801F8A04(void) {
 }
 
 /* The step sequence of one scena12 scenario state. */
-MATCH static void func_801F9680(void) {
+MATCH void func_801F9680(void) {
     u8* state;
     u8  slot;
 
@@ -825,7 +825,7 @@ MATCH static void func_801F9680(void) {
                 slot = Actor_FindFreeSpawned();
                 if (slot != 0xFF) {
                     SpawnedActor* actor = &g_SpawnedActors[slot];
-                    actor->header.flags = 1;
+                    actor->header.flags = ACTOR_FLAG_IN_USE;
                     actor->type         = 0x77;
                     actor->header.mode  = 2;
                 }
@@ -886,7 +886,7 @@ MATCH static void func_801F9680(void) {
             slot = Actor_FindFreeSpawned();
             if (slot != 0xFF) {
                 SpawnedActor* actor = &g_SpawnedActors[slot];
-                actor->header.flags = 1;
+                actor->header.flags = ACTOR_FLAG_IN_USE;
                 actor->type         = 0x77;
                 actor->header.mode  = 0;
             }
@@ -928,7 +928,7 @@ MATCH static void func_801F9680(void) {
             slot = Actor_FindFreeSpawned();
             if (slot != 0xFF) {
                 SpawnedActor* actor = &g_SpawnedActors[slot];
-                actor->header.flags = 1;
+                actor->header.flags = ACTOR_FLAG_IN_USE;
                 actor->type         = 0x77;
                 actor->header.mode  = 0;
             }
@@ -976,7 +976,7 @@ MATCH static void func_801F9680(void) {
             g_ScriptVars[2]      = 3;
             g_ScenarioState.step = 41;
             SYS_SetFlag(g_SceneFlags, 0x26);
-            switch (g_EmiLoadedCharacterIndex & 0x7F) {
+            switch (g_EmiLoadedCharacterIndex & EMI_LOADED_INDEX_MASK) {
                 case 17:
                     g_ScriptVars[1] = 0;
                     Game_RequestAreaChange(AREA_ID_BOAT_AFTER_BLACK_SHIP, TO_COORD(6), TO_COORD(92), AREA_ENTRY_MAP_LOADING | FACING_DOWN);
@@ -1003,7 +1003,7 @@ MATCH static void func_801F9680(void) {
             g_ScriptVars[0]      = 0;
             g_ScriptVars[2]      = 0;
             SYS_SetFlag(g_SceneFlags, 0x27);
-            switch (g_EmiLoadedCharacterIndex & 0x7F) {
+            switch (g_EmiLoadedCharacterIndex & EMI_LOADED_INDEX_MASK) {
                 case 8:
                     Game_RequestAreaChange(AREA_ID_BOAT_AFTER_BLACK_SHIP, TO_COORD_HALF(49), TO_COORD_HALF(38), AREA_ENTRY_MAP_LOADING | FACING_LEFT);
                     break;
@@ -1032,45 +1032,45 @@ MATCH static void func_801F9680(void) {
             g_ScriptVars[0]      = 0;
             g_AreaDrawFlags      = 0;
             g_GameFlags ^= 0xE;
-            switch (g_EmiLoadedCharacterIndex & 0x7F) {
+            switch (g_EmiLoadedCharacterIndex & EMI_LOADED_INDEX_MASK) {
                 case 7:
-                    func_801C1E3C(1);
-                    func_801C1E3C(0);
-                    func_801C1DF0(6);
+                    Game_ScenarioDispatch(1);
+                    Game_ScenarioDispatch(0);
+                    Scene_RunScenario(6);
                     break;
                 case 8:
-                    func_801C1E3C(1);
-                    func_801C1DF0(7);
+                    Game_ScenarioDispatch(1);
+                    Scene_RunScenario(7);
                     break;
                 case 9:
-                    func_801C1E3C(1);
-                    func_801C1DF0(6);
+                    Game_ScenarioDispatch(1);
+                    Scene_RunScenario(6);
                     break;
                 case 10:
-                    func_801C1E3C(1);
-                    func_801C1E3C(4);
-                    func_801C1DF0(6);
+                    Game_ScenarioDispatch(1);
+                    Game_ScenarioDispatch(4);
+                    Scene_RunScenario(6);
                     break;
                 case 13:
-                    func_801C1E3C(0);
-                    func_801C1DF0(7);
+                    Game_ScenarioDispatch(0);
+                    Scene_RunScenario(7);
                     break;
                 case 14:
-                    func_801C1E3C(0);
-                    func_801C1DF0(6);
+                    Game_ScenarioDispatch(0);
+                    Scene_RunScenario(6);
                     break;
                 case 15:
-                    func_801C1E3C(0);
-                    func_801C1E3C(4);
-                    func_801C1DF0(6);
+                    Game_ScenarioDispatch(0);
+                    Game_ScenarioDispatch(4);
+                    Scene_RunScenario(6);
                     break;
                 case 17:
-                    func_801C1E3C(4);
-                    func_801C1DF0(7);
+                    Game_ScenarioDispatch(4);
+                    Scene_RunScenario(7);
                     break;
                 case 18:
-                    func_801C1E3C(4);
-                    func_801C1DF0(6);
+                    Game_ScenarioDispatch(4);
+                    Scene_RunScenario(6);
                     break;
             }
             break;
@@ -1083,7 +1083,7 @@ MATCH static void func_801F9680(void) {
 }
 
 /* Word 1 of the overlay's secondary-state handler run: the step sequence of primary state 6. */
-MATCH static void func_801F9F0C(void) {
+MATCH void func_801F9F0C(void) {
     switch (g_ScenarioState.step) {
         case 0:
             g_ScriptVars[2]      = 1;
@@ -1115,10 +1115,10 @@ MATCH static void func_801F9F0C(void) {
         case 3:
             g_AreaSceneMode             = 1;
             g_ScratchPad.cells.bytes[0] = Actor_FindFreeSpawned();
-            if ((g_ScratchPad.cells.bytes[0] & 0xFF) == 0xFF) {
+            if ((g_ScratchPad.cells.bytes[0] & BYTE_MASK) == 0xFF) {
                 break;
             }
-            g_SpawnedActors[g_ScratchPad.cells.bytes[0]].header.flags   = 1;
+            g_SpawnedActors[g_ScratchPad.cells.bytes[0]].header.flags   = ACTOR_FLAG_IN_USE;
             g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type           = 0x13;
             g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.x = -0x370;
             g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.y = g_AreaCameraAngle.vy;
@@ -1196,7 +1196,7 @@ MATCH static void func_801F9F0C(void) {
             g_ScriptVars[1]      = 4;
             g_ScenarioState.step = 0xB;
             g_GamePrevSelection  = GAME_NONE;
-            g_GameFlags ^= 8;
+            g_GameFlags ^= GAME_FLAG_SCROLL_LOCK;
             Game_RequestAreaChange(AREA_ID_BLACK_SHIP, 0x68000, 0x88000, AREA_ENTRY_MAP_LOADING | FACING_DOWN_RIGHT);
             g_GamePrevSelection = 0x90;
             break;
@@ -1211,7 +1211,7 @@ MATCH static void func_801F9F0C(void) {
             g_ScenarioState.step = 0xC;
             g_ScriptVars[2]      = 0;
             g_GamePrevSelection  = GAME_NONE;
-            g_GameFlags ^= 8;
+            g_GameFlags ^= GAME_FLAG_SCROLL_LOCK;
             Game_RequestAreaChange(AREA_ID_BLACK_SHIP, 0x78000, 0x1F0000, AREA_ENTRY_MAP_LOADING | FACING_DOWN);
             g_GamePrevSelection = 0x90;
             break;
@@ -1227,7 +1227,7 @@ MATCH static void func_801F9F0C(void) {
             g_ScriptVars[1]      = 6;
             g_ScenarioState.step = 0xD;
             g_GamePrevSelection  = GAME_NONE;
-            g_GameFlags |= 8;
+            g_GameFlags |= GAME_FLAG_SCROLL_LOCK;
             Game_RequestAreaChange(AREA_ID_BLACK_SHIP, 0x120000, 0x340000, 0x89);
             g_GamePrevSelection = 0x90;
             break;
@@ -1246,7 +1246,7 @@ MATCH static void func_801F9F0C(void) {
             g_ScenarioState.step = 0xF;
             g_ScriptVars[2]      = 0;
             g_GamePrevSelection  = GAME_NONE;
-            g_GameFlags ^= 8;
+            g_GameFlags ^= GAME_FLAG_SCROLL_LOCK;
             Game_RequestAreaChange(AREA_ID_BLACK_SHIP, 0x1D8000, 0x98000, 0x8A);
             g_GamePrevSelection = 0x90;
             break;
@@ -1299,10 +1299,10 @@ MATCH static void func_801F9F0C(void) {
                 break;
             }
             g_ScratchPad.cells.bytes[0] = Actor_FindFreeSpawned();
-            if ((g_ScratchPad.cells.bytes[0] & 0xFF) == 0xFF) {
+            if ((g_ScratchPad.cells.bytes[0] & BYTE_MASK) == 0xFF) {
                 break;
             }
-            g_SpawnedActors[g_ScratchPad.cells.bytes[0]].header.flags = 1;
+            g_SpawnedActors[g_ScratchPad.cells.bytes[0]].header.flags = ACTOR_FLAG_IN_USE;
             g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type         = 0x7A;
             *progress                                                 = 4;
             g_ScenarioState.step                                      = 0x13;
@@ -1317,7 +1317,7 @@ MATCH static void func_801F9F0C(void) {
             g_ScenarioState.step = 0x14;
             break;
         case 20:
-            if (g_SysThreads[2].state != 0) {
+            if (WINDOW_EFFECT_BUSY()) {
                 break;
             }
             g_AreaDrawFlags      = 0;

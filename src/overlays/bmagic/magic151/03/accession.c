@@ -45,7 +45,7 @@ MATCH void BMagic_AccessionSoloUpdate(void) {
 }
 
 /* func_801EEEA8 */
-MATCH static void BMagic_AccessionCastStart(void) {
+MATCH void BMagic_AccessionCastStart(void) {
     PartyMember* saved_work;
     PartyMember* battler;
 
@@ -58,7 +58,7 @@ MATCH static void BMagic_AccessionCastStart(void) {
 }
 
 /* func_801EEF24 */
-MATCH static void BMagic_AccessionCastWait(void) {
+MATCH void BMagic_AccessionCastWait(void) {
     PartyMember* saved;
     PartyMember* work;
     u8           count;
@@ -83,7 +83,7 @@ MATCH static void BMagic_AccessionCastWait(void) {
     SELF(PartyMember)->header.flags |= PARTY_MEMBER_FLAG_HANDLER_BUSY;
     g_Self                             = saved;
     SELF(PartyMember)->param.tick      = 0;
-    slot                               = Battle_AllocEffect(1, BMAGIC_EFFECT_ACCESSION) & BYTE_MASK;
+    slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, BMAGIC_EFFECT_ACCESSION) & BYTE_MASK;
     work                               = SELF(PartyMember);
     g_BattleEffects[slot].header.mode  = BMAGIC_ACCESSION_EFFECT_SEQUENCE;
     g_BattleEffects[slot].target.party = work;
@@ -92,7 +92,7 @@ MATCH static void BMagic_AccessionCastWait(void) {
 
 /* Loads the character archive the active battler's facing selects from the dragon-form row once the sequence has marked the task ready (byte 0x0B is 1), then advances byte 0x03. */
 /* func_801EF070 */
-MATCH static void BMagic_AccessionSoloLoad(void) {
+MATCH void BMagic_AccessionSoloLoad(void) {
     s32 archive_id;
 
     if (SELF(PartyMember)->param.tick == 1) {
@@ -108,7 +108,7 @@ MATCH static void BMagic_AccessionSoloLoad(void) {
 
 /* Installs the active party member as the work record, releases its fades, copies its template byte, loads its action-block palette and status, requests its facing script, then restores the previous record. */
 /* func_801EF138 */
-MATCH static void BMagic_AccessionSoloShow(void) {
+MATCH void BMagic_AccessionSoloShow(void) {
     PartyMember* saved;
 
     if (EMI_IsReady()) {
@@ -131,7 +131,7 @@ MATCH static void BMagic_AccessionSoloShow(void) {
 }
 
 /* func_801EF2A0 */
-MATCH static void BMagic_AccessionTransformEnd(void) {
+MATCH void BMagic_AccessionTransformEnd(void) {
     PartyMember* saved_work;
     PartyMember* battler;
 
@@ -155,7 +155,7 @@ MATCH void BMagic_AccessionMergeUpdate(void) {
 
 /* Once the sequence has marked the task ready (byte 0x0B is 1), marks every party member's handler busy and loads the dragon-form archive the battler's facing selects. */
 /* func_801EF388 */
-MATCH static void BMagic_AccessionMergeLoad(void) {
+MATCH void BMagic_AccessionMergeLoad(void) {
     s32 archive_id;
     u8  i;
 
@@ -175,7 +175,7 @@ MATCH static void BMagic_AccessionMergeLoad(void) {
 
 /* Sets the battle up for the loaded party. */
 /* func_801EF484 */
-MATCH static void BMagic_AccessionMerge(void) {
+MATCH void BMagic_AccessionMerge(void) {
     PartyMember* task;
     u8           i;
     s32          index;
@@ -188,7 +188,7 @@ MATCH static void BMagic_AccessionMerge(void) {
     for (i = 0; i < BATTLE_PARTY_CHARACTERS_COUNT; i++) {
         if (g_Game.members[i].header.flags & 1) {
             GFX_PaletteFreeFadeTarget(&g_Game.members[i]);
-            s_BattleBattlerTemplates[i].u.turn.command.type       = 0;
+            s_BattleBattlerTemplates[i].u.turn.command.type       = BATTLE_COMMAND_EXAMINE;
             s_BattleBattlerTemplates[i].u.turn.damage_flags.value = 0;
             s_BattleBattlerTemplates[i].unk_27                    = g_Game.members[i].unk_27;
             func_801DDFEC(i);
@@ -266,10 +266,10 @@ MATCH void BMagic_AccessionSequenceUpdate(void) {
 }
 
 /* func_801EFAAC */
-MATCH static void BMagic_AccessionSequenceSpawnBand(void) {
+MATCH void BMagic_AccessionSequenceSpawnBand(void) {
     PartyMember* work;
     s32          y;
-    u32          slot;
+    u32          effect_index;
 
     SELF(PartyMember)->facing           = g_BattleSelectedActor->facing;
     SELF(PartyMember)->pos.x.fixed      = g_EncounterOriginX;
@@ -279,17 +279,17 @@ MATCH static void BMagic_AccessionSequenceSpawnBand(void) {
     SELF(PartyMember)->param.tick       = 0;
     SELF(PartyMember)->arg.count        = 4;
     SELF(PartyMember)->header.step += 1;
-    slot                               = Battle_AllocEffect(1, BMAGIC_EFFECT_ACCESSION) & BYTE_MASK;
-    work                               = SELF(PartyMember);
-    g_BattleEffects[slot].header.mode  = BMAGIC_ACCESSION_EFFECT_BAND;
-    g_BattleEffects[slot].arg.count    = 1;
-    g_BattleEffects[slot].target.party = work;
+    effect_index                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, BMAGIC_EFFECT_ACCESSION) & BYTE_MASK;
+    work                                       = SELF(PartyMember);
+    g_BattleEffects[effect_index].header.mode  = BMAGIC_ACCESSION_EFFECT_BAND;
+    g_BattleEffects[effect_index].arg.count    = 1;
+    g_BattleEffects[effect_index].target.party = work;
     SELF(PartyMember)->param.tick += 1;
     SND_SEQueueSelection(EMI_SE_ID(SND_BANK_COMMON, 0x02));
 }
 
 /* func_801EFBAC */
-MATCH static void BMagic_AccessionSequenceSpawnGlow(void) {
+MATCH void BMagic_AccessionSequenceSpawnGlow(void) {
     u8           count;
     u32          slot;
     PartyMember* work;
@@ -297,7 +297,7 @@ MATCH static void BMagic_AccessionSequenceSpawnGlow(void) {
     count                        = SELF(PartyMember)->arg.count - 1;
     SELF(PartyMember)->arg.count = count;
     if (count == 0) {
-        slot                               = Battle_AllocEffect(1, BMAGIC_EFFECT_ACCESSION) & BYTE_MASK;
+        slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, BMAGIC_EFFECT_ACCESSION) & BYTE_MASK;
         work                               = SELF(PartyMember);
         g_BattleEffects[slot].header.mode  = BMAGIC_ACCESSION_EFFECT_GLOW;
         g_BattleEffects[slot].target.party = work;
@@ -308,13 +308,13 @@ MATCH static void BMagic_AccessionSequenceSpawnGlow(void) {
 }
 
 /* func_801EFC68 */
-MATCH static void BMagic_AccessionSequenceSpawnDome(void) {
+MATCH void BMagic_AccessionSequenceSpawnDome(void) {
     PartyMember* work;
     PartyMember* task;
     u32          slot;
 
     if (--SELF(PartyMember)->arg.count == 0) {
-        slot                               = Battle_AllocEffect(1, BMAGIC_EFFECT_ACCESSION) & BYTE_MASK;
+        slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, BMAGIC_EFFECT_ACCESSION) & BYTE_MASK;
         work                               = SELF(PartyMember);
         g_BattleEffects[slot].header.mode  = BMAGIC_ACCESSION_EFFECT_DOME;
         task                               = SELF(PartyMember);
@@ -327,7 +327,7 @@ MATCH static void BMagic_AccessionSequenceSpawnDome(void) {
 }
 
 /* func_801EFD24 */
-MATCH static void BMagic_AccessionSequenceWait(void) {
+MATCH void BMagic_AccessionSequenceWait(void) {
     u8 count;
 
     count                        = SELF(PartyMember)->arg.count - 1;
@@ -340,7 +340,7 @@ MATCH static void BMagic_AccessionSequenceWait(void) {
 
 /* Steps the sequence once the effect battler's mode is 2. */
 /* func_801EFD80 */
-MATCH static void func_801EFD80(void) {
+MATCH void func_801EFD80(void) {
     PartyMember* active;
     PartyMember* work;
 
@@ -352,7 +352,7 @@ MATCH static void func_801EFD80(void) {
 }
 
 /* func_801EFDC0 */
-MATCH static void BMagic_AccessionSequenceEnd(void) {
+MATCH void BMagic_AccessionSequenceEnd(void) {
     if (SELF(PartyMember)->param.tick == 0) {
         g_BattleEffectBattler->param.tick = 2;
         Effect_Reset();
@@ -360,7 +360,7 @@ MATCH static void BMagic_AccessionSequenceEnd(void) {
 }
 
 /* func_801EFE00 */
-MATCH static void BMagic_AccessionDomeUpdate(void) {
+MATCH void BMagic_AccessionDomeUpdate(void) {
     SYS_DISPATCH_BYTE(g_BMagicAccessionDomeStepHandlers, SELF(PartyMember)->header.step);
     if (SELF(PartyMember)->header.flags != 0 && SELF(PartyMember)->header.step != 0) {
         Effect_SetActorMatrix();
@@ -371,7 +371,7 @@ MATCH static void BMagic_AccessionDomeUpdate(void) {
 }
 
 /* func_801EFE90 */
-MATCH static void BMagic_AccessionDomeStart(void) {
+MATCH void BMagic_AccessionDomeStart(void) {
     PartyMember* work  = SELF(PartyMember);
     PartyMember* actor = g_BattleEffectBattler;
     s32          z;
@@ -391,19 +391,19 @@ MATCH static void BMagic_AccessionDomeStart(void) {
 }
 
 /* func_801EFF44 */
-MATCH static void BMagic_AccessionDomeGrow(void) {
+MATCH void BMagic_AccessionDomeGrow(void) {
     u8 timer;
 
     BMAGIC_STEP_TIMER(arg.count, 2, 32);
 }
 
 /* func_801EFF94 */
-MATCH static void BMagic_AccessionDomeSpawnRays(void) {
+MATCH void BMagic_AccessionDomeSpawnRays(void) {
     u32          slot;
     PartyMember* work;
 
     if ((g_FrameCount & 0x3) == 0) {
-        slot                               = Battle_AllocEffect(1, BMAGIC_EFFECT_ACCESSION) & BYTE_MASK;
+        slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, BMAGIC_EFFECT_ACCESSION) & BYTE_MASK;
         work                               = SELF(PartyMember);
         g_BattleEffects[slot].header.mode  = BMAGIC_ACCESSION_EFFECT_RAY;
         g_BattleEffects[slot].target.party = work;
@@ -421,7 +421,7 @@ MATCH static void BMagic_AccessionDomeSpawnRays(void) {
 #include "overlays/bmagic/shared/Effect_StepOnZeroTick.h"
 
 /* func_801F00E8 */
-MATCH static void BMagic_AccessionDomeDim(void) {
+MATCH void BMagic_AccessionDomeDim(void) {
     u8 count;
 
     count                     = SELF(PartyMember)->unk_5D - 1;
@@ -432,7 +432,7 @@ MATCH static void BMagic_AccessionDomeDim(void) {
 }
 
 /* func_801F013C */
-MATCH static void BMagic_AccessionDomeEnd(void) {
+MATCH void BMagic_AccessionDomeEnd(void) {
     s8 count;
     u8 count_next;
 
@@ -561,7 +561,7 @@ MATCH static void BMagic_AccessionDrawFlare(void) {
 
 /* Runs the ray's step; once it has started sets the actor matrix. */
 /* func_801F0AC8 */
-MATCH static void BMagic_AccessionRayUpdate(void) {
+MATCH void BMagic_AccessionRayUpdate(void) {
     PartyMember* member;
 
     SYS_DISPATCH_BYTE(g_BMagicAccessionRayStepHandlers, SELF(PartyMember)->header.step);
@@ -576,7 +576,7 @@ MATCH static void BMagic_AccessionRayUpdate(void) {
 }
 
 /* func_801F0BA8 */
-MATCH static void BMagic_AccessionRayStart(void) {
+MATCH void BMagic_AccessionRayStart(void) {
     PartyMember* member;
     s32          value;
 
@@ -594,7 +594,7 @@ MATCH static void BMagic_AccessionRayStart(void) {
 }
 
 /* func_801F0C50 */
-MATCH static void BMagic_AccessionRayGrow(void) {
+MATCH void BMagic_AccessionRayGrow(void) {
     u8 timer_next;
 
     timer_next               = SELF(PartyMember)->timer + 4;
@@ -606,7 +606,7 @@ MATCH static void BMagic_AccessionRayGrow(void) {
 }
 
 /* func_801F0CB0 */
-MATCH static void BMagic_AccessionRayFade(void) {
+MATCH void BMagic_AccessionRayFade(void) {
     PartyMember* work;
     s8           timer;
 
@@ -664,7 +664,7 @@ MATCH static void BMagic_AccessionDrawRay(u8 azimuth, u8 polar) {
 
 /* Runs the step's handler, projects the battle range and, once the effect is live, sets the rolled actor matrix and draws its three bands. */
 /* func_801F10E8 */
-MATCH static void BMagic_AccessionBandUpdate(void) {
+MATCH void BMagic_AccessionBandUpdate(void) {
     SYS_DISPATCH_BYTE(g_BMagicAccessionBandStepHandlers, SELF(PartyMember)->header.step);
     Battle_ProjectRange();
     if (SELF(PartyMember)->header.step != 0 && SELF(PartyMember)->header.flags != 0) {
@@ -680,7 +680,7 @@ MATCH static void BMagic_AccessionBandUpdate(void) {
 }
 
 /* func_801F11E0 */
-MATCH static void BMagic_AccessionBandStart(void) {
+MATCH void BMagic_AccessionBandStart(void) {
     u8 count;
 
     count                        = SELF(PartyMember)->arg.count - 1;
@@ -697,7 +697,7 @@ MATCH static void BMagic_AccessionBandStart(void) {
 }
 
 /* func_801F129C */
-MATCH static void BMagic_AccessionBandGrow(void) {
+MATCH void BMagic_AccessionBandGrow(void) {
     SELF(PartyMember)->param.tick += 1;
     SELF(PartyMember)->timer += 4;
     if (SELF(PartyMember)->timer == 16) {
@@ -709,3 +709,10 @@ MATCH static void BMagic_AccessionBandGrow(void) {
 #include "overlays/bmagic/shared/Effect_Wait.h"
 
 #include "overlays/bmagic/shared/Effect_CountDownByTwoAndEnd.h"
+
+StepHandlers5 g_BMagicAccessionSoloStepHandlers = {{BMagic_AccessionCastStart, BMagic_AccessionCastWait, BMagic_AccessionSoloLoad, BMagic_AccessionSoloShow, BMagic_AccessionTransformEnd}};
+
+StepHandlers5 g_BMagicAccessionMergeStepHandlers = {{BMagic_AccessionCastStart, BMagic_AccessionCastWait, BMagic_AccessionMergeLoad, BMagic_AccessionMerge, BMagic_AccessionTransformEnd}};
+
+StepHandlers6 g_BMagicAccessionSequenceStepHandlers = {
+    {BMagic_AccessionSequenceSpawnBand, BMagic_AccessionSequenceSpawnGlow, BMagic_AccessionSequenceSpawnDome, BMagic_AccessionSequenceWait, func_801EFD80, BMagic_AccessionSequenceEnd}};

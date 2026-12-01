@@ -25,7 +25,7 @@ MATCH static void BMagic_CelerityApply(void) {
         Battle_FadePoisonedBattler(g_Battle.target_selector);
         for (i = 0; i < 4; i++) {
             BMagic_CelerityAddStat(D_800B6BF0[i]);
-            slot                               = Battle_AllocEffect(1, 72);
+            slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 72);
             owner                              = SELF(PartyMember);
             g_BattleEffects[slot].pick.work    = i;
             g_BattleEffects[slot].arg.count    = i * 5 + 1;
@@ -84,7 +84,7 @@ static void BMagic_CelerityAuraDrawSpokes();
 static void BMagic_CelerityAuraDrawRing(void);
 
 /* func_801EF508 */
-MATCH static void BMagic_CelerityAuraRun(void) {
+MATCH void BMagic_CelerityAuraRun(void) {
     SYS_DISPATCH_BYTE(g_BMagicCelerityAuraStepHandlers, SELF(PartyMember)->header.step);
     if (SELF(PartyMember)->header.flags != 0) {
         Effect_SetActorMatrix();
@@ -177,7 +177,7 @@ MATCH static void BMagic_CelerityAuraDrawRing(void) {
 }
 
 /* func_801EFBBC */
-MATCH static void BMagic_DispatchEffectStepAt5(void) {
+MATCH void BMagic_DispatchEffectStepAt5(void) {
     SYS_DISPATCH_TASK((g_BMagicEffectModeHandlers + 5), 2, g_Self);
 }
 
@@ -185,7 +185,7 @@ MATCH static void BMagic_DispatchEffectStepAt5(void) {
 
 #include "overlays/bmagic/shared/Effect_LaunchFromRing.h"
 
-MATCH static void func_801EFD80(void) {
+MATCH void func_801EFD80(void) {
     s32          timer;
     s32          vel;
     PartyMember* task;
@@ -212,7 +212,7 @@ MATCH static void func_801EFD80(void) {
     }
 }
 
-MATCH static void func_801EFE74(void) {
+MATCH void func_801EFE74(void) {
     s32          timer;
     s32          vel;
     PartyMember* task;
@@ -234,3 +234,7 @@ MATCH static void func_801EFE74(void) {
         SELF(PartyMember)->header.step += 1;
     }
 }
+
+Callback g_BMagicEffectModeHandlers[2]       = {BMagic_CelerityAuraRun, BMagic_DispatchEffectStepAt5};
+Callback g_BMagicCelerityAuraStepHandlers[9] = {Effect_CountUpAndStep, Effect_StepWhileTickUnderThree, Effect_TickOnTimerZero,   Effect_CountDownAndStep, Effect_LaunchFromRing, func_801EFD80,
+                                                func_801EFE74,         BMagic_SteroidsSpikeSpin,       BMagic_SteroidsSpikeOrbit};

@@ -11,13 +11,13 @@ MATCH static s32 Area_RunMode(void) {
 }
 
 /* func_801F2C48 */
-MATCH static void Area_EffectStart(void) {
+MATCH void Area_EffectStart(void) {
     SELF(Actor)->timer       = 0;
     SELF(Actor)->header.mode = 1;
 }
 
 /* func_801F2C6C */
-MATCH static void Area_SpawnPeriodicEffect(void) {
+MATCH void Area_SpawnPeriodicEffect(void) {
     u8 actor_slot;
 
     actor_slot                  = Actor_FindFreeSpawned();
@@ -34,7 +34,7 @@ MATCH static void Area_SpawnPeriodicEffect(void) {
 }
 
 /* func_801F2DA8 */
-MATCH static void Area_DoNothing(void) {
+MATCH void Area_DoNothing(void) {
 }
 
 /* func_801F2DB0 */
@@ -43,11 +43,11 @@ MATCH static void Area_RunMode_801F2DB0(void) {
 }
 
 /* func_801F2DF4 */
-MATCH static void Area_RunStep(void) {
+MATCH void Area_RunStep(void) {
     SYS_DISPATCH_BYTE(g_AreaStepHandlers, SELF(Actor)->header.step);
 }
 
-MATCH static void func_801F2E38(void) {
+MATCH void func_801F2E38(void) {
     Area_ClearEffectRows();
     SELF(Actor)->timer = 64;
     SELF(Actor)->header.step += 1;
@@ -78,11 +78,11 @@ MATCH void func_801F2F20(void) {
 }
 
 /* func_801F2F54 */
-MATCH static void Area_RunStep_801F2F54(void) {
+MATCH void Area_RunStep_801F2F54(void) {
     SYS_DISPATCH_BYTE(D_801F3DF8, SELF(Actor)->header.step);
 }
 
-MATCH static void func_801F2F98(void) {
+MATCH void func_801F2F98(void) {
     u8  i;
     u8* effect;
 
@@ -103,7 +103,7 @@ MATCH static void func_801F2F98(void) {
     SELF(Actor)->header.step++;
 }
 
-MATCH static void func_801F3048(void) {
+MATCH void func_801F3048(void) {
     if (!(func_801F38B0() & BYTE_MASK)) {
         Actor_Clear();
     }
@@ -303,7 +303,7 @@ MATCH static void Area_SpawnType73(void) {
     slot = Actor_FindFreeSpawned() & BYTE_MASK;
     if (slot != GAME_NONE) {
         actor               = &g_SpawnedActors[slot];
-        actor->header.flags = 1;
+        actor->header.flags = ACTOR_FLAG_IN_USE;
         actor->type         = 0x73;
         actor->pos.x.fixed  = TO_COORD(42);
         actor->header.mode  = 0;
@@ -354,7 +354,7 @@ MATCH static void Area_SpawnType74(void) {
         return;
     }
     slot               = &g_SpawnedActors[actor_slot];
-    slot->header.flags = 1;
+    slot->header.flags = ACTOR_FLAG_IN_USE;
     slot->type         = 0x74;
     slot->pos.x.fixed  = TO_COORD(43);
     slot->pos.y.fixed  = TO_COORD(40);
@@ -389,3 +389,8 @@ MATCH static void Area_ColonyDrawGradient(void) {
     setRGB2(prim, prim->r3 = 0, prim->g3 = 0, prim->b3 = 32);
     GFX_AddPrim(GFX_LAYER_BACKDROP, sizeof(POLY_G4));
 }
+
+Callback g_AreaModeHandlers[3] = {Area_EffectStart, Area_SpawnPeriodicEffect, Area_DoNothing};
+Callback D_801F3DE4[2]         = {Area_RunStep, Area_RunStep_801F2F54};
+Callback g_AreaStepHandlers[3] = {func_801F2E38, func_801F2E88, func_801F2F20};
+Callback D_801F3DF8[2]         = {func_801F2F98, func_801F3048};

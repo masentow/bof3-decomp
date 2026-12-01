@@ -30,7 +30,7 @@ MATCH static void BMagic_FireblastInit(void) {
             index   = i;
             battler = i + BATTLE_PARTY_CHARACTERS_COUNT;
             if (!Battle_SlotIsBlocked(battler)) {
-                slot                               = Battle_AllocEffect(1, BMAGIC_EFFECT_FIREBLAST) & BYTE_MASK;
+                slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, BMAGIC_EFFECT_FIREBLAST) & BYTE_MASK;
                 g_BattleEffects[slot].target.party = SELF(PartyMember);
                 g_BattleEffects[slot].sub.battler  = index;
                 g_BattleEffects[slot].pos.x.fixed  = g_BattleEnemyBattlers[i].pos.x.fixed;
@@ -44,7 +44,7 @@ MATCH static void BMagic_FireblastInit(void) {
     } else {
         for (i = 0; i < BATTLE_PARTY_CHARACTERS_COUNT; i++) {
             if (!Battle_SlotIsBlocked(i & BYTE_MASK)) {
-                slot                               = Battle_AllocEffect(1, BMAGIC_EFFECT_FIREBLAST) & BYTE_MASK;
+                slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, BMAGIC_EFFECT_FIREBLAST) & BYTE_MASK;
                 g_BattleEffects[slot].target.party = SELF(PartyMember);
                 g_BattleEffects[slot].sub.battler  = i;
                 g_BattleEffects[slot].pos.x.fixed  = g_Game.members[i].pos.x.fixed;
@@ -76,7 +76,7 @@ MATCH static void BMagic_FireblastTargetUpdate(void) {
 }
 
 /* func_801EF0CC */
-MATCH static void BMagic_FireblastTargetSpawn(void) {
+MATCH void BMagic_FireblastTargetSpawn(void) {
     PartyMember* work;
     u8           count;
     u8           i;
@@ -104,7 +104,7 @@ MATCH static void BMagic_FireblastTargetSpawn(void) {
 }
 
 /* func_801EF1F0 */
-MATCH static void BMagic_FireblastTargetHit(void) {
+MATCH void BMagic_FireblastTargetHit(void) {
     void* battler;
     u8    count;
 
@@ -129,7 +129,7 @@ MATCH static void BMagic_FireblastTargetHit(void) {
 #include "overlays/bmagic/shared/Effect_StepOnOwnTickFlag.h"
 
 /* func_801EF388 */
-MATCH static void BMagic_FireblastTargetEnd(void) {
+MATCH void BMagic_FireblastTargetEnd(void) {
     u8 count;
 
     count = SELF(PartyMember)->arg.count;

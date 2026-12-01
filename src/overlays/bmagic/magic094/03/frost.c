@@ -20,7 +20,7 @@ MATCH static void BMagic_FrostStart(void) {
     SELF(PartyMember)->pos.z.fixed            = actor->pos.z.fixed;
     SELF(PartyMember)->screen_x.value         = actor->screen_x.value;
     SELF(PartyMember)->screen_y.value         = actor->screen_y.value - 16;
-    effect_slot                               = Battle_AllocEffect(1, 21) & BYTE_MASK;
+    effect_slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 21) & BYTE_MASK;
     g_BattleEffects[effect_slot].target.party = SELF(PartyMember);
     g_BattleEffects[effect_slot].facing       = actor->facing;
     g_BattleEffects[effect_slot].pos.x.fixed  = actor->pos.x.fixed;
@@ -168,7 +168,7 @@ MATCH static void BMagic_FrostRingDraw(void) {
             g_ScratchPadVectors[2].vy = FIXED_MUL(rsin(angle), D_1F800000_WORD[0]);
             g_ScratchPadVectors[2].vz = 0;
             x                         = (g_ScratchPadVectors[2].vx << 9) + SELF(PartyMember)->pos.x.fixed;
-            y                         = ((g_ScratchPadVectors[2].vy << 16) >> 7) + SELF(PartyMember)->pos.y.fixed;
+            y                         = (TO_COORD(g_ScratchPadVectors[2].vy) >> 7) + SELF(PartyMember)->pos.y.fixed;
             tpage                     = getTPage(TPAGE_DEPTH_4BIT, TPAGE_ABR_ADD, 320, 256);
             SetDrawMode(GFX_CURSOR(DR_MODE), 0, 1, tpage, NULL);
             Area_CellAddPrim(x, y, 2, sizeof(DR_MODE));
@@ -251,3 +251,5 @@ MATCH static void func_801EF710(void) {
         i++;
     } while (i < 32);
 }
+
+Callback g_BMagicFrostRingTaskHandlers[4] = {BMagic_FrostRingHit, BMagic_FrostRingGrow, BMagic_FrostRingSpin, BMagic_FrostRingFade};

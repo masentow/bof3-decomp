@@ -14,7 +14,7 @@ MATCH static void Area_AnswerRhapalaPickMessage(void) {
 }
 
 /* func_801F2C5C */
-MATCH void Area_AnswerSetFlag15(void) {
+MATCH void Area_AnswerSetFlag21(void) {
     g_UIMessageRequest = D_801F5354[g_UIMessageChoice];
     if (g_UIMessageChoice != 0) {
         if (g_UIMessageChoice == 1) {
@@ -24,7 +24,7 @@ MATCH void Area_AnswerSetFlag15(void) {
 }
 
 /* func_801F2CB4 */
-MATCH static void Area_AnswerRunByFlags16(void) {
+MATCH static void Area_AnswerRunByFlags22And26(void) {
     u8 value;
 
     g_UIMessageRequest = D_801F5358[g_UIMessageChoice];
@@ -58,7 +58,7 @@ MATCH static void Area_AnswerRunByFlags16(void) {
 }
 
 /* func_801F2DC4 */
-MATCH static void Area_AnswerRunByFlag20(void) {
+MATCH static void Area_AnswerRunByFlag32(void) {
     u8 state;
 
     g_UIMessageRequest = D_801F535C[g_UIMessageChoice];
@@ -91,25 +91,25 @@ state_store:
     g_ScenarioState.state_04 = state;
 }
 
-/* Area_ProbePartySlot0Type2 */
-/* Area_ProbePartySlot0Type2 */
+/* Area_ClaimPartySlot0Type2 */
+/* Area_ClaimPartySlot0Type2 */
 /* func_801F2ED0 */
-MATCH static void Area_ProbePartySlot0Type2(void) {
-    Area_ProbeParty(0, D_801F3504, 2);
+MATCH static void Area_ClaimPartySlot0Type2(void) {
+    Area_ClaimPartyActor(0, D_801F3504, 2);
 }
 
-/* Area_ProbePartySlot1Type3 */
-/* Area_ProbePartySlot1Type3 */
+/* Area_ClaimPartySlot1Type3 */
+/* Area_ClaimPartySlot1Type3 */
 /* func_801F2F50 */
-MATCH static void Area_ProbePartySlot1Type3(void) {
-    Area_ProbeParty(1, D_801F3504, 3);
+MATCH static void Area_ClaimPartySlot1Type3(void) {
+    Area_ClaimPartyActor(1, D_801F3504, 3);
 }
 
-/* Area_ProbePartySlot2Type3 */
-/* Area_ProbePartySlot2Type3 */
+/* Area_ClaimPartySlot2Type3 */
+/* Area_ClaimPartySlot2Type3 */
 /* func_801F2FD0 */
-MATCH static void Area_ProbePartySlot2Type3(void) {
-    Area_ProbeParty(2, D_801F3504, 3);
+MATCH static void Area_ClaimPartySlot2Type3(void) {
+    Area_ClaimPartyActor(2, D_801F3504, 3);
 }
 
 MATCH static void func_801F3050(void) {
@@ -186,11 +186,11 @@ MATCH static void Area_SaveLeaderFacing(void) {
     g_ScriptVars[1] = g_Game.members[0].facing;
 }
 
-/* Area_ProbePartySlot0Type3 */
-/* Area_ProbePartySlot0Type3 */
+/* Area_ClaimPartySlot0Type3 */
+/* Area_ClaimPartySlot0Type3 */
 /* func_801F3230 */
-MATCH static void Area_ProbePartySlot0Type3(void) {
-    Area_ProbeParty(0, D_801F5364, 3);
+MATCH static void Area_ClaimPartySlot0Type3(void) {
+    Area_ClaimPartyActor(0, D_801F5364, 3);
 }
 
 /* func_801F32B0 */
@@ -241,16 +241,16 @@ MATCH static void Area_RhapalaGiveGuildBadge(void) {
     SYS_SetFlag(g_SceneFlags, 30);
 }
 
-/* Area_ProbePartySlot0Type4 */
-/* Area_ProbePartySlot0Type4 */
+/* Area_ClaimPartySlot0Type4 */
+/* Area_ClaimPartySlot0Type4 */
 /* func_801F33E0 */
-MATCH static void Area_ProbePartySlot0Type4(void) {
-    Area_ProbeParty(0, D_801F536C, 4);
+MATCH static void Area_ClaimPartySlot0Type4(void) {
+    Area_ClaimPartyActor(0, D_801F536C, 4);
 }
 
 /* func_801F3460 */
 MATCH void Area_InitFromLastArea(void) {
-    if (g_GameLastAreaId == 0x79) {
+    if (g_GameLastAreaId == AREA_ID_STEEL_BEACH_MAP) {
         SYS_SetFlag(g_SceneEventFlags, 66);
         SYS_ClearFlag(g_SceneEventFlags, 67);
         Area_RunBundleObjects();

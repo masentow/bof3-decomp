@@ -1,7 +1,7 @@
 #include "commu01_07.h"
 #include "overlays/commu/shared/Commu_CursorTriangle.h"
 
-static u8   Fairy_GetJobActive(u8 job_type);
+static u8   Fairy_CountActiveJobs(u8 job_type);
 static void Fairy_ShowTypeMessage(void);
 static void Fairy_MoveCursor(u8* cell);
 static void Fairy_DrawOverview(void);
@@ -28,7 +28,7 @@ MATCH static void Fairy_Commu01Run(void) {
 
 /* Puts the cell cursor on the idle fairies and shows the overview message. */
 /* func_801D0C68 */
-MATCH static void Fairy_Commu01Start(void) {
+MATCH void Fairy_Commu01Start(void) {
     g_FairyCursorColumn  = 1;
     g_FairyCursorGridRow = 0;
     g_FairyCursorZone    = FAIRY_CURSOR_IDLE;
@@ -38,7 +38,7 @@ MATCH static void Fairy_Commu01Start(void) {
 
 /* Confirms the selected cell, or moves the cell cursor. */
 /* func_801D0CAC */
-MATCH static void Fairy_Commu01PickCell(void) {
+MATCH void Fairy_Commu01PickCell(void) {
     u16 pad;
     u8* counter;
     u8  mode;
@@ -46,7 +46,7 @@ MATCH static void Fairy_Commu01PickCell(void) {
     pad = g_PadStates[0].pressed;
     if (pad & g_InputMasks[MENU_INPUT_CANCEL]) {
         counter        = (u8*)&g_SceneEventState.step;
-        g_FairyMessage = 0xFFFF;
+        g_FairyMessage = MESSAGE_NONE;
         *counter += 1;
     } else if (pad & g_InputMasks[MENU_INPUT_CONFIRM]) {
         D_801F294D                = 0;
@@ -58,7 +58,7 @@ MATCH static void Fairy_Commu01PickCell(void) {
         switch (mode) {
             case FAIRY_CURSOR_IDLE:
             case FAIRY_CURSOR_JOBS:
-                if (Fairy_GetJobActive(g_SceneEventState.selection) != 0) {
+                if (Fairy_CountActiveJobs(g_SceneEventState.selection) != 0) {
                     SND_SEPlay(EMI_SE_ID(SND_BANK_COMMON, 4));
                     Fairy_ShowTypeMessage();
                     D_801F294C++;
@@ -88,19 +88,19 @@ MATCH static void Fairy_Commu01PickCell(void) {
 
 /* Runs the handler the saved cursor zone selects. */
 /* func_801D0E44 */
-MATCH static void Fairy_Commu01DispatchMode(void) {
+MATCH void Fairy_Commu01DispatchMode(void) {
     SYS_DISPATCH_BYTE(g_Commu01Step2StepHandlers, g_FairySavedCursorZone);
 }
 
 /* Runs the move handler the sub-step selects. */
 /* func_801D0E80 */
-MATCH static void Fairy_Commu01DispatchMove(void) {
+MATCH void Fairy_Commu01DispatchMove(void) {
     SYS_DISPATCH_BYTE(g_Commu01MoveStepHandlers, D_801F294D);
 }
 
 /* Moves the cursor among the active jobs of the selected job type and draws the job box. */
 /* func_801D0EBC */
-MATCH static void Fairy_Commu01PickJob(void) {
+MATCH void Fairy_Commu01PickJob(void) {
     u16  pad;
     u16* pad_word;
     s32  direction;
@@ -125,7 +125,7 @@ MATCH static void Fairy_Commu01PickJob(void) {
         D_801D4E28     = g_SceneEventState.selection;
         D_801F294D++;
     } else {
-        count     = Fairy_GetJobActive(g_SceneEventState.selection);
+        count     = Fairy_CountActiveJobs(g_SceneEventState.selection);
         direction = INPUT_REPEATED(*pad_word, (PADLleft | PADLright));
         ordinal   = g_FairyJobOrdinal;
         if (direction & PADLright) {
@@ -163,7 +163,7 @@ MATCH static void Fairy_Commu01PickJob(void) {
 
 /* Moves the target of the job's move or commits it, then draws both cells. */
 /* func_801D1158 */
-MATCH static void Fairy_Commu01PickTarget(void) {
+MATCH void Fairy_Commu01PickTarget(void) {
     u16 pad;
     s32 committed;
     u8* row;
@@ -208,13 +208,13 @@ MATCH static void Fairy_Commu01PickTarget(void) {
 
 /* Runs the room handler the sub-step selects. */
 /* func_801D1328 */
-MATCH static void Fairy_Commu01DispatchRoom(void) {
+MATCH void Fairy_Commu01DispatchRoom(void) {
     SYS_DISPATCH_BYTE(g_Commu01Step2Sub1StepHandlers, D_801F294D);
 }
 
 /* Moves the cursor among a room and its jobs; confirming a job starts its move, confirming the room opens its type list. */
 /* func_801D1364 */
-MATCH static void Fairy_Commu01PickRoomJob(void) {
+MATCH void Fairy_Commu01PickRoomJob(void) {
     s16 x;
     s16 y;
     u8* selection;
@@ -251,7 +251,7 @@ MATCH static void Fairy_Commu01PickRoomJob(void) {
     } else {
         buttons = INPUT_REPEATED(g_PadStates[0].pressed, (PADLright | PADLleft));
         old_row = g_FairyJobOrdinal;
-        count   = Fairy_GetJobActive(g_SceneEventState.selection);
+        count   = Fairy_CountActiveJobs(g_SceneEventState.selection);
         if (buttons & PADLleft) {
             g_FairyJobOrdinal--;
             if ((s8)g_FairyJobOrdinal < 0) {
@@ -283,7 +283,7 @@ MATCH static void Fairy_Commu01PickRoomJob(void) {
 
 /* Moves the target job type of a room job and commits the move, then draws both cells. */
 /* func_801D1630 */
-MATCH static void Fairy_Commu01PickRoomTarget(void) {
+MATCH void Fairy_Commu01PickRoomTarget(void) {
     u16 x;
     s16 y;
     s32 result;
@@ -315,7 +315,7 @@ MATCH static void Fairy_Commu01PickRoomTarget(void) {
 
 /* Moves the cursor in the room type list and draws the list. */
 /* func_801D1778 */
-MATCH static void Fairy_Commu01PickRoomType(void) {
+MATCH void Fairy_Commu01PickRoomType(void) {
     u16 pad;
     s32 direction;
     u8  row;
@@ -384,7 +384,7 @@ MATCH static void Fairy_Commu01PickRoomType(void) {
 
 /* Moves the cursor in the option list of the chosen room type and draws the lists. */
 /* func_801D1A94 */
-MATCH static void Fairy_Commu01PickRoomLine(void) {
+MATCH void Fairy_Commu01PickRoomLine(void) {
     u16 pad;
     s32 direction;
     u8* cursor;
@@ -452,7 +452,7 @@ MATCH static void Fairy_Commu01PickRoomLine(void) {
 
 /* Toggles the choice of the last option list and draws the lists. */
 /* func_801D1E48 */
-MATCH static void Fairy_Commu01PickRoomPair(void) {
+MATCH void Fairy_Commu01PickRoomPair(void) {
     u16 pad;
     s32 direction;
     u8* row;
@@ -492,7 +492,7 @@ MATCH static void Fairy_Commu01PickRoomPair(void) {
 
 /* Answers whether to keep the room settings: yes stores them in the room record, no returns; redraws the lists. */
 /* func_801D2110 */
-MATCH static void Fairy_Commu01ConfirmRoom(void) {
+MATCH void Fairy_Commu01ConfirmRoom(void) {
     u16 pad;
     u32 anchor;
     s32 direction;
@@ -747,11 +747,11 @@ MATCH static void Fairy_DrawOverview(void) {
 
     UI_WindowDraw(0x14, 0x12, 0x118, 0x13, 0xF2, g_WindowStyle);
     UI_WindowDrawOutline(0x16, 0x14, 0x113, 0x0F, 0);
-    if (g_FairyMessage != 0xFFFF) {
+    if (g_FairyMessage != MESSAGE_NONE) {
         UI_TextDraw(0x1D, 0x15, UI_TEXT_NORMAL, 0xFF, MESSAGE_TABLE_TEXT(AREA_MESSAGE_TABLE, g_FairyMessage));
 
         if (g_FairyMessage == 0x3D) {
-            GFX_ADD_DRAW_MODE(getTPage(0, 0, 0, 0));
+            GFX_ADD_DRAW_MODE(getTPage(TPAGE_DEPTH_4BIT, TPAGE_ABR_HALF, 0, 0));
             shade = ((g_FrameCount & 8) ? (g_FrameCount & 6) : (~g_FrameCount & 6)) << 5 | 0x3F;
             tile  = GFX_CURSOR(TILE);
             SetTile(tile);
@@ -764,11 +764,11 @@ MATCH static void Fairy_DrawOverview(void) {
         }
     }
 
-    UI_WindowDraw(0x15, 0x2E, 0x114, 0xAA, 0x80, g_WindowStyle);
+    UI_WindowDraw(0x15, 0x2E, 0x114, 0xAA, UI_WINDOW_OPEN_TOP_LEFT, g_WindowStyle);
     Fairy_DrawOverviewGrid(0x14, 0x2D);
     UI_WindowDrawOutline(0x20, 0x38, 0xA8, 0x10, 1);
 
-    count = Fairy_GetJobActive(FAIRY_JOB_IDLE);
+    count = Fairy_CountActiveJobs(FAIRY_JOB_IDLE);
     for (i = 0; i < count; i++) {
         Fairy_DrawPiece(0x24 + i * FAIRY_OVERVIEW_JOB_COLUMN_STEP, 0x3A, 1);
     }
@@ -777,7 +777,7 @@ MATCH static void Fairy_DrawOverview(void) {
         y = i * FAIRY_OVERVIEW_JOB_ROW_STEP;
         UI_WindowDrawOutline(0xF2, (s16)(y + 0x36), 0x30, 0x30, 1);
         Fairy_DrawPiece(0xEF, y + 0x33, i + 3);
-        active = Fairy_GetJobActive(FAIRY_JOB_HUNT + i);
+        active = Fairy_CountActiveJobs(FAIRY_JOB_HUNT + i);
         for (job = 0; job < active; job++) {
             column = job % FAIRY_OVERVIEW_JOB_COLUMNS;
             row    = job / FAIRY_OVERVIEW_JOB_COLUMNS;
@@ -788,7 +788,7 @@ MATCH static void Fairy_DrawOverview(void) {
     for (i = 0; i < FAIRY_OVERVIEW_ROOM_COUNT; i++) {
         UI_WindowDrawOutline((s16)(FAIRY_OVERVIEW_ROOM_X(i) + 0x20), (s16)(FAIRY_OVERVIEW_ROOM_Y(i) + 0x6B), 0x28, 0x28, 1);
         if (i >= D_801F286D[g_GameAreaId]) {
-            UI_WindowDraw(FAIRY_OVERVIEW_ROOM_X(i) + 0x20, FAIRY_OVERVIEW_ROOM_Y(i) + 0x6B, 0x28, 0x28, 1, g_WindowStyle);
+            UI_WindowDraw(FAIRY_OVERVIEW_ROOM_X(i) + 0x20, FAIRY_OVERVIEW_ROOM_Y(i) + 0x6B, 0x28, 0x28, UI_WINDOW_STYLE_DARK, g_WindowStyle);
         } else {
             Fairy_DrawPiece(FAIRY_OVERVIEW_ROOM_X(i) + 0x1A, FAIRY_OVERVIEW_ROOM_Y(i) + 0x5B, 0);
             room_type = g_FairyRooms[i * 8];
@@ -799,7 +799,7 @@ MATCH static void Fairy_DrawOverview(void) {
                     Fairy_DrawRoomIcon(FAIRY_OVERVIEW_ROOM_X(i) + 0x22, FAIRY_OVERVIEW_ROOM_Y(i) + 0x6C, g_FairyRoomIcons[5] + D_801457A9[i][0]);
                 }
             }
-            active = Fairy_GetJobActive(i + 1);
+            active = Fairy_CountActiveJobs(i + 1);
             for (job = 1; job <= active; job++) {
                 Fairy_GetJobPos(&marker_x, &marker_y, (u8)(i + 1), job);
                 Fairy_DrawPiece(marker_x, marker_y, 1);
@@ -887,7 +887,7 @@ MATCH static void Fairy_DrawCursor(s32 x, s32 y, s32 bright) {
 
 /* Returns how many active jobs have the job type. */
 /* func_801D3A48 */
-MATCH static u8 Fairy_GetJobActive(u8 job_type) {
+MATCH static u8 Fairy_CountActiveJobs(u8 job_type) {
     s32 count = 0;
     s32 i;
 
@@ -1195,7 +1195,7 @@ MATCH static void Fairy_GetJobPos(s16* out_x, s16* out_y, s32 type, s32 ordinal)
     x     = base % 4 * 52 + 0x20;
     row   = base >> 2;
     y     = row * 61 + 0x6B;
-    slots = Fairy_GetJobActive(type);
+    slots = Fairy_CountActiveJobs(type);
     switch (slots) {
         case 2:
             slot = 2;
@@ -1237,7 +1237,7 @@ MATCH static s32 Fairy_MoveJob(s32 ordinal_offset) {
     committed = 0;
     switch (g_FairyCursorZone) {
         case FAIRY_CURSOR_ROOMS:
-            if (Fairy_GetJobActive(D_801D4E28) == 3) {
+            if (Fairy_CountActiveJobs(D_801D4E28) == 3) {
                 break;
             }
             if (D_801F286D[g_GameAreaId] < (s8)D_801D4E28) {
@@ -1346,3 +1346,9 @@ MATCH static void Fairy_AskConfirm(void) {
     g_FairyConfirmChoice = 0;
     D_801F294D           = 5;
 }
+
+Callback g_Commu01StepHandlers[3]          = {Fairy_Commu01Start, Fairy_Commu01PickCell, Fairy_Commu01DispatchMode};
+Callback g_Commu01Step2StepHandlers[3]     = {Fairy_Commu01DispatchMove, Fairy_Commu01DispatchRoom, Fairy_Commu01DispatchMove};
+Callback g_Commu01MoveStepHandlers[2]      = {Fairy_Commu01PickJob, Fairy_Commu01PickTarget};
+Callback g_Commu01Step2Sub1StepHandlers[6] = {Fairy_Commu01PickRoomJob,  Fairy_Commu01PickRoomTarget, Fairy_Commu01PickRoomType,
+                                              Fairy_Commu01PickRoomLine, Fairy_Commu01PickRoomPair,   Fairy_Commu01ConfirmRoom};

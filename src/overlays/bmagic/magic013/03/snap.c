@@ -22,12 +22,12 @@ MATCH void BMagic_SnapTask(void) {
 }
 
 /* func_801EED28 */
-MATCH static void BMagic_SnapStart(void) {
+MATCH void BMagic_SnapStart(void) {
     PartyMember* actor;
     PartyMember* task;
     u16*         dest;
     u16*         src;
-    u32          slot;
+    u32          effect_index;
     u8           i;
 
     BMAGIC_CLEAR_EFFECTS(i);
@@ -41,24 +41,24 @@ MATCH static void BMagic_SnapStart(void) {
         dest[i + 16] = src[i + 16];
         i++;
     } while (i < 16);
-    g_GfxPalettePending                = 1;
-    slot                               = Battle_AllocEffect(1, 41) & BYTE_MASK;
-    g_BattleEffects[slot].target.party = SELF(PartyMember);
-    SELF(PartyMember)->param.tick      = 2;
+    g_GfxPalettePending                        = 1;
+    effect_index                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 41) & BYTE_MASK;
+    g_BattleEffects[effect_index].target.party = SELF(PartyMember);
+    SELF(PartyMember)->param.tick              = 2;
     SELF(PartyMember)->header.mode += 1;
 }
 
 #include "overlays/bmagic/shared/Effect_Pause.h"
 
 /* func_801EEEA0 */
-MATCH static void BMagic_SnapBuff(void) {
+MATCH void BMagic_SnapBuff(void) {
     u8*          selector;
     u32          slot;
     PartyMember* work;
 
     selector = (u8*)&g_Battle.target_selector;
     if (!(Battle_SlotIsBlocked(*selector) & BYTE_MASK) && (Battle_CanTarget(1, *selector) & BYTE_MASK)) {
-        slot                               = Battle_AllocEffect(1, 72) & BYTE_MASK;
+        slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 72) & BYTE_MASK;
         work                               = SELF(PartyMember);
         g_BattleEffects[slot].pick.work    = 4;
         g_BattleEffects[slot].arg.count    = 0x18;
@@ -76,7 +76,7 @@ MATCH static void BMagic_SnapBuff(void) {
 #include "overlays/bmagic/shared/BMagic_DispatchEffectMode.h"
 
 /* func_801EF014 */
-MATCH static void BMagic_SnapWaveRun(void) {
+MATCH void BMagic_SnapWaveRun(void) {
     SYS_DISPATCH_BYTE(g_BMagicSnapWaveHandlers, SELF(PartyMember)->header.step);
     if (SELF(PartyMember)->header.flags != 0) {
         func_801EF4F0();
@@ -89,7 +89,7 @@ MATCH static void BMagic_SnapWaveRun(void) {
 }
 
 /* func_801EF0A4 */
-MATCH static void BMagic_SnapWaveStart(void) {
+MATCH void BMagic_SnapWaveStart(void) {
     SELF(PartyMember)->facing  = g_BattleEffectBattler->facing;
     SELF(PartyMember)->work[0] = 0x20000;
     SELF(PartyMember)->work[1] = 0;
@@ -110,7 +110,7 @@ MATCH static void BMagic_SnapWaveStart(void) {
 #include "overlays/bmagic/shared/Effect_CountUpWorkByteAndStep.h"
 
 /* func_801EF1F0 */
-MATCH static void BMagic_SnapWaveBurst(void) {
+MATCH void BMagic_SnapWaveBurst(void) {
     s32 i;
     u8  slot;
     u8  timer;
@@ -142,7 +142,7 @@ MATCH static void BMagic_SnapWaveBurst(void) {
 }
 
 /* func_801EF36C */
-MATCH static void BMagic_SnapWaveSwing(void) {
+MATCH void BMagic_SnapWaveSwing(void) {
     s32 limit;
     u8  count;
 
@@ -166,7 +166,7 @@ MATCH static void BMagic_SnapWaveSwing(void) {
     }
 }
 
-MATCH static void func_801EF484(void) {
+MATCH void func_801EF484(void) {
     PartyMember* work;
     PartyMember* active;
 
@@ -278,7 +278,7 @@ MATCH static void func_801EFDF8(void) {
 }
 
 /* func_801EFE80 */
-MATCH static void BMagic_SnapSparkLaunch(void) {
+MATCH void BMagic_SnapSparkLaunch(void) {
     PartyMember* actor;
     s32*         angle_cell;
     u8           count;
@@ -301,7 +301,7 @@ MATCH static void BMagic_SnapSparkLaunch(void) {
     }
 }
 
-MATCH static void func_801EFF88(void) {
+MATCH void func_801EFF88(void) {
     s32* angle_cell;
 
     angle_cell  = &D_1F800004;
@@ -353,3 +353,5 @@ MATCH static void BMagic_SnapSparkDraw(void) {
 /* func_801F0358 */
 
 #include "overlays/bmagic/shared/BMagic_AllocEffect.h"
+
+StepHandlers4 g_BMagicSnapStepHandlers = {{BMagic_SnapStart, Effect_Pause, BMagic_SnapBuff, Effect_StartOnZeroTick}};

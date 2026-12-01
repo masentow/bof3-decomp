@@ -105,7 +105,7 @@
     s16 tone;                                                                                                                             \
     s16 voice;                                                                                                                            \
                                                                                                                                           \
-    g_SndSEVabId          = (bank);                                                                                                       \
+    g_SndSEVABId          = (bank);                                                                                                       \
     record                = g_SndSERecord * 4;                                                                                            \
     g_SndSEAliasBank      = (se_records)[record];                                                                                         \
     program               = (se_records)[record + 1] & EMI_SE_PROGRAM_MASK;                                                               \
@@ -114,7 +114,7 @@
     tone                  = (se_records)[record + 2] >> 4;                                                                                \
     g_SndSELayer0Tone     = tone;                                                                                                         \
     g_SndSERetrigger      = (se_records)[record + 2] & EMI_SE_COMPARE_MASK;                                                               \
-    D_8018B40C            = g_VabProgramOffsets[program] + VAB_TONE_TABLE + g_VabToneOffsets[tone];                                       \
+    D_8018B40C            = g_VABProgramOffsets[program] + VAB_TONE_TABLE + g_VABToneOffsets[tone];                                       \
     g_SndSELayer0Note     = SE_TONE((tones))->min;                                                                                        \
     g_SndSELayer0Fine     = SE_TONE((tones))->shift;                                                                                      \
     g_SndSELayer0Pan      = SE_TONE((tones))->pan;                                                                                        \
@@ -131,7 +131,7 @@
                 g_SndSELayer3Tone     = g_SndSELayer0Tone + g_SndSELayers;                                                                \
                 g_SndSELayer3Note     = g_SndSELayer0Note;                                                                                \
                 g_SndSELayer3Fine     = g_SndSELayer0Fine;                                                                                \
-                D_8018B40C            = g_VabProgramOffsets[g_SndSELayer3Program] + VAB_TONE_TABLE + g_VabToneOffsets[g_SndSELayer3Tone]; \
+                D_8018B40C            = g_VABProgramOffsets[g_SndSELayer3Program] + VAB_TONE_TABLE + g_VABToneOffsets[g_SndSELayer3Tone]; \
                 g_SndSELayer3VolumeL  = SE_TONE((tones))->vol;                                                                            \
                 g_SndSELayer3VolumeR  = SE_TONE((tones))->vol;                                                                            \
                 g_SndSELayer3Pan      = SE_TONE((tones))->pan;                                                                            \
@@ -144,7 +144,7 @@
                 g_SndSELayer2Tone     = g_SndSELayer0Tone + g_SndSELayers;                                                                \
                 g_SndSELayer2Note     = g_SndSELayer0Note;                                                                                \
                 g_SndSELayer2Fine     = g_SndSELayer0Fine;                                                                                \
-                D_8018B40C            = g_VabProgramOffsets[g_SndSELayer2Program] + VAB_TONE_TABLE + g_VabToneOffsets[g_SndSELayer2Tone]; \
+                D_8018B40C            = g_VABProgramOffsets[g_SndSELayer2Program] + VAB_TONE_TABLE + g_VABToneOffsets[g_SndSELayer2Tone]; \
                 g_SndSELayer2VolumeL  = SE_TONE((tones))->vol;                                                                            \
                 g_SndSELayer2VolumeR  = SE_TONE((tones))->vol;                                                                            \
                 g_SndSELayer2Pan      = SE_TONE((tones))->pan;                                                                            \
@@ -157,7 +157,7 @@
                 g_SndSELayer1Tone     = g_SndSELayer0Tone + g_SndSELayers;                                                                \
                 g_SndSELayer1Note     = g_SndSELayer0Note;                                                                                \
                 g_SndSELayer1Fine     = g_SndSELayer0Fine;                                                                                \
-                D_8018B40C            = g_VabProgramOffsets[g_SndSELayer1Program] + VAB_TONE_TABLE + g_VabToneOffsets[g_SndSELayer1Tone]; \
+                D_8018B40C            = g_VABProgramOffsets[g_SndSELayer1Program] + VAB_TONE_TABLE + g_VABToneOffsets[g_SndSELayer1Tone]; \
                 g_SndSELayer1VolumeL  = SE_TONE((tones))->vol;                                                                            \
                 g_SndSELayer1VolumeR  = SE_TONE((tones))->vol;                                                                            \
                 g_SndSELayer1Pan      = SE_TONE((tones))->pan;                                                                            \
@@ -172,8 +172,8 @@
 #define SLUS_READ_BANK_SE(bank, se_records, tones)                    \
     SLUS_READ_BANK_SE_HEAD(bank, se_records, tones)                   \
     if (g_SndSEAliasBank != 0) {                                      \
-        g_SndSEVabId = g_SndSEAliasBank & EMI_SE_ALIAS_MASK;          \
-        switch (g_SndSEVabId) {                                       \
+        g_SndSEVABId = g_SndSEAliasBank & EMI_SE_ALIAS_MASK;          \
+        switch (g_SndSEVABId) {                                       \
             SLUS_SE_ALIAS_ARM(1, g_SndBankHeaders[1], g_SndBankSE[1]) \
             SLUS_SE_ALIAS_ARM(2, g_SndBankHeaders[2], g_SndBankSE[2]) \
             SLUS_SE_ALIAS_ARM(3, g_SndBankHeaders[3], g_SndBankSE[3]) \
@@ -276,7 +276,7 @@ typedef struct {
 
 ASSERT_SIZE(WindowTextRow, 0x06);
 
-/* The bank records at g_EmiBanks seen from its second symbol, 0x80146780 (EMIBank + 4): EMI_VabLoadHeader and SND_SetBankLayout reach it through this symbol and a typed EMIBank access moves their register allocation. */
+/* The bank records at g_EmiBanks seen from its second symbol, 0x80146780 (EMIBank + 4): EMI_VABLoadHeader and SND_SetBankLayout reach it through this symbol and a typed EMIBank access moves their register allocation. */
 typedef struct EMIAudioLink {
     u32 word;
     u8  unk_04[8];
@@ -339,7 +339,6 @@ extern u8                    D_80142CC0[];
 /* D_80143740 */
 extern u32                   g_AreaCellPackets[];
 /* SLUS-only state: overlays declare these addresses with their own views, so the registry does not emit them; g_SysThreads stays in sys/sched.h. */
-extern u_long                D_80143DB8;
 extern struct XF_HDR         g_LogoHeader;
 extern u8                    D_80143F48[];
 extern s16                   g_ScrollHeight[]; /* low half (+2) of the big-endian 0x80143F84 scroll word */
@@ -348,7 +347,7 @@ extern s32                   D_80144967;
 extern s32                   D_80145030;
 extern u32                   g_GfxLayerLinks[][GFX_LAYER_COUNT];
 /* D_801459D0 */
-extern u32*                  g_GfxOtHeads[GFX_LAYER_COUNT];
+extern u32*                  g_GfxOTHeads[GFX_LAYER_COUNT];
 extern void*                 g_SysSectorBuffer;
 extern u32                   g_GfxUploadCursor;
 extern u16                   D_80145A54[];
@@ -356,7 +355,6 @@ extern u16                   D_80145A54[];
 /* Text cursor cells: the draw-text entry seeds them and the line printer computes with them. */
 extern u16                   D_80145ACA;
 extern u16                   D_80145ACC;
-extern s32                   D_80145DA0;
 extern u8                    D_80145E9B[];
 extern s32                   D_80145EC4;
 extern u8                    D_8014626C[];
@@ -404,68 +402,67 @@ extern u8*                   g_EmiBank0SERecords;
 /* D_80146788 */
 extern u32                   g_EmiBank0SequenceBuffer[];
 /* D_8014678C */
-extern s16                   g_EmiBank0VabId;
+extern s16                   g_EmiBank0VABId;
 /* D_80146790 */
 extern s32                   g_EmiBank1SPUAddress;
 /* D_80146794 */
-extern s32                   g_EmiBank1VabHeader;
+extern s32                   g_EmiBank1VABHeader;
 /* D_80146798 */
 extern u8*                   g_EmiBank1SERecords;
 /* D_8014679C */
 extern s32                   g_EmiBank1SequenceBuffer;
 /* D_801467A0 */
-extern u16                   g_EmiBank1VabId;
+extern u16                   g_EmiBank1VABId;
 /* D_801467A4 */
 extern s32                   g_EmiBank2SPUAddress;
 /* D_801467A8 */
-extern s32                   g_EmiBank2VabHeader;
+extern s32                   g_EmiBank2VABHeader;
 /* D_801467AC */
 extern u8*                   g_EmiBank2SERecords;
 /* D_801467B0 */
 extern s32                   g_EmiBank2SequenceBuffer;
 /* D_801467B4 */
-extern u16                   g_EmiBank2VabId;
+extern u16                   g_EmiBank2VABId;
 /* D_801467B8 */
 extern s32                   g_EmiBank3SPUAddress;
 /* D_801467BC */
-extern s32                   g_EmiBank3VabHeader;
+extern s32                   g_EmiBank3VABHeader;
 /* D_801467C0 */
 extern u8*                   g_EmiBank3SERecords;
 /* D_801467C4 */
 extern s32                   g_EmiBank3SequenceBuffer;
 /* D_801467C8 */
-extern u16                   g_EmiBank3VabId;
+extern u16                   g_EmiBank3VABId;
 /* D_801467CC */
 extern s32                   g_EmiBank4SPUAddress;
 /* D_801467D0 */
-extern s32                   g_EmiBank4VabHeader;
+extern s32                   g_EmiBank4VABHeader;
 /* D_801467D4 */
 extern u8*                   g_EmiBank4SERecords;
 /* D_801467D8 */
 extern s32                   g_EmiBank4SequenceBuffer;
 /* D_801467DC */
-extern u16                   g_EmiBank4VabId;
+extern u16                   g_EmiBank4VABId;
 /* D_801467E0 */
 extern s32                   g_EmiBank5SPUAddress;
 /* D_801467E4 */
-extern s32                   g_EmiBank5VabHeader;
+extern s32                   g_EmiBank5VABHeader;
 /* D_801467E8 */
 extern u8*                   g_EmiBank5SERecords;
 /* D_801467EC */
 extern s32                   g_EmiBank5SequenceBuffer;
 /* D_801467F0 */
-extern u16                   g_EmiBank5VabId;
+extern u16                   g_EmiBank5VABId;
 /* D_801467F4 */
 extern s32                   g_EmiBank6SPUAddress;
 /* D_801467F8 */
-extern s32                   g_EmiBank6VabHeader;
+extern s32                   g_EmiBank6VABHeader;
 /* D_801467FC */
 extern u8*                   g_EmiBank6SERecords;
 /* D_80146800 */
 extern s32                   g_EmiBank6SequenceBuffer;
 /* D_80146804 */
-extern u16                   g_EmiBank6VabId;
-extern u8                    D_801486A0[];
+extern u16                   g_EmiBank6VABId;
 extern u8                    D_8014871C[];
 extern u8                    D_80148798[];
 extern u8                    D_80148814[];
@@ -517,7 +514,7 @@ extern u16                   g_SndXAStateFrame;
 /* D_80146820 */
 extern u16                   g_SndXARetryCount;
 /* D_80146824 */
-extern u8                    g_SndXACdResult[];
+extern u8                    g_SndXACDResult[];
 /* D_8014682C */
 extern s8                    g_SndXAStopRequested;
 /* D_8014682E */
@@ -545,7 +542,6 @@ extern PanelSortItem         D_80147D08[]; /* == &D_80147CFC[1] */
 extern PanelSortDepth        D_80147D0C[]; /* == &D_80147CFC[1].depth */
 extern MATRIX                D_801481B8;
 extern CameraAngle           D_801481D8;
-extern u16                   D_801481E0;
 /* D_801481F0 */
 extern s32                   g_CameraAngleStepValue;
 /* D_801481F4 */
@@ -665,8 +661,8 @@ extern u8                         D_80182177;
 /* D_801821D0 */
 extern s32                        g_ActorMovementHandlers;
 /* Program 3 therefore reads 0, and programs 4-7 read the first tone-table halfwords (0, 32, 64, 96), so the slot is not `512 * program`. */
-extern u16                        g_VabProgramOffsets[4];
-extern u16                        g_VabToneOffsets[80];
+extern u16                        g_VABProgramOffsets[4];
+extern u16                        g_VABToneOffsets[80];
 extern u16                        g_SndVolumeLevels[80];
 extern s8                         D_8018232A;
 /* D_80182348 */
@@ -686,11 +682,11 @@ extern u32          D_80183A1C[17];
 extern u32          D_80183A60[4];
 extern u16          D_80183A70[];
 extern u32          g_SysStartupReturn; /* start of the BSS stup2 clears */
-/* The four layers of the SE being played, one 0x28-byte block each: the bank readers fill them and SND_SEPlay keys each on with SsUtKeyOnV. The VAB id of every layer is g_SndSEVabId, in block 0. */
+/* The four layers of the SE being played, one 0x28-byte block each: the bank readers fill them and SND_SEPlay keys each on with SsUtKeyOnV. The VAB id of every layer is g_SndSEVABId, in block 0. */
 /* D_8018B308 */
 extern s16          g_SndSELayer0Program;
 /* D_8018B30C */
-extern s16          g_SndSEVabId;
+extern s16          g_SndSEVABId;
 /* D_8018B310 */
 extern s16          g_SndSELayer0Tone;
 /* D_8018B314 */
@@ -791,13 +787,13 @@ extern SpuVoiceAttr g_SndReservedVoiceAttr;
 /* D_8018B490 */
 extern CdlLOC       g_EmiSectorPosition;
 /* D_8018B4A0 */
-extern u8           g_EmiVramType;
+extern u8           g_EmiVRAMType;
 /* D_8018B4A4 */
-extern u8           g_EmiVramRow;
+extern u8           g_EmiVRAMRow;
 /* D_8018B4A8 */
-extern u8           g_EmiVramEntryCount;
+extern u8           g_EmiVRAMEntryCount;
 /* D_8018B4AC */
-extern u8           g_EmiVramStep;
+extern u8           g_EmiVRAMStep;
 extern u32          D_8018B4B0;
 extern void (*D_8018E7D4)(s16 voice);
 extern void (*D_8018E988)(s16 voice);
@@ -1086,7 +1082,6 @@ void                              func_801576FC(u8* record);
 void                              func_801583BC(void* obj);
 void                              func_80158830(void* obj);
 void                              func_80158940(void* obj);
-extern void                       func_8015A170(void);
 extern void                       func_8015A9A4(void);
 s8                                func_8015AD00(PanelSortItem* sort_list);
 void                              func_8015B2AC(s16* out, s32* in);

@@ -27,7 +27,7 @@ MATCH static void BMagic_OvumSpawn(void) {
         return;
     }
 
-    index                               = Battle_AllocEffect(1, 80) & BYTE_MASK;
+    index                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 80) & BYTE_MASK;
     target                              = SELF(PartyMember);
     g_BattleEffects[index].header.mode  = 0;
     g_BattleEffects[index].header.step  = 0;
@@ -75,7 +75,7 @@ MATCH void BMagic_OvumChildRun(void) {
 }
 
 /* func_801EEF84 */
-MATCH static void BMagic_OvumChildStart(void) {
+MATCH void BMagic_OvumChildStart(void) {
     PartyMember* work;
     s32          cue;
     u8           timer;
@@ -104,7 +104,7 @@ MATCH static void BMagic_OvumChildStart(void) {
     SELF(PartyMember)->header.step += 1;
 }
 
-MATCH static void func_801EF070(void) {
+MATCH void func_801EF070(void) {
     PartyMember* work;
 
     if (Script_AnimStepLoop() != 0u) {
@@ -116,6 +116,8 @@ MATCH static void func_801EF070(void) {
 }
 
 /* func_801EF0C4 */
-MATCH static void Effect_End(void) {
+MATCH void Effect_End(void) {
     Effect_Reset();
 }
+
+StepHandlers3 g_BMagicOvumChildStepHandlers = {{BMagic_OvumChildStart, func_801EF070, Effect_End}};

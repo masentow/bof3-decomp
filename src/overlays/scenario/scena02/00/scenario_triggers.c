@@ -56,7 +56,7 @@ MATCH static void func_801FB868(void) {
 
             counter = &g_ScriptVars[3];
             if (*counter == 0x4B) {
-                func_801C601C(2);
+                Area_ScrollStartRoute(2);
                 Scene_SetupParty(0xF);
                 g_ScenarioState.step = 2;
             }
@@ -75,13 +75,13 @@ MATCH static void func_801FB868(void) {
         case 5:
             g_ScriptVars[0] = 0x37;
             switch (g_PartyFieldOrder[0]) {
-                case 0:
+                case CHAR_ID_RYU_YOUNG:
                     Scene_SetupParty(0x10);
                     break;
-                case 3:
+                case CHAR_ID_TEEPO:
                     Scene_SetupParty(0x1A);
                     break;
-                case 4:
+                case CHAR_ID_REI:
                     Scene_SetupParty(0x19);
                     break;
             }
@@ -118,13 +118,13 @@ MATCH static void func_801FB868(void) {
             SND_SeqStop(0, 0);
             g_ScriptVars[0] = 0x41;
             Scene_SetupParty(0x11);
-            func_801C601C(3);
+            Area_ScrollStartRoute(3);
             g_ScenarioState.step = 0x15;
             break;
         case 21:
             if (g_ScriptVars[0] == 0x47) {
-                func_801BFE34(TO_COORD(64), TO_COORD_HALF(39), 0xF);
-                func_801C7A54(0xF);
+                Game_BattleStartEncounter(TO_COORD(64), TO_COORD_HALF(39), 0xF);
+                Game_BattleStartScripted(0xF);
                 g_ScenarioState.step = 0x18;
             }
             break;
@@ -140,23 +140,23 @@ MATCH static void func_801FB868(void) {
             break;
         case 25:
             switch (g_Game.members[0].facing) {
-                case 0:
+                case FACING_UP_LEFT:
                     Scene_SetupParty(0x16);
                     g_ScenarioState.step = 0x1A;
                     break;
-                case 1:
+                case FACING_UP:
                     Scene_SetupParty(0x14);
                     g_ScenarioState.step = 0x1A;
                     break;
-                case 2:
+                case FACING_UP_RIGHT:
                     Scene_SetupParty(0x17);
                     g_ScenarioState.step = 0x1A;
                     break;
-                case 3:
+                case FACING_RIGHT:
                     Scene_SetupParty(0x13);
                     g_ScenarioState.step = 0x1A;
                     break;
-                case 7:
+                case FACING_LEFT:
                     Scene_SetupParty(0x15);
                     g_ScenarioState.step = 0x1A;
                     break;
@@ -186,7 +186,7 @@ MATCH static void func_801FB868(void) {
 }
 
 #include "shared/etc.h"
-#include "overlays/area/shared/Actor_SeedPartySlot.h"
+#include "shared/Actor_SeedPartySlot.h"
 
 MATCH static void func_801FBC6C(void) {
     switch (g_ScenarioState.step) {
@@ -230,9 +230,9 @@ MATCH static void func_801FBC6C(void) {
             break;
 
         case 20:
-            if (g_SysThreads[2].state == 0) {
+            if (WINDOW_EFFECT_IDLE()) {
                 g_AreaDrawFlags = 0;
-                func_801C16B8();
+                Char_RebuildPartyStats();
                 g_ScenarioState.step = 21;
                 SND_BGMPause(0x21);
             }
@@ -319,7 +319,7 @@ reset:
     SCENARIO_RETURN_TO_START();
 }
 
-#include "overlays/area/shared/Actor_SeedPartySlot.h"
+#include "shared/Actor_SeedPartySlot.h"
 
 static void Scene_ManorAreaPart2Begin(void);
 
@@ -410,36 +410,36 @@ MATCH void Scene_TestPartyNearX_801FC734(u8 actor_id) {
 }
 
 MATCH void func_801FC7E4(void) {
-    if ((g_PartyFieldOrder[0] == 0) || (g_PartyFieldOrder[0] == 3)) {
-        if (((u16)(COORD_INT(g_Game.members[0].pos.x) - 0x44) < 2) && (COORD_INT(g_Game.members[0].pos.y) == 0x3F) && (g_Game.members[0].unk_4B == 0x42) && (g_Game.members[0].facing == 1)) {
+    if ((g_PartyFieldOrder[0] == CHAR_ID_RYU_YOUNG) || (g_PartyFieldOrder[0] == CHAR_ID_TEEPO)) {
+        if (((u16)(COORD_INT(g_Game.members[0].pos.x) - 0x44) < 2) && (COORD_INT(g_Game.members[0].pos.y) == 0x3F) && (g_Game.members[0].unk_4B == 0x42) && (g_Game.members[0].facing == FACING_UP)) {
             SCENA02_START_SCRIPT_1A();
         }
         if (COORD_INT(g_Game.members[0].pos.x) == 0x46) {
-            if ((COORD_INT(g_Game.members[0].pos.y) == 0x3E) && (g_Game.members[0].unk_4B == 0x45) && (g_Game.members[0].facing == 7)) {
+            if ((COORD_INT(g_Game.members[0].pos.y) == 0x3E) && (g_Game.members[0].unk_4B == 0x45) && (g_Game.members[0].facing == FACING_LEFT)) {
                 SCENA02_START_SCRIPT_1A();
             }
         }
-        if ((COORD_INT(g_Game.members[0].pos.x) == 0x44) && (COORD_INT(g_Game.members[0].pos.y) == 0x3E) && (g_Game.members[0].unk_4B == 0x43) && (g_Game.members[0].facing == 3)) {
+        if ((COORD_INT(g_Game.members[0].pos.x) == 0x44) && (COORD_INT(g_Game.members[0].pos.y) == 0x3E) && (g_Game.members[0].unk_4B == 0x43) && (g_Game.members[0].facing == FACING_RIGHT)) {
             SCENA02_START_SCRIPT_1A();
         }
     }
 }
 
 MATCH void func_801FC9CC(void) {
-    if (g_PartyFieldOrder[0] == 0 || g_PartyFieldOrder[0] == 3) {
-        if ((u32)((u16)COORD_INT(g_Game.members[0].pos.x) - 0x44) < 2 && COORD_INT(g_Game.members[0].pos.y) == 0x3F && g_Game.members[0].unk_4B == 0x42 && g_Game.members[0].facing == 1) {
+    if (g_PartyFieldOrder[0] == CHAR_ID_RYU_YOUNG || g_PartyFieldOrder[0] == CHAR_ID_TEEPO) {
+        if ((u32)((u16)COORD_INT(g_Game.members[0].pos.x) - 0x44) < 2 && COORD_INT(g_Game.members[0].pos.y) == 0x3F && g_Game.members[0].unk_4B == 0x42 && g_Game.members[0].facing == FACING_UP) {
             SND_SEPlay(EMI_SE_ID(SND_BANK_AREA, 0x0B));
             g_ScenarioState.step     = 0x1E;
             g_ScenarioState.state_04 = 0x1A;
         }
         if (COORD_INT(g_Game.members[0].pos.x) == 0x46) {
-            if (COORD_INT(g_Game.members[0].pos.y) == 0x3E && g_Game.members[0].unk_4B == 0x45 && g_Game.members[0].facing == 7) {
+            if (COORD_INT(g_Game.members[0].pos.y) == 0x3E && g_Game.members[0].unk_4B == 0x45 && g_Game.members[0].facing == FACING_LEFT) {
                 SND_SEPlay(EMI_SE_ID(SND_BANK_AREA, 0x0B));
                 g_ScenarioState.step     = 0x1E;
                 g_ScenarioState.state_04 = 0x1A;
             }
         }
-        if (COORD_INT(g_Game.members[0].pos.x) == 0x44 && COORD_INT(g_Game.members[0].pos.y) == 0x3E && g_Game.members[0].unk_4B == 0x43 && g_Game.members[0].facing == 3) {
+        if (COORD_INT(g_Game.members[0].pos.x) == 0x44 && COORD_INT(g_Game.members[0].pos.y) == 0x3E && g_Game.members[0].unk_4B == 0x43 && g_Game.members[0].facing == FACING_RIGHT) {
             SND_SEPlay(EMI_SE_ID(SND_BANK_AREA, 0x0B));
             g_ScenarioState.step     = 0x1E;
             g_ScenarioState.state_04 = 0x1A;
@@ -751,7 +751,7 @@ MATCH static s8 Scene_Scenario2TestStepTrigger(s32 x, s32 y) {
         g_ScriptVars[3]          = 0;
         g_ScenarioState.state_04 = 0x15;
         g_AreaDrawFlags          = 0;
-        func_8019FA28(3, TO_COORD(51), TO_COORD(20), 0x81);
+        Game_RequestAreaChange(AREA_ID_CEDAR_WOODS_BUNYAN, TO_COORD(51), TO_COORD(20), AREA_ENTRY_MAP_LOADING | FACING_UP);
         return 1;
     }
     if (g_GameAreaId == AREA_ID_MCNEIL_MANOR_AREA) {
@@ -769,13 +769,13 @@ MATCH static s8 Scene_Scenario2TestStepTrigger(s32 x, s32 y) {
                     g_ScriptVars[2]          = 0;
                     g_ScenarioState.step     = 0;
                     g_ScenarioState.state_04 = 8;
-                    func_8019FA28(0x1A, TO_COORD(7), TO_COORD(13), 0x80);
+                    Game_RequestAreaChange(AREA_ID_MCNEIL_MANOR_COURTYARD, TO_COORD(7), TO_COORD(13), AREA_ENTRY_MAP_LOADING);
                 }
             } else if (SYS_TestFlag(g_SceneFlags, 0x34) && !SYS_TestFlag(g_SceneFlags, 0x35) && y == TO_COORD(8) && (u32)(x - TO_COORD(52)) <= TO_COORD_HALF(1)) {
                 g_ScenarioState.step     = 5;
                 g_ScriptVars[2]          = 0;
                 g_ScenarioState.state_04 = 8;
-                func_8019FA28(0x1A, TO_COORD(7), TO_COORD(13), 0x81);
+                Game_RequestAreaChange(AREA_ID_MCNEIL_MANOR_COURTYARD, TO_COORD(7), TO_COORD(13), AREA_ENTRY_MAP_LOADING | FACING_UP);
                 g_GamePrevSelection = 0x1F;
             }
         }
@@ -853,7 +853,7 @@ MATCH static s8 Scene_Scenario2TestStepTrigger(s32 x, s32 y) {
                             g_ScriptVars[2]          = 0;
                             g_ScriptVars[3]          = 0;
                             g_ScenarioState.state_04 = 0x18;
-                            func_801BE1B0(0xD);
+                            Scene_SetupParty(0xD);
                             return 1;
                     }
                 }
@@ -869,7 +869,7 @@ MATCH static s8 Scene_Scenario2TestStepTrigger(s32 x, s32 y) {
                         g_ScriptVars[2]          = 0;
                         g_ScriptVars[3]          = 0;
                         g_ScenarioState.state_04 = 0x18;
-                        func_801BE1B0(0xD);
+                        Scene_SetupParty(0xD);
                         return 1;
                     case 1:
                         Game_SetScriptActive();
@@ -879,7 +879,7 @@ MATCH static s8 Scene_Scenario2TestStepTrigger(s32 x, s32 y) {
                         g_ScriptVars[2]          = 0;
                         g_ScriptVars[3]          = 0;
                         g_ScenarioState.state_04 = 0x18;
-                        func_801BE1B0(0xD);
+                        Scene_SetupParty(0xD);
                         return 1;
                 }
             }

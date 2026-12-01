@@ -89,7 +89,7 @@ MATCH void Area_TrialCountdown(void) {
 
 /* func_801F2F24 */
 MATCH void Area_DrawSelectMode(void) {
-    FieldSelectDrawMode();
+    Area_FieldSelectDrawMode();
 }
 
 /* func_801F2F78 */
@@ -155,7 +155,7 @@ MATCH void Area_TrialWaitPose8(void) {
 
 /* func_801F317C */
 MATCH void Area_DrawSelectMode_801F317C(void) {
-    FieldSelectDrawMode();
+    Area_FieldSelectDrawMode();
 }
 
 /* func_801F31D0 */
@@ -275,7 +275,7 @@ MATCH void Area_TargetWaitPose2(void) {
 
 /* func_801F357C */
 MATCH void Area_TargetRearm(void) {
-    FieldActivateActor();
+    Area_FieldActivateActor();
 }
 
 /* func_801F3654 */
@@ -301,7 +301,7 @@ MATCH void Area_TargetWaitPose8(void) {
 }
 
 MATCH void func_801F36DC(void) {
-    FieldActivateActor();
+    Area_FieldActivateActor();
 }
 
 /* func_801F37B4 */
@@ -345,7 +345,7 @@ MATCH void func_801F385C(void) {
 }
 
 MATCH void func_801F38DC(void) {
-    FieldActivateActor();
+    Area_FieldActivateActor();
 }
 
 /* func_801F39B4 */
@@ -453,3 +453,17 @@ MATCH static void Area_TimerDrawCount(void) {
 }
 
 #include "shared/Menu_DrawHeaderBar.h"
+
+Callback g_AreaModeHandlers[10] = {
+    Area_TrialStart,    Area_TrialBegin, Area_TrialWaitPose4, Area_TrialCountdown,          Area_DrawSelectMode,
+    Area_TrialCooldown, Area_TrialHit,   Area_TrialWaitPose8, Area_DrawSelectMode_801F317C, Area_TrialEnd,
+};
+Callback D_801F46B0[15] = {
+    Area_TargetStart, Area_TargetArm,          Area_TargetCue,    Area_TargetStrike, Area_TargetWaitPose2, Area_TargetRearm,        Area_DoNothing, Area_TargetWaitPose8,
+    func_801F36DC,    Area_DoNothing_801F37B4, Area_TargetRecoil, func_801F385C,     func_801F38DC,        Area_DoNothing_801F39B4, Area_TargetEnd,
+};
+Callback g_AreaMode2Handlers[3] = {
+    Area_TimerStart,
+    Area_TimerTick,
+    func_801F3BB4,
+};

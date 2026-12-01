@@ -22,7 +22,7 @@ MATCH static void BMagic_InfernoStart(void) {
     if (g_Battle.target_selector & BATTLE_TARGET_ENEMY_SIDE) {
         for (i = 0; i < 8; i++) {
             if (!Battle_SlotIsBlocked((u8)(i + 3))) {
-                slot                               = Battle_AllocEffect(1, 77) & BYTE_MASK;
+                slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 77) & BYTE_MASK;
                 owner                              = SELF(PartyMember);
                 g_BattleEffects[slot].header.mode  = 0;
                 g_BattleEffects[slot].sub.battler  = i;
@@ -34,7 +34,7 @@ MATCH static void BMagic_InfernoStart(void) {
     } else {
         for (i = 0; i < 3; i++) {
             if (!Battle_SlotIsBlocked((u8)i)) {
-                slot                               = Battle_AllocEffect(1, 77) & BYTE_MASK;
+                slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 77) & BYTE_MASK;
                 owner                              = SELF(PartyMember);
                 g_BattleEffects[slot].header.mode  = 0;
                 g_BattleEffects[slot].sub.battler  = i;
@@ -462,7 +462,7 @@ MATCH static void BMagic_InfernoTargetCenter(void) {
             }
         }
     } else {
-        for (i = 0; i < 3; i++) {
+        for (i = 0; i < PARTY_SLOT_COUNT; i++) {
             if (!Battle_SlotIsBlocked(i)) {
                 count++;
                 x += (g_Game.members[i].pos.x.fixed >> 9) - AREA_CELL_ORIGIN;
@@ -475,3 +475,7 @@ MATCH static void BMagic_InfernoTargetCenter(void) {
     SELF(PartyMember)->pos.y.fixed      = (y / count + AREA_CELL_ORIGIN) << 9;
     COORD_INT(SELF(PartyMember)->pos.z) = z / count;
 }
+
+Callback g_BMagicEffectModeHandlers[10] = {BMagic_InfernoScorchRun,      BMagic_InfernoScorchStart,      BMagic_InfernoScorchHit,        BMagic_InfernoScorchEnd,       BMagic_InfernoFlameColumnRun,
+                                           BMagic_InfernoFlameSparkTask, BMagic_InfernoFlameColumnStart, BMagic_InfernoFlameColumnPlace, BMagic_InfernoFlameColumnHold, BMagic_InfernoFlameColumnEnd};
+Callback D_801F08C4[4]                  = {BMagic_InfernoFlameSparkStart, BMagic_InfernoFlameSparkGrow, BMagic_InfernoFlameSparkStretch, BMagic_InfernoFlameSparkEnd};

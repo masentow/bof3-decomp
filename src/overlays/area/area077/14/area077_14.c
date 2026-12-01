@@ -397,7 +397,7 @@ MATCH static void Area_LighthouseTrailFollow(void) {
     Area_LighthouseDrawFan((s32*)AREA_LIGHTHOUSE_TRAIL->slots, 128, 128, 0);
     PopMatrix();
     if (--SELF(Actor)->vel.x == 0) {
-        func_80196070();
+        Actor_Clear();
     }
 }
 
@@ -463,7 +463,7 @@ MATCH static void Area_LighthouseScatterSpread(void) {
     frame       = work->vel.x + 1;
     work->vel.x = frame;
     if (frame >= 0xB9) {
-        func_80196070();
+        Actor_Clear();
     }
 }
 
@@ -494,7 +494,7 @@ MATCH static void Area_LighthouseCrackle(void) {
         Area_LighthouseDrawSpark();
     }
     if (--SELF(Actor)->vel.x == 0) {
-        func_80196070();
+        Actor_Clear();
     }
 }
 
@@ -641,7 +641,7 @@ MATCH static void Area_LighthouseDrawFan(s32* pos, s16 radius, u8 center_shade, 
     } while ((u16)angle < ONE);
 }
 
-#include "shared/Area_DrawSpinTriangle.h"
+#include "overlays/area/shared/Area_DrawSpinTriangle.h"
 
 MATCH static void Area_DrawSpinTriangle(const SpinEffect* spin) {
     Area_DrawSpinTriangleOn(spin, 1);
@@ -945,8 +945,8 @@ MATCH s32 func_801F5880(s32 x, s32 y) {
         return 0;
     }
     i    = 0;
-    id0  = x & 0xFF;
-    id1  = y & 0xFF;
+    id0  = x & BYTE_MASK;
+    id1  = y & BYTE_MASK;
     mode = &g_Game.members[0].facing;
     off  = 0;
     for (; i < 2; i++, off += 4) {
@@ -1004,12 +1004,12 @@ MATCH static void Area_LighthouseDisableSceneMode(void) {
 
 /* func_801F5AAC */
 MATCH static void Area_LighthouseSpawnType3AtMember0(void) {
-    Area_ProbeParty(0, D_801F6B28, 3);
+    Area_ClaimPartyActor(0, D_801F6B28, 3);
 }
 
 /* func_801F5B2C */
 MATCH static void Area_LighthouseSpawnType4AtMember0(void) {
-    Area_ProbeParty(0, D_801F6B30, 4);
+    Area_ClaimPartyActor(0, D_801F6B30, 4);
 }
 
 /* func_801F5BAC */
@@ -1024,17 +1024,17 @@ MATCH static void Area_LighthouseSetSceneEventFlag4(void) {
 
 /* func_801F5C00 */
 MATCH static void Area_LighthouseSpawnType2AtMember0(void) {
-    Area_ProbeParty(0, D_801F6B38, 2);
+    Area_ClaimPartyActor(0, D_801F6B38, 2);
 }
 
 /* func_801F5C80 */
 MATCH static void Area_LighthouseSpawnType3AtMember1(void) {
-    Area_ProbeParty(1, D_801F6B40, 3);
+    Area_ClaimPartyActor(1, D_801F6B40, 3);
 }
 
 /* func_801F5D00 */
 MATCH static void Area_LighthouseSpawnType3AtMember2(void) {
-    Area_ProbeParty(2, D_801F6B48, 3);
+    Area_ClaimPartyActor(2, D_801F6B48, 3);
 }
 
 /* func_801F5D80 */
@@ -1050,27 +1050,27 @@ MATCH static void Area_LighthouseLowerCameraWithSound(void) {
 
 /* func_801F5E04 */
 MATCH static void Area_LighthouseSpawnType4AtMember1(void) {
-    Area_ProbeParty(1, D_801F62EC, 4);
+    Area_ClaimPartyActor(1, D_801F62EC, 4);
 }
 
 /* func_801F5E84 */
 MATCH static void Area_LighthouseSpawnType4AtMember2(void) {
-    Area_ProbeParty(2, D_801F62EC, 4);
+    Area_ClaimPartyActor(2, D_801F62EC, 4);
 }
 
 /* func_801F5F04 */
 MATCH static void Area_LighthouseSpawnType4AtMember0_801F5F04(void) {
-    Area_ProbeParty(0, D_801F62EC, 4);
+    Area_ClaimPartyActor(0, D_801F62EC, 4);
 }
 
 /* func_801F5F84 */
 MATCH static void Area_LighthouseSpawnType1AtMember0(void) {
-    Area_ProbeParty(0, D_801F6B50, 1);
+    Area_ClaimPartyActor(0, D_801F6B50, 1);
 }
 
 /* func_801F6004 */
 MATCH static void Area_LighthouseSpawnType3AtMember0_801F6004(void) {
-    Area_ProbeParty(0, D_801F6B58, 3);
+    Area_ClaimPartyActor(0, D_801F6B58, 3);
 }
 
 /* func_801F6084 */
@@ -1129,7 +1129,7 @@ MATCH static void Actor_InitSlot(s32 type) {
     slot = Actor_FindFreeSpawned();
     if (slot != GAME_NONE) {
         record               = &g_SpawnedActors[slot];
-        record->header.flags = 1;
+        record->header.flags = ACTOR_FLAG_IN_USE;
         record->type         = type;
     }
 }

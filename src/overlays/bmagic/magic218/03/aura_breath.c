@@ -27,7 +27,7 @@ MATCH static void func_801EEC5C(void) {
     WorldPos_Copy(&task->pos, &g_BattleEffectBattler->pos);
     task->param.tick = 0;
     SELF(PartyMember)->header.mode += 1;
-    slot                               = Battle_AllocEffect(1, 103) & BYTE_MASK;
+    slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 103) & BYTE_MASK;
     target                             = SELF(PartyMember);
     g_BattleEffects[slot].header.mode  = 0;
     g_BattleEffects[slot].arg.count    = 1;
@@ -196,3 +196,5 @@ MATCH static bool func_801EF70C(EnemyBattler* enemy) {
     record_y   = radius * radius;
     return horizontal <= record_y;
 }
+
+Callback D_801EF774[2] = {func_801EEEE4, BMagic_AuraBreathDomeGrowHit};

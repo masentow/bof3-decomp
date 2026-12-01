@@ -2,7 +2,7 @@
 #include "scena11_00.h"
 #include "area/map.h"
 
-MATCH static void func_801F9184(void) {
+MATCH void func_801F9184(void) {
     switch (g_ScenarioState.step) {
         case 0:
             g_ScenarioState.step = 1;
@@ -21,7 +21,7 @@ MATCH static void func_801F9184(void) {
             g_ScratchPad.cells.bytes[0] = object_index;
 
             if (object_index != 0xFF) {
-                g_SpawnedActors[object_index].header.flags                  = 1;
+                g_SpawnedActors[object_index].header.flags                  = ACTOR_FLAG_IN_USE;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type           = 0x13;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.x = -0x1A2;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.y = D_801492DA;
@@ -48,7 +48,7 @@ MATCH static void func_801F9184(void) {
             g_ScratchPad.cells.bytes[0] = object_index;
 
             if (object_index != 0xFF) {
-                g_SpawnedActors[object_index].header.flags                  = 1;
+                g_SpawnedActors[object_index].header.flags                  = ACTOR_FLAG_IN_USE;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type           = 0x31;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.x = -0x2AA;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.y = D_801492DA;
@@ -79,7 +79,7 @@ MATCH static void func_801F9184(void) {
             g_ScratchPad.cells.bytes[0] = object_index;
 
             if (object_index != 0xFF) {
-                g_SpawnedActors[object_index].header.flags                  = 1;
+                g_SpawnedActors[object_index].header.flags                  = ACTOR_FLAG_IN_USE;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type           = 0x13;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.x = -0x2EC;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.y = D_801492DA;
@@ -113,7 +113,7 @@ MATCH static void func_801F9184(void) {
             g_ScratchPad.cells.bytes[0] = object_index;
 
             if (object_index != 0xFF) {
-                g_SpawnedActors[object_index].header.flags                  = 1;
+                g_SpawnedActors[object_index].header.flags                  = ACTOR_FLAG_IN_USE;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type           = 0x13;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.x = -0x2AA;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.y = D_801492DA;
@@ -133,7 +133,7 @@ MATCH static void func_801F9184(void) {
             break;
 
         case 10:
-            if (g_SysThreads[2].state != 0) {
+            if (WINDOW_EFFECT_BUSY()) {
                 break;
             }
             g_AreaDrawFlags      = 0;
@@ -182,7 +182,7 @@ MATCH static void func_801F9184(void) {
             g_ScratchPad.cells.bytes[0] = object_index;
 
             if (object_index != 0xFF) {
-                g_SpawnedActors[object_index].header.flags                  = 1;
+                g_SpawnedActors[object_index].header.flags                  = ACTOR_FLAG_IN_USE;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type           = 0x13;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.x = -0x3C8;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.y = D_801492DA;
@@ -198,7 +198,7 @@ MATCH static void func_801F9184(void) {
             g_ScratchPad.cells.bytes[0] = object_index;
 
             if (object_index != 0xFF) {
-                g_SpawnedActors[object_index].header.flags               = 1;
+                g_SpawnedActors[object_index].header.flags               = ACTOR_FLAG_IN_USE;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type        = 0x18;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].header.mode = 0x5F;
             }
@@ -230,7 +230,7 @@ MATCH static void func_801F9184(void) {
             break;
 
         case 17:
-            if (g_SysThreads[2].state != 0) {
+            if (WINDOW_EFFECT_BUSY()) {
                 break;
             }
             g_ScriptVars[0]      = 1;
@@ -249,7 +249,7 @@ MATCH static void func_801F9184(void) {
             g_ScratchPad.cells.bytes[0] = object_index;
 
             if (object_index != 0xFF) {
-                g_SpawnedActors[object_index].header.flags                  = 1;
+                g_SpawnedActors[object_index].header.flags                  = ACTOR_FLAG_IN_USE;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type           = 0x31;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.x = -0x370;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.y = D_801492DA;
@@ -286,7 +286,7 @@ MATCH static void func_801F9184(void) {
             g_ScratchPad.cells.bytes[0] = object_index;
 
             if (object_index != 0xFF) {
-                g_SpawnedActors[object_index].header.flags                  = 1;
+                g_SpawnedActors[object_index].header.flags                  = ACTOR_FLAG_IN_USE;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type           = 0x13;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.x = -0x256;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.y = D_801492DA;
@@ -313,7 +313,7 @@ MATCH static void func_801F9184(void) {
             g_ScratchPad.cells.bytes[0] = object_index;
 
             if (object_index != 0xFF) {
-                g_SpawnedActors[object_index].header.flags                  = 1;
+                g_SpawnedActors[object_index].header.flags                  = ACTOR_FLAG_IN_USE;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type           = 0x31;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.x = -0x386;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.y = D_801492DA;
@@ -409,7 +409,7 @@ MATCH static void func_801F9184(void) {
             break;
 
         case 36:
-            if (g_SysThreads[2].state != 0) {
+            if (WINDOW_EFFECT_BUSY()) {
                 break;
             }
             g_ScriptVars[2]      = 2;
@@ -452,7 +452,7 @@ MATCH static void func_801F9184(void) {
     }
 }
 
-MATCH static void func_801FA3A4(void) {
+MATCH void func_801FA3A4(void) {
     switch (g_ScenarioState.step) {
         case 0:
             if (g_GameStateIndex != GAME_REQUEST_MESSAGE) {
@@ -665,7 +665,7 @@ MATCH static void Scene_CafeBeginAtStep40(void) {
 }
 
 /* func_801FAA74 */
-MATCH static s8 Scene_Scenario11TestArriveTrigger(s32 y) {
+MATCH s8 Scene_Scenario11TestArriveTrigger(s32 y) {
     if (g_GameAreaId == AREA_ID_STEEL_BEACH_MAP) {
         if (SYS_TestFlag(g_SceneFlags, 0) == 0) {
             if (y <= TO_COORD(22)) {
@@ -694,12 +694,12 @@ MATCH static s8 Scene_Scenario11TestArriveTrigger(s32 y) {
 }
 
 /* func_801FAB64 */
-MATCH static s32 Scene_CheckNever(void) {
+MATCH s32 Scene_CheckNever(void) {
     return 0;
 }
 
 /* func_801FAB6C */
-MATCH static s8 Scene_Scenario11TestCellTrigger(void) {
+MATCH s8 Scene_Scenario11TestCellTrigger(void) {
     return -1;
 }
 

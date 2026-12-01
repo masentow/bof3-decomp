@@ -7,10 +7,10 @@ static inline void PlChar_ClaimSpawnedSlotStep(void) {
     if (!(SELF(Actor)->direction & 1)) {
         SELF(Actor)->direction = (SELF(Actor)->direction - 1) & 7;
     }
-    slot                          = func_8019601C();
+    slot                          = Actor_FindFreeSpawned();
     SELF(Actor)->param.actor_slot = slot;
-    if (SELF(Actor)->param.actor_slot != 0xFF) {
-        g_SpawnedActors[SELF(Actor)->param.actor_slot].header.flags = 1;
+    if (SELF(Actor)->param.actor_slot != GAME_NONE) {
+        g_SpawnedActors[SELF(Actor)->param.actor_slot].header.flags = ACTOR_FLAG_IN_USE;
         g_SpawnedActors[SELF(Actor)->param.actor_slot].type         = 0x1B;
     }
     Script_Request((SELF(Actor)->direction >> 1) + 0x42);

@@ -86,7 +86,7 @@ MATCH static void Area_RunStepGauge(void) {
 
 /* func_801F4608 */
 MATCH static void Area_TidalCavesWalkLeaderByPad(s32 input) {
-    AREA_WALK_BY_PAD(Area_ProbeStep, Area_TestViewInput, Area_InteractStep);
+    AREA_WALK_BY_PAD(Area_TryFreeFacingStep, Area_TestViewInput, Area_InteractStep);
 }
 
 #include "overlays/area/shared/Actor_FacingToward.h"
@@ -123,7 +123,7 @@ MATCH static void Area_InteractStep(void) {
 #include "overlays/area/shared/Area_SteelBeachProbeStep.h"
 
 /* func_801F4D24 */
-MATCH static bool Area_ProbeStep(void) {
+MATCH static bool Area_TryFreeFacingStep(void) {
     AREA_STEEL_BEACH_PROBE_STEP(Area_TurnToFreeFacing);
 }
 
@@ -157,7 +157,7 @@ MATCH static bool Area_TestViewInput(void) {
     if ((g_Game.input & g_InputMasks[WORLD_INPUT_VIEW]) == 0) {
         return 0;
     }
-    g_GameStateIndex         = 4;
+    g_GameStateIndex         = GAME_REQUEST_CAMERA_LOOK;
     SELF(Actor)->header.step = 0;
     return 1;
 }
@@ -342,7 +342,7 @@ MATCH static void func_801F6368(void) {
     centre_x = FIXED_MUL((x - y), rcos(ANGLE_45)) + 0xFA;
     centre_y = FIXED_MUL((x + y), rcos(ANGLE_45)) + 0xAF;
 
-    tpage = getTPage(0, 1, 896, 256);
+    tpage = getTPage(TPAGE_DEPTH_4BIT, TPAGE_ABR_ADD, 896, 256);
     GFX_ADD_LAYER_DRAW_MODE(GFX_LAYER_EFFECT_FRONT, tpage);
 
     radius = 8 - ((g_FrameCount >> 1) & 7);

@@ -14,7 +14,7 @@ MATCH static void BMagic_NotingStart(void) {
     SELF(PartyMember)->param.tick = 0;
     SELF(PartyMember)->header.mode += 1;
     for (i = 0; i < 3; i++) {
-        slot                               = Battle_AllocEffect(1, 108);
+        slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 108);
         work                               = SELF(PartyMember);
         g_BattleEffects[slot].header.mode  = 0;
         g_BattleEffects[slot].param.tick   = i;
@@ -82,3 +82,5 @@ MATCH static void BMagic_NotingQuadPlace(void) {
 MATCH static void Effect_CountDownTimer(void) {
     BMagic_CountDownEffectTimer(1);
 }
+
+Callback g_BMagicNotingQuadStepHandlers[3] = {BMagic_NotingQuadPlace, Effect_CountUpTimersByTwoNextStep, Effect_CountDownTimer};

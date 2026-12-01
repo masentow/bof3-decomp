@@ -54,33 +54,33 @@ file sits. A compound tag (`FairyCasino_`) names a part inside a part. The tag i
 
 Engine modules (`src/engine/<module>`):
 
-| Module                          | Tag                  | Folders                            |
-| ------------------------------- | -------------------- | ---------------------------------- |
-| boot, threads, frame, bits      | `SYS_`               | `sys/boot`, `sys/flags`            |
-| the game's own math             | `MATH_`              | `sys/math`                         |
-| pad                             | `INPUT_`             | `input/pad`                        |
-| disc drive                      | `CD_`                | `cd/drive`                         |
-| LZ77 decoder                    | `LZ77_`              | `cd/lz77`                          |
-| EMI archive loader              | `EMI_`               | `emi/loader`                       |
-| graphics, fades, palettes       | `GFX_`               | `gfx/*`                            |
-| sound, music, SE, XA            | `SND_`               | `sound/*`                          |
-| actor records and motion        | `Actor_`             | `actor/task`, `actor/motion`       |
-| actor script machine            | `Script_`            | `actor/script`, `actor/ops`        |
-| map, cells, heights, encounters | `Area_ AreaAction_`  | `area/*`                           |
-| camera                          | `Camera_`            | `camera`                           |
-| world-map actors                | `WorldMap_`          | `worldmap`                         |
-| party, characters, items        | `Party_ Char_ Item_` | `party/*`                          |
-| game loop and modes             | `Game_`              | `state/mode`, `state/progress`     |
-| scene host                      | `Scene_`             | `state/scene`                      |
-| field to battle hand-over       | `Game_`              | `state/battle`                     |
-| text, fonts, glyphs             | `UI_`                | `ui/text`                          |
-| windows, frames, boxes, lines   | `UI_`                | `ui/window`                        |
-| sprites, icons, cursors         | `UI_`                | `ui/sprite`                        |
-| message window and answers      | `UI_`                | `ui/message`, `ui/message_answers` |
-| panels and their tasks          | `UI_`                | `ui/panel`, `ui/menu`              |
-| list rows and scrollbars        | `UI_`                | `ui/list`                          |
-| memory card, save slots         | `SAVE_`              | `overlays/menu/shared`             |
-| unnamed files                   | none                 | `slus`, `game/00`                  |
+| Module                          | Tag                       | Folders                            |
+| ------------------------------- | ------------------------- | ---------------------------------- |
+| boot, threads, frame, bits      | `SYS_`                    | `sys/boot`, `sys/flags`            |
+| the game's own math             | `MATH_`                   | `sys/math`                         |
+| pad                             | `INPUT_`                  | `input/pad`                        |
+| disc drive                      | `CD_`                     | `cd/drive`                         |
+| LZ77 decoder                    | `LZ77_`                   | `cd/lz77`                          |
+| EMI archive loader              | `EMI_`                    | `emi/loader`                       |
+| graphics, fades, palettes       | `GFX_`                    | `gfx/*`                            |
+| sound, music, SE, XA            | `SND_`                    | `sound/*`                          |
+| actor records and motion        | `Actor_`                  | `actor/task`, `actor/motion`       |
+| actor script machine            | `Script_`                 | `actor/script`, `actor/ops`        |
+| map, cells, heights, encounters | `Area_ AreaAction_`       | `area/*`                           |
+| camera                          | `Camera_`                 | `camera`                           |
+| world-map actors                | `WorldMap_`               | `worldmap`                         |
+| party, characters, items        | `Party_ Char_ Item_`      | `party/*`                          |
+| game loop and modes             | `Game_`                   | `state/mode`, `state/progress`     |
+| scene host                      | `Scene_`                  | `state/scene`                      |
+| field to battle hand-over       | `Game_`                   | `state/battle`                     |
+| text, fonts, glyphs             | `UI_`                     | `ui/text`                          |
+| windows, frames, boxes, lines   | `UI_`                     | `ui/window`                        |
+| sprites, icons, cursors         | `UI_`                     | `ui/sprite`                        |
+| message window and answers      | `UI_`                     | `ui/message`, `ui/message_answers` |
+| panels and their tasks          | `UI_`                     | `ui/panel`, `ui/menu`              |
+| list rows and scrollbars        | `UI_`                     | `ui/list`                          |
+| memory card, save slots         | `SAVE_ Menu_ Char_ Item_` | `overlays/menu/shared`             |
+| unnamed files                   | none                      | `slus`, `game/00`                  |
 
 Game parts (`src/overlays`, `src/logo`):
 
@@ -108,7 +108,7 @@ magic, is a container tag.
 A subject with its own family of functions is a tag; a new tag goes into the tables above in the same
 change.
 
-The first word after an engine tag is the subsystem (the folder under the module, or a family of three or more functions), and the function says its verb after it: `UI_TextDraw`, `UI_WindowDrawFrame`, `UI_SpriteDraw`, `UI_IconDraw`, `UI_CursorDraw`, `UI_MessageStartArea`, `UI_MessageAnswerSelect`, `UI_PanelOpenTask`, `UI_ListDrawItemRow`, `UI_ModeSet`; `GFX_PaletteLoad`, `GFX_FadeRunBlack`. `Actor_MovementUpdate`, `Script_AnimStepLoop`, `Script_OpsRunFlow`. `EMI_ArchiveLoad`, `EMI_PartyLoadArchives`, `EMI_VabLoadBody`. `Area_SceneInit`, `Area_EncounterPick`, `Area_HeightSample`. A word the subsystem repeats is dropped.
+The first word after an engine tag is the subsystem (the folder under the module, or a family of three or more functions), and the function says its verb after it: `UI_TextDraw`, `UI_WindowDrawFrame`, `UI_SpriteDraw`, `UI_IconDraw`, `UI_CursorDraw`, `UI_MessageStartArea`, `UI_MessageAnswerSelect`, `UI_PanelOpenTask`, `UI_ListDrawItemRow`, `UI_ModeSet`; `GFX_PaletteLoad`, `GFX_FadeRunBlack`. `Actor_MovementUpdate`, `Script_AnimStepLoop`, `Script_OpsRunFlow`. `EMI_ArchiveLoad`, `EMI_PartyLoadArchives`, `EMI_VABLoadBody`. `Area_SceneInit`, `Area_EncounterPick`, `Area_HeightSample`. A word the subsystem repeats is dropped.
 
 UI parts: shared text, fonts, glyphs and windows are `UI_`; the message window, its panels, answer
 lists and area messages are `UI_Message*` and `UI_MessageAnswer*`; panels, cursors, sprites and icons are `UI_Panel*`, `UI_Cursor*`, `UI_Sprite*` and `UI_Icon*`; `Menu_` is only the menu screens' own code, and a widget
@@ -531,7 +531,7 @@ for "Faerie". Retail text keeps its spelling (`ITEM_FAERIE_TIARA`, "Faerie Tiara
 theirs (`CdlPause`, `SpuSetKey`).
 
 An acronym is written in capitals in every name the game's own code defines, global, function and type alike:
-`UI`, `SE`, `CD`, `HP`, `AP`, `SPU`, `HUD`, `XA` and `BGM` (`g_UIPanelTasks`, `UIMode`, `g_CDState`,
+`UI`, `SE`, `CD`, `HP`, `AP`, `AI`, `SPU`, `HUD`, `XA`, `BGM`, `VRAM`, `OT`, `RGB` and `VAB` (`g_UIPanelTasks`, `UIMode`, `g_CDState`,
 `Battle_HealFullHP`, `Area_DrawHUD`, `g_SndSEVolumeL`, `SND_QuitSPU`). `Id` is a word, not an acronym.
 SDK names keep theirs (`CdControl`, `SpuInit`, `SeAutoPan`), and so do the SDK's own library symbols.
 `SE` is the disc's word for a sound effect, as `BGM` is for music (`BIN/BATTLE/BATL_SE`, `COMN_SE`):

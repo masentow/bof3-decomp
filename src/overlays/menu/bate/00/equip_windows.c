@@ -6,7 +6,7 @@ static void Menu_BateDrawTick(s16 x, s16 y);
 static s32  Char_GetExpForLevel(s32 character, s32 level);
 static void Menu_DrawPanelIcon(u16 x, u16 y, s32 u, s32 v, u16 clut, u8 color);
 
-MATCH static void Menu_BateEquipChooseItem(void) {
+MATCH void Menu_BateEquipChooseItem(void) {
     s32 cursor_x;
     s32 row;
     s32 first;
@@ -113,12 +113,12 @@ MATCH static void Menu_BateFadeOutCountdown(void) {
 }
 
 MATCH static void Menu_BateFadeOutEnd(void) {
-    if (g_SysThreads[2].state == 0) {
+    if (WINDOW_EFFECT_IDLE()) {
         D_80148654 = 0;
         D_80148650 = 1;
         D_80148651 = 0;
         D_80148652 = 0;
-        strncpy(&D_80144DE4, &D_801D86F0, 5);
+        strncpy(&D_80144DE4, D_801D86F0, 5);
         return;
     }
     Menu_DrawClutStrip(g_WindowClut);
@@ -216,7 +216,7 @@ MATCH static void Menu_BateCalcPreviewStats(u16* base, u16* current, u16* trial,
     trial[3] = base[3] - (weapon->weight + armor->weight);
     if ((s16)trial[3] < 0)
         trial[3] = 0;
-    for (i = 0; (u8)i < 4; i++) {
+    for (i = 0; (u8)i < EQUIP_PREVIEW_STAT_COUNT; i++) {
         if (current[(u8)i] < trial[(u8)i])
             change[(u8)i] = 2;
         else if (trial[(u8)i] < current[(u8)i])
@@ -255,7 +255,7 @@ MATCH void func_801D1C90(void) {
     g_UIPanelTasks[0].v.equip.slot         = 0;
     g_UIPanelTasks[0].v.equip.cursor       = 0;
     g_UIPanelTasks[0].v.equip.first        = 0;
-    g_UIPanelTasks[0].v.equip.category     = 0;
+    g_UIPanelTasks[0].v.equip.category     = ITEM_CATEGORY_ITEM;
     g_UIPanelTasks[0].flags                = 0;
     g_UIPanelTasks[0].u.addr.unk_10        = 0;
     g_UIPanelTasks[0].item_table           = (s32)D_801D8EE0;
@@ -267,7 +267,7 @@ MATCH void func_801D1C90(void) {
     g_UIPanelTasks[1].pos.vy               = 0x3E;
     g_UIPanelTasks[1].v.selection.cursor   = 0;
     g_UIPanelTasks[1].v.selection.member   = 7;
-    g_UIPanelTasks[1].v.selection.selected = 0xFF;
+    g_UIPanelTasks[1].v.selection.selected = GAME_NONE;
     g_UIPanelTasks[1].flags                = 1;
     g_UIPanelTasks[1].item_table           = (s32)D_801D8EE0;
     g_UIPanelTasks[2].panel                = 2;
@@ -361,7 +361,7 @@ MATCH static void Menu_StartFadeIn_801D20E8(void) {
 MATCH static void Menu_BateStatsOpen(void) {
     Menu_DrawClutStrip(g_WindowClut);
     func_801D2304(0x37, 0x37);
-    if (g_SysThreads[2].state == 0) {
+    if (WINDOW_EFFECT_IDLE()) {
         Menu_BateStatsInit();
         D_80148658 = 0;
         D_80148652 = 0;
@@ -370,7 +370,7 @@ MATCH static void Menu_BateStatsOpen(void) {
 }
 
 /* Counts each shown stat gain up to its target in turn; a press jumps to the target, the last press leaves. */
-MATCH static void Menu_BateStatsCount(void) {
+MATCH void Menu_BateStatsCount(void) {
     s8*  stat;
     s32* shown;
     s32* counter;
@@ -393,8 +393,8 @@ MATCH static void Menu_BateStatsCount(void) {
     }
 }
 
-MATCH static void Menu_BateStatsEnd(void) {
-    if (g_SysThreads[2].state == 0) {
+MATCH void Menu_BateStatsEnd(void) {
+    if (WINDOW_EFFECT_IDLE()) {
         D_80148654 = 0;
         D_80148650 = 1;
         D_80148651 = 0;
@@ -504,7 +504,7 @@ MATCH static void Menu_DrawCharacterWindow(s32 px, s32 py, u8 character_index, s
     s32        y;
 
     clut = (u8)shaded ? 7 : 0;
-    func_801AE3F0(px + 3, py + 3, MENU_CHARACTER_WINDOW_WIDTH, MENU_CHARACTER_WINDOW_HEIGHT, (u8)shaded, CHARACTER_BLOCK->window_style);
+    UI_WindowDraw(px + 3, py + 3, MENU_CHARACTER_WINDOW_WIDTH, MENU_CHARACTER_WINDOW_HEIGHT, (u8)shaded, CHARACTER_BLOCK->window_style);
     x = px;
     y = py;
     /* FAKE: the block keeps the x and y copies below the window call. */
@@ -569,7 +569,7 @@ MATCH static void Menu_DrawCharacterWindow(s32 px, s32 py, u8 character_index, s
     clut = (u8)shaded ? 7 : 0;
     TEXT_Format(g_UITextFormatBuffer, D_801D0C2C, stats->stats.max_ap);
     UI_TextDrawGlyphString(x + 22, y + 39, clut, g_UITextFormatBuffer);
-    func_801AF390(x, y, D_801D8780, 0);
+    UI_SpriteDrawRun(x, y, D_801D8780, 0);
     Menu_DrawExperienceLine(x + 0x14, y + 0x12, character_index, stats->level, stats->exp);
     /* FAKE: dead stores keep px and py the CSE heads of their x and y copies. */
     px = 0;
@@ -588,7 +588,7 @@ MATCH static void Menu_DrawExpWindow(s16 x, s16 y, u8 index, u8 flag){MENU_DRAW_
 
 #include "shared/Menu_DrawPortrait.h"
 
-#include "shared/Menu_DrawCharacterPortrait.h"
+#include "overlays/menu/shared/Menu_DrawCharacterPortrait.h"
 
 #include "overlays/menu/shared/Menu_DrawTintedLine.h"
 
@@ -602,7 +602,7 @@ MATCH static void Menu_DrawExpWindow(s16 x, s16 y, u8 index, u8 flag){MENU_DRAW_
 
 /* func_801D4678 */
 MATCH static void Menu_DrawPanelIcon(u16 x, u16 y, s32 u, s32 v, u16 clut, u8 color) {
-    MenuDrawPanelIcon(x, y, u, v, clut, color);
+    UI_DrawPanelIcon(x, y, u, v, clut, color);
 }
 
 #include "overlays/menu/shared/Menu_DrawExperienceLine.h"

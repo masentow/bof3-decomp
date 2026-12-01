@@ -16,7 +16,7 @@
 
 /* The scena04 opening: the map flyover, the camera actors and the area change that follows it. */
 /* func_801F8F98 */
-MATCH static void Scene_Mode2Run(void) {
+MATCH void Scene_Mode2Run(void) {
     switch (g_ScenarioState.step) {
         case 0:
             if (g_ScenarioState.timer_06 != 0) {
@@ -158,7 +158,7 @@ MATCH static void Scene_Mode2Run(void) {
             if (g_ScratchPad.cells.bytes[0] == GAME_NONE) {
                 break;
             }
-            g_SpawnedActors[g_ScratchPad.cells.bytes[0]].header.flags = 1;
+            g_SpawnedActors[g_ScratchPad.cells.bytes[0]].header.flags = ACTOR_FLAG_IN_USE;
             g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type         = 0x2C;
             g_ScenarioState.step                                      = 15;
             break;
@@ -223,7 +223,7 @@ MATCH static void Scene_Mode2Run(void) {
             }
             g_GameFlags &= ~0x80;
             Game_RequestAreaChange(AREA_ID_ROCKET_LANDING, TO_COORD(14), TO_COORD(16), AREA_ENTRY_MAP_LOADING);
-            g_GameEntryMode      = 0;
+            g_GameEntryMode      = UI_MODE_FADE_OUT;
             g_ScenarioState.step = 22;
             break;
         case 22:
@@ -233,7 +233,7 @@ MATCH static void Scene_Mode2Run(void) {
             Game_ClearScriptActive();
             g_ScriptVars[0] = 0;
             SYS_SetFlag(g_SceneFlags, 0xC);
-            func_801A78F8();
+            Scene_RequestChapterAdvance();
             g_ScenarioState.state_04 = 0;
             g_ScenarioState.step     = 0;
             break;
@@ -260,12 +260,12 @@ MATCH static s32 func_801F9D88(void* entity, void* flags) {
 }
 
 /* func_801F9DAC */
-MATCH static s32 Scene_CheckNever(void) {
+MATCH s32 Scene_CheckNever(void) {
     return 0;
 }
 
 /* func_801F9DB4 */
-MATCH static s8 Scene_Scenario4TestStepTrigger(s32 x, s32 y) {
+MATCH s8 Scene_Scenario4TestStepTrigger(s32 x, s32 y) {
     if (g_GameAreaId == AREA_ID_MOMO_TOWER_FIRST_FLOOR) {
         return func_801F9DF4(x, y);
     }
@@ -327,11 +327,11 @@ MATCH static void Scene_Mode2Begin(void) {
 
 /* func_801FA0B4 */
 MATCH static void Party_ResetToRyuNinaYoung(void) {
-    EMI_PartyLoadArchives(CHAR_ID_RYU_YOUNG, CHAR_ID_NINA_YOUNG, CHAR_ID_MOMO, 0);
-    g_PartyFieldOrder     = 255;
+    EMI_PartyLoadArchives(CHAR_ID_RYU_YOUNG, CHAR_ID_NINA_YOUNG, CHAR_ID_MOMO, EMI_FAMILY_PL);
+    g_PartyFieldOrder     = GAME_NONE;
     D_80144F5B            = 255;
     D_80144F5C            = 255;
-    g_PartyBattleOrder[0] = 255;
+    g_PartyBattleOrder[0] = GAME_NONE;
     D_80144F5E            = 255;
     D_80144F5F            = 255;
     g_Game.party_size     = 0;

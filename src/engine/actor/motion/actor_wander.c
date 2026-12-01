@@ -258,15 +258,15 @@ MATCH void Actor_RunRoute(void* entity) {
     u8* sub;
     u8  sel;
     u8  rate;
-    u8  savedFlag;
-    u16 savedState;
-    u8  savedRoute;
+    u8  saved_flag;
+    u16 saved_state;
+    u8  saved_route;
     u8  mode;
 
-    rec        = entity;
-    savedRoute = SELF(Actor)->direction;
-    savedState = LOHU(rec[0x7E]);
-    savedFlag  = rec[0x76];
+    rec         = entity;
+    saved_route = SELF(Actor)->direction;
+    saved_state = LOHU(rec[0x7E]);
+    saved_flag  = rec[0x76];
     if (SELF(Actor)->timer != 0) {
         goto only_update;
     }
@@ -294,11 +294,11 @@ MATCH void Actor_RunRoute(void* entity) {
                 rec[0x7B]--;
                 if (((SELF(Actor)->option_flags & ACTOR_OPT_NO_TARGET) == 0) && ((Actor_IsAheadOccupied((Actor*)rec) << 0x18) != 0)) {
                     SELF(Actor)->direction &= 7;
-                    rec[0x76] = savedFlag;
+                    rec[0x76] = saved_flag;
                     rec[0x7B] = 0;
                     rec[0x74] |= ACTOR_INTERACTION_MOVING | ACTOR_INTERACTION_SCRIPT_REQUEST;
                     spad            = SELF(Actor);
-                    LOHU(rec[0x7E]) = savedState;
+                    LOHU(rec[0x7E]) = saved_state;
                     spad->timer     = 0;
                     return;
                 }
@@ -332,7 +332,7 @@ MATCH void Actor_RunRoute(void* entity) {
         SELF(Actor)->direction |= 8;
         rec[0x74] |= ACTOR_INTERACTION_MOVING;
     }
-    func_801A2AE4((Actor*)rec, savedRoute);
+    func_801A2AE4((Actor*)rec, saved_route);
 only_update:
     Area_SetXFixed((Actor*)rec);
 }
@@ -481,7 +481,7 @@ MATCH bool Actor_IsAheadBlocked(Actor* arg) {
     }
 
     if (Actor_FindInRange(pos_x, pos_y, SELF(Actor)->voice_flags.scene_flag) == -1) {
-        return Game_GetPartySize(x, y, SELF(Actor)->voice_flags.scene_flag) != -1;
+        return Game_FindPartyMemberAt(x, y, SELF(Actor)->voice_flags.scene_flag) != -1;
     }
 
     return 1;
@@ -518,18 +518,17 @@ MATCH static s32 func_801A1BC0(Actor* record) {
     return result & BYTE_MASK;
 }
 
-#ifdef NON_MATCHING
-NON_MATCHING s32 func_801A1C5C(s32 x, s32 y, s32 route, s32 unused) {
+/* Accumulates the blocked-cell and step-height probes across the edge the route faces. */
+MATCH s32 func_801A1C5C(s32 x, s32 y, s32 route, s32 unused) {
     u8  sum;
     s32 along;
-    s32 column;
 
     switch (route & BYTE_MASK) {
         case FACING_UP: {
             s32 row;
 
-            along = x >> 16;
-            row   = (y >> 16) & HALF_MASK;
+            along = FIX_INT(x);
+            row   = FIX_INT(y) & HALF_MASK;
             sum   = AREA_CELL_BLOCKED(along & HALF_MASK, row);
             sum += AREA_CELL_BLOCKED((along + 1) & HALF_MASK, row);
             if (!(x & HALF_MASK)) {
@@ -542,18 +541,18 @@ NON_MATCHING s32 func_801A1C5C(s32 x, s32 y, s32 route, s32 unused) {
         }
         case FACING_DOWN:
             if (y & HALF_MASK) {
-                s32 col = x >> 16;
+                s32 col = FIX_INT(x);
 
-                sum = AREA_CELL_BLOCKED(col & HALF_MASK, ((y >> 16) + 1) & HALF_MASK);
-                sum += AREA_CELL_BLOCKED((col + 1) & HALF_MASK, ((y >> 16) + 1) & HALF_MASK);
+                sum = AREA_CELL_BLOCKED(col & HALF_MASK, (FIX_INT(y) + 1) & HALF_MASK);
+                sum += AREA_CELL_BLOCKED((col + 1) & HALF_MASK, (FIX_INT(y) + 1) & HALF_MASK);
                 if (!(x & HALF_MASK)) {
-                    sum += AREA_CELL_BLOCKED((col - 1) & HALF_MASK, ((y >> 16) + 1) & HALF_MASK);
+                    sum += AREA_CELL_BLOCKED((col - 1) & HALF_MASK, (FIX_INT(y) + 1) & HALF_MASK);
                 }
             } else {
                 s32 row;
 
-                along = x >> 16;
-                row   = (y >> 16) & HALF_MASK;
+                along = FIX_INT(x);
+                row   = FIX_INT(y) & HALF_MASK;
                 sum   = AREA_CELL_BLOCKED(along & HALF_MASK, row);
                 sum += AREA_CELL_BLOCKED((along + 1) & HALF_MASK, row);
                 if (!(x & HALF_MASK)) {
@@ -566,31 +565,48 @@ NON_MATCHING s32 func_801A1C5C(s32 x, s32 y, s32 route, s32 unused) {
             break;
         case FACING_RIGHT:
             if (x & HALF_MASK) {
-                column = ((x >> 16) + 1) & HALF_MASK;
-                goto probe_y;
-            }
-        case FACING_LEFT:
-            column = (x >> 16) & HALF_MASK;
-        probe_y:
-            along = y >> 16;
-            sum   = AREA_CELL_BLOCKED(column, along & HALF_MASK);
-            sum += AREA_CELL_BLOCKED(column, (along + 1) & HALF_MASK);
-            if (!(y & HALF_MASK)) {
-                sum += AREA_CELL_BLOCKED(column, (along - 1) & HALF_MASK);
+                s32 col = (FIX_INT(x) + 1) & HALF_MASK;
+                s32 row = FIX_INT(y);
+
+                sum = AREA_CELL_BLOCKED(col, row & HALF_MASK);
+                sum += AREA_CELL_BLOCKED(col, (row + 1) & HALF_MASK);
+                if (!(y & HALF_MASK)) {
+                    sum += AREA_CELL_BLOCKED(col, (row - 1) & HALF_MASK);
+                }
+            } else {
+                s32 col = FIX_INT(x) & HALF_MASK;
+                s32 row = FIX_INT(y);
+
+                sum = AREA_CELL_BLOCKED(col, row & HALF_MASK);
+                sum += AREA_CELL_BLOCKED(col, (row + 1) & HALF_MASK);
+                if (!(y & HALF_MASK)) {
+                    sum += AREA_CELL_BLOCKED(col, (row - 1) & HALF_MASK);
+                }
             }
             sum += Area_IsStepTooHighAt(x, y);
             sum += Area_IsStepTooHighAt(x, y + COORD_HALF);
             sum += Area_IsStepTooHighAt(x, y - COORD_HALF);
             break;
+        case FACING_LEFT: {
+            s32 col = FIX_INT(x) & HALF_MASK;
+            s32 row = FIX_INT(y);
+
+            sum = AREA_CELL_BLOCKED(col, row & HALF_MASK);
+            sum += AREA_CELL_BLOCKED(col, (row + 1) & HALF_MASK);
+            if (!(y & HALF_MASK)) {
+                sum += AREA_CELL_BLOCKED(col, (row - 1) & HALF_MASK);
+            }
+            sum += Area_IsStepTooHighAt(x, y);
+            sum += Area_IsStepTooHighAt(x, y + COORD_HALF);
+            sum += Area_IsStepTooHighAt(x, y - COORD_HALF);
+            break;
+        }
         default:
             sum = 1;
             break;
     }
     return sum != 0;
 }
-#else
-INCLUDE_ASM(func_801A1C5C);
-#endif
 
 /* Accumulates the blocked-cell probes around a 16.16 point for the route's facing. */
 MATCH static s32 func_801A1ED8(s32 x, s32 y, s32 route, s32 unused) {

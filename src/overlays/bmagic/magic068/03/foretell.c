@@ -14,7 +14,7 @@ MATCH static void BMagic_ForetellStart(void) {
     SELF(PartyMember)->pos.x.fixed     = g_BattleEffectBattler->pos.x.fixed;
     SELF(PartyMember)->pos.y.fixed     = g_BattleEffectBattler->pos.y.fixed;
     SELF(PartyMember)->pos.z.fixed     = g_BattleEffectBattler->pos.z.fixed;
-    slot                               = Battle_AllocEffect(1, 28) & BYTE_MASK;
+    slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 28) & BYTE_MASK;
     task                               = SELF(PartyMember);
     g_BattleEffects[slot].header.mode  = 0;
     g_BattleEffects[slot].target.party = task;
@@ -39,7 +39,7 @@ MATCH static void BMagic_ForetellRead(void) {
     if (SELF(PartyMember)->param.tick == 0) {
         party_count  = 0;
         party_levels = 0;
-        for (i = 0; i < 3; i++) {
+        for (i = 0; i < PARTY_SLOT_COUNT; i++) {
             if (g_Game.members[i].header.flags) {
                 if (g_Game.members[i].chr.status & STATUS_KO) {
                     score -= 24;

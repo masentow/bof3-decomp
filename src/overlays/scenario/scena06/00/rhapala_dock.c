@@ -2,7 +2,7 @@
 #include "scena06_00.h"
 
 /* func_801F7C6C */
-MATCH static void Scene_RhapalaDockPart1Run(void) {
+MATCH void Scene_RhapalaDockPart1Run(void) {
     u8 slot;
 
     switch (g_ScenarioState.step) {
@@ -73,7 +73,7 @@ MATCH static void Scene_RhapalaDockPart1Run(void) {
                 slot                        = Actor_FindFreeSpawned();
                 g_ScratchPad.cells.bytes[0] = slot;
                 if ((slot & BYTE_MASK) != GAME_NONE) {
-                    g_SpawnedActors[slot].header.flags                          = 1;
+                    g_SpawnedActors[slot].header.flags                          = ACTOR_FLAG_IN_USE;
                     g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type           = 0x13;
                     g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.x = g_AreaCameraAngle.vx;
                     g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.y = g_AreaCameraAngle.vy;
@@ -96,7 +96,7 @@ MATCH static void Scene_RhapalaDockPart1Run(void) {
                 slot                        = Actor_FindFreeSpawned();
                 g_ScratchPad.cells.bytes[0] = slot;
                 if ((slot & BYTE_MASK) != GAME_NONE) {
-                    g_SpawnedActors[slot].header.flags                          = 1;
+                    g_SpawnedActors[slot].header.flags                          = ACTOR_FLAG_IN_USE;
                     g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type           = 0x13;
                     g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.x = g_AreaCameraAngle.vx;
                     g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.y = g_AreaCameraAngle.vy;
@@ -119,7 +119,7 @@ MATCH static void Scene_RhapalaDockPart1Run(void) {
 }
 
 /* func_801F8188 */
-MATCH static void Scene_RhapalaDockPart2Run(void) {
+MATCH void Scene_RhapalaDockPart2Run(void) {
     u8  slot;
     u8* char_slots;
 
@@ -144,7 +144,7 @@ MATCH static void Scene_RhapalaDockPart2Run(void) {
             slot                        = Actor_FindFreeSpawned();
             g_ScratchPad.cells.bytes[0] = slot;
             if ((slot & BYTE_MASK) != GAME_NONE) {
-                g_SpawnedActors[slot].header.flags                          = 1;
+                g_SpawnedActors[slot].header.flags                          = ACTOR_FLAG_IN_USE;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type           = 0x31;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.x = g_AreaCameraAngle.vx;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.y = g_AreaCameraAngle.vy;
@@ -169,7 +169,7 @@ MATCH static void Scene_RhapalaDockPart2Run(void) {
             slot                        = Actor_FindFreeSpawned();
             g_ScratchPad.cells.bytes[0] = slot;
             if ((slot & BYTE_MASK) != GAME_NONE) {
-                g_SpawnedActors[slot].header.flags                          = 1;
+                g_SpawnedActors[slot].header.flags                          = ACTOR_FLAG_IN_USE;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type           = 0x13;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.x = -949;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.y = g_AreaCameraAngle.vy;
@@ -199,7 +199,7 @@ MATCH static void Scene_RhapalaDockPart2Run(void) {
             slot                        = Actor_FindFreeSpawned();
             g_ScratchPad.cells.bytes[0] = slot;
             if ((slot & BYTE_MASK) != GAME_NONE) {
-                g_SpawnedActors[slot].header.flags                          = 1;
+                g_SpawnedActors[slot].header.flags                          = ACTOR_FLAG_IN_USE;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type           = 0x13;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.x = -682;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.y = g_AreaCameraAngle.vy;
@@ -222,7 +222,7 @@ MATCH static void Scene_RhapalaDockPart2Run(void) {
             slot                        = Actor_FindFreeSpawned();
             g_ScratchPad.cells.bytes[0] = slot;
             if ((slot & BYTE_MASK) != GAME_NONE) {
-                g_SpawnedActors[slot].header.flags                          = 1;
+                g_SpawnedActors[slot].header.flags                          = ACTOR_FLAG_IN_USE;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type           = 0x13;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.x = 0;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.y = g_AreaCameraAngle.vy;
@@ -238,7 +238,7 @@ MATCH static void Scene_RhapalaDockPart2Run(void) {
             slot                        = Actor_FindFreeSpawned();
             g_ScratchPad.cells.bytes[0] = slot;
             if ((slot & BYTE_MASK) != GAME_NONE) {
-                g_SpawnedActors[slot].header.flags                          = 1;
+                g_SpawnedActors[slot].header.flags                          = ACTOR_FLAG_IN_USE;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type           = 0x13;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.x = -682;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.y = g_AreaCameraAngle.vy;
@@ -282,7 +282,7 @@ MATCH static void Scene_RhapalaDockPart2Run(void) {
 }
 
 /* func_801F8B50 */
-MATCH static void Scene_RhapalaDockPart3Run(void) {
+MATCH void Scene_RhapalaDockPart3Run(void) {
     switch (g_ScenarioState.step) {
         case 0:
             SCENARIO_MESSAGE_WAIT(MSG_SCENA06_013, 1);
@@ -381,7 +381,7 @@ MATCH static void Scene_RhapalaDockPart3Run(void) {
 }
 
 /* func_801F8F18 */
-MATCH static void Scene_RhapalaDockPart4Run(void) {
+MATCH void Scene_RhapalaDockPart4Run(void) {
     switch (g_ScenarioState.step) {
         case 0:
             UI_ModeSet(UI_MODE_LONG_FADE_OUT);
@@ -425,7 +425,7 @@ MATCH static void Scene_RhapalaDockPart4Run(void) {
 }
 
 /* func_801F90C0 */
-MATCH static void Scene_RhapalaDockPart5Run(void) {
+MATCH void Scene_RhapalaDockPart5Run(void) {
     u8 count;
     u8 slot;
 
@@ -468,7 +468,7 @@ MATCH static void Scene_RhapalaDockPart5Run(void) {
             slot                        = Actor_FindFreeSpawned();
             g_ScratchPad.cells.bytes[0] = slot;
             if ((slot & BYTE_MASK) != GAME_NONE) {
-                g_SpawnedActors[slot].header.flags                          = 1;
+                g_SpawnedActors[slot].header.flags                          = ACTOR_FLAG_IN_USE;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type           = 0x13;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.x = -528;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.y = g_AreaCameraAngle.vy;
@@ -499,7 +499,7 @@ MATCH static void Scene_RhapalaDockPart5Run(void) {
             slot                        = Actor_FindFreeSpawned();
             g_ScratchPad.cells.bytes[0] = slot;
             if ((slot & BYTE_MASK) != GAME_NONE) {
-                g_SpawnedActors[slot].header.flags                          = 1;
+                g_SpawnedActors[slot].header.flags                          = ACTOR_FLAG_IN_USE;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type           = 0x13;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.x = -682;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.y = g_AreaCameraAngle.vy;
@@ -587,3 +587,22 @@ MATCH static void Scene_RhapalaDockPart5Run(void) {
             break;
     }
 }
+
+Callback g_SceneStateHandlers[18] = {Scene_ModeIdle,
+                                     Scene_WyndiaCastleRun,
+                                     Scene_RhapalaDockPart1Run,
+                                     Scene_RhapalaDockPart2Run,
+                                     Scene_RhapalaDockPart3Run,
+                                     Scene_RhapalaDockPart4Run,
+                                     Scene_RhapalaDockPart5Run,
+                                     Scene_BeydTrainingRun,
+                                     Scene_BeydBattlesPart1Run,
+                                     Scene_BeydBattlesPart2Run,
+                                     Scene_BeydBattlesPart3Run,
+                                     Scene_MaekyssGorgePart1Run,
+                                     Scene_MaekyssGorgePart2Run,
+                                     Scene_MaekyssGorgePart3Run,
+                                     Scene_Battle28Part1Run,
+                                     Scene_Battle28Part2Run,
+                                     Scene_RhapalaCheckpointPart1Run,
+                                     Scene_RhapalaCheckpointPart2Run};

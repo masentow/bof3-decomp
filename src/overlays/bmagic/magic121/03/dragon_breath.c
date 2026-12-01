@@ -27,7 +27,7 @@ MATCH static void BMagic_DragonBreathStart(void) {
     task->pos.x.fixed                  = battler->pos.x.fixed;
     task->pos.y.fixed                  = battler->pos.y.fixed;
     task->pos.z.fixed                  = battler->pos.z.fixed;
-    slot                               = Battle_AllocEffect(1, 90) & BYTE_MASK;
+    slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 90) & BYTE_MASK;
     g_BattleEffects[slot].target.party = SELF(PartyMember);
     g_BattleEffects[slot].header.mode  = 0;
     g_BattleEffects[slot].arg.count    = 4;
@@ -343,3 +343,6 @@ MATCH static void func_801F06E8(u8 count) {
 
     MAGIC121_DRAW_BOLT(count, -0x400);
 }
+
+Callback g_BMagicEffectModeHandlers[8] = {BMagic_UpdateDragonBreath,     BMagic_DragonBreathBeamAim,  BMagic_DragonBreathBeamWiden, BMagic_DragonBreathBeamHit,
+                                          Effect_CountUpWorkByteAndStep, BMagic_DragonBreathBeamHold, BMagic_DragonBreathBeamWait,  BMagic_DragonBreathBeamEnd};

@@ -19,11 +19,11 @@ MATCH static void BMagic_RagnarokStart(void) {
     SELF(PartyMember)->param.tick = 0;
     SELF(PartyMember)->arg.count  = 0x58;
     SELF(PartyMember)->header.mode += 1;
-    slot                               = Battle_AllocEffect(1, 16) & BYTE_MASK;
+    slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 16) & BYTE_MASK;
     g_BattleEffects[slot].target.party = SELF(PartyMember);
     g_BattleEffects[slot].header.mode  = 1;
     SELF(PartyMember)->param.tick += 1;
-    slot                               = Battle_AllocEffect(1, 16) & BYTE_MASK;
+    slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 16) & BYTE_MASK;
     work                               = SELF(PartyMember);
     g_BattleEffects[slot].header.mode  = 0;
     g_BattleEffects[slot].arg.count    = 0x28;
@@ -86,7 +86,7 @@ MATCH static void BMagic_RagnarokBurst(void) {
     if (SELF(PartyMember)->param.tick == 0) {
         func_800A9610(g_Battle.target_selector, 16);
         for (i = 0; i < 6; i++) {
-            slot                               = Battle_AllocEffect(1, 16) & BYTE_MASK;
+            slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 16) & BYTE_MASK;
             work                               = SELF(PartyMember);
             g_BattleEffects[slot].header.mode  = 2;
             g_BattleEffects[slot].param.tick   = i;
@@ -161,7 +161,7 @@ MATCH static void BMagic_RagnarokSpriteChild(void) {
 #include "overlays/bmagic/shared/Effect_CountDownTimerStep.h"
 
 /* func_801EF528 */
-MATCH static void BMagic_RagnarokSpriteInit(void) {
+MATCH void BMagic_RagnarokSpriteInit(void) {
     PartyMember* work;
     PartyMember* next;
 
@@ -195,7 +195,7 @@ MATCH static void BMagic_RagnarokSpriteInit(void) {
 }
 
 /* func_801EF648 */
-MATCH static void BMagic_RagnarokSpriteRise(void) {
+MATCH void BMagic_RagnarokSpriteRise(void) {
     PartyMember* work;
 
     SELF(PartyMember)->screen_x.value = (RANDOM_MASK(3)) + 0x9F;
@@ -208,7 +208,7 @@ MATCH static void BMagic_RagnarokSpriteRise(void) {
 }
 
 /* func_801EF6B4 */
-MATCH static void BMagic_RagnarokSpriteClimb(void) {
+MATCH void BMagic_RagnarokSpriteClimb(void) {
     u16 position;
 
     SELF(PartyMember)->screen_x.value = RANDOM_MASK(3) + 0x9F;
@@ -221,7 +221,7 @@ MATCH static void BMagic_RagnarokSpriteClimb(void) {
 }
 
 /* func_801EF740 */
-MATCH static void BMagic_RagnarokSpriteLeave(void) {
+MATCH void BMagic_RagnarokSpriteLeave(void) {
     u16 position;
 
     SELF(PartyMember)->screen_x.value = RANDOM_MASK(3) + 0x9F;
@@ -244,7 +244,7 @@ MATCH static void func_801EF7B4(void) {
 }
 
 /* func_801EF844 */
-MATCH static void BMagic_RagnarokRingInit(void) {
+MATCH void BMagic_RagnarokRingInit(void) {
     PartyMember* member;
 
     member              = SELF(PartyMember);
@@ -259,7 +259,7 @@ MATCH static void BMagic_RagnarokRingInit(void) {
 }
 
 /* func_801EF8C0 */
-MATCH static void BMagic_RagnarokRingGrow(void) {
+MATCH void BMagic_RagnarokRingGrow(void) {
     PartyMember* member;
 
     member = SELF(PartyMember);
@@ -320,7 +320,7 @@ MATCH static void BMagic_RagnarokSparkRun(void) {
 }
 
 /* func_801F0040 */
-MATCH static void BMagic_RagnarokSparkInit(void) {
+MATCH void BMagic_RagnarokSparkInit(void) {
     PartyMember* work;
     s32*         channel;
 
@@ -334,7 +334,7 @@ MATCH static void BMagic_RagnarokSparkInit(void) {
     SELF(PartyMember)->header.step += 1;
 }
 
-MATCH static void func_801F00D8(void) {
+MATCH void func_801F00D8(void) {
     PartyMember* work;
 
     work            = SELF(PartyMember);
@@ -379,3 +379,7 @@ MATCH static void BMagic_RagnarokDrawSpark(void) {
                   &flag);
     GFX_AddPrim(BMAGIC_LAYER_OVER_BATTLERS, sizeof(POLY_FT4));
 }
+
+Callback g_BMagicRagnarokSpriteChildHandlers[5] = {Effect_CountDownTimerStep, BMagic_RagnarokSpriteInit, BMagic_RagnarokSpriteRise, BMagic_RagnarokSpriteClimb, BMagic_RagnarokSpriteLeave};
+Callback D_801F048C[4]                          = {BMagic_RagnarokRingInit, BMagic_RagnarokRingGrow, Effect_StepWhileTickUnderThree, Effect_TickOnTimerZero};
+Callback D_801F049C[2]                          = {BMagic_RagnarokSparkInit, func_801F00D8};

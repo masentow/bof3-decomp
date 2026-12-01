@@ -111,7 +111,7 @@ MATCH void Battle_CastJump(void) {
     u8  battler;
     u16 value;
     u8  battler_index;
-    u8  selection_type;
+    u8  target_selector;
     /* FAKE: the retail enemy row index is in v0 and the offset chain in v1. */
     FAKE_REG(u32, enemy_index, "v0");
 
@@ -139,13 +139,13 @@ MATCH void Battle_CastJump(void) {
                 break;
         }
     battler_index                     = g_Battle.active_battler;
-    selection_type                    = g_Battle.target;
-    g_Battle.target_record->hp_change = Battle_CalcDamage(battler_index, selection_type, 0xFFFFU);
+    target_selector                   = g_Battle.target;
+    g_Battle.target_record->hp_change = Battle_CalcDamage(battler_index, target_selector, 0xFFFFU);
 }
 
 /* func_800A0564 */
 MATCH void Battle_CastDouse(void) {
-    BattleSetSelectionFlag(0x2000u);
+    Battle_SetSelectionFlag(0x2000u);
 }
 
 /* func_800A0660 */
@@ -245,7 +245,7 @@ MATCH void Battle_StopTurns(void) {
         do {
             if (g_Battle.turn_order[slot] != GAME_NONE) {
                 func_801DDFEC(slot);
-                g_Battle.turn_order[slot] = 0xFF;
+                g_Battle.turn_order[slot] = GAME_NONE;
             }
             base += 1;
             slot = base & BYTE_MASK;
@@ -266,14 +266,14 @@ MATCH void Battle_CastWardOfLight(void) {
 
 /* func_800A0A40 */
 MATCH void Battle_CastTimedBlow(void) {
-    volatile u16* pFlag;
+    volatile u16* battle_flags;
     u16           flag;
     u32           battler_index;
 
-    pFlag         = &g_Battle.flags;
-    flag          = *pFlag;
+    battle_flags  = &g_Battle.flags;
+    flag          = *battle_flags;
     battler_index = g_Battle.active_battler;
-    *pFlag        = flag | BATTLE_STATE_DAMAGE_APPLIED;
+    *battle_flags = flag | BATTLE_STATE_DAMAGE_APPLIED;
     if (BATTLER_IS_PLAYER(battler_index)) {
         u16 base;
 
@@ -400,7 +400,7 @@ MATCH void func_800A0D64(void) {
 
 /* func_800A0E68 */
 MATCH void Battle_CastBoneDance(void) {
-    BattleApplyHalfDamage(0x20);
+    Battle_ApplyHalfDamageAnim(0x20);
 }
 
 /* A party actor's fatigue rises below 5 and the party stats are rebuilt; an enemy actor loses a tenth of its
@@ -521,24 +521,24 @@ MATCH void Battle_CastFocus(void) {
  */
 /* func_800A15DC */
 MATCH void Battle_CastMeditation(void) {
-    u32          playerIndex;
+    u32          player_index;
     s32          enemy_index;
     u8           counter;
-    volatile u8* battlerPtr;
+    volatile u8* active_battler;
     u32          battler;
 
     Battle_MarkDamageApplied();
-    battlerPtr = &g_Battle.active_battler;
-    if ((battler = LOBU(*battlerPtr)) < 3U) {
+    active_battler = &g_Battle.active_battler;
+    if ((battler = LOBU(*active_battler)) < 3U) {
         g_Game.members[battler].u.turn.action_flags.value |= BATTLER_ACTION_MEDITATION;
-        playerIndex = *battlerPtr;
-        counter     = g_Game.members[playerIndex].unk_139;
+        player_index = *active_battler;
+        counter      = g_Game.members[player_index].unk_139;
         if (counter < 2U) {
-            g_Game.members[playerIndex].unk_139 = counter + 1;
+            g_Game.members[player_index].unk_139 = counter + 1;
         }
     } else {
         ENEMY_COMBATANT(battler).turn.action_flags.value |= BATTLER_ACTION_MEDITATION;
-        enemy_index = *battlerPtr - 3;
+        enemy_index = *active_battler - 3;
         counter     = g_BattleEnemyBattlers[enemy_index].unk_115;
         if (counter < 2U) {
             g_BattleEnemyBattlers[enemy_index].unk_115 = counter + 1;
@@ -581,7 +581,7 @@ MATCH void Battle_CastSanctuary(void) {
         g_Game.members[ACTIVE_BATTLER].u.turn.action_flags.volatile_value &= 0xFFFBC43F;
         Battle_RescaleStats(ACTIVE_BATTLER);
     } else {
-        for (i = 0; i < 8; i++) {
+        for (i = 0; i < ENEMY_STAT_MULTIPLIER_COUNT; i++) {
             ENEMY_COMBATANT(ACTIVE_BATTLER).stat_multipliers[i] = 0;
         }
         ENEMY_COMBATANT(ACTIVE_BATTLER).turn.damage_flags.value &= ~(BATTLER_DAMAGE_REPRISAL | BATTLER_DAMAGE_IMMUNE);
@@ -651,7 +651,7 @@ MATCH void Battle_CastKyrie(void) {
 }
 
 MATCH void func_800A1BE4(void) {
-    BattleSelectionDelta(1);
+    Battle_SelectionDelta(1);
 }
 
 /* INFERRED: the +0x00 flag word and 0x140-byte row match Battle_SelectStepRule. */
@@ -745,7 +745,7 @@ MATCH void Battle_CastLastResort(void) {
 
 /* func_800A21D0 */
 MATCH void Battle_CastGloom(void) {
-    BattleSetSelectionFlag(0x800u);
+    Battle_SetSelectionFlag(0x800u);
 }
 
 /* func_800A22CC */
@@ -769,9 +769,9 @@ MATCH void Battle_CastBerserk(void) {
 /* func_800A23CC */
 MATCH void Battle_CastVenom(void) {
     Battle_MarkDamageApplied();
-    Battle_TryAddStatus(0x20);
-    Battle_TryAddStatus(0x80);
-    Battle_TryAddStatus(0x08);
+    Battle_TryAddStatus(STATUS_CONFUSED);
+    Battle_TryAddStatus(STATUS_POISONED);
+    Battle_TryAddStatus(STATUS_BLIND);
 }
 
 /* func_800A2404 */
@@ -783,7 +783,7 @@ MATCH void Battle_CastDeath(void) {
 
 /* func_800A243C */
 MATCH void Battle_CastDragonBreath(void) {
-    BattleSelectionDelta(2);
+    Battle_SelectionDelta(2);
 }
 
 MATCH void func_800A250C(void) {
@@ -797,7 +797,7 @@ MATCH void func_800A250C(void) {
         selection_type = g_BattleTarget;
     } while (0);
     if (Battle_RollElementHit(battler_index, selection_type, 0x80) == 0) {
-        Battle_AddStatus(g_Battle.target, 8);
+        Battle_AddStatus(g_Battle.target, STATUS_BLIND);
     }
 }
 
@@ -844,7 +844,7 @@ MATCH void Battle_CastParalyzer(void) {
     half                              = Battle_CalcDamage(battler_index, selection_type, BATTLE_ELEMENT_FROM_WEAPON) / 2;
     g_Battle.target_record->hp_change = half;
     if (half != 0 && Battle_PickAbility(*battler, g_Battle.target) == 0) {
-        Battle_TryAddStatus(4);
+        Battle_TryAddStatus(STATUS_PARALYZED);
     }
 }
 

@@ -27,7 +27,7 @@ MATCH static void Scene_BalioSunderPart1Run(void) {
             if (g_ScriptVars[0] == 6) {
                 SND_SeqStop(0, 1);
                 g_ScenarioState.step = 4;
-                D_80146258 |= GAME_FLAG_SCROLL_LOCK;
+                g_GameFlags |= GAME_FLAG_SCROLL_LOCK;
             }
             break;
         case 4:
@@ -59,7 +59,7 @@ MATCH static void Scene_BalioSunderPart1Run(void) {
             }
             break;
         case 16:
-            if (g_SysThreads[2].state == 0) {
+            if (WINDOW_EFFECT_IDLE()) {
                 g_ScriptVars[0]      = 0x1A;
                 g_AreaDrawFlags      = 0;
                 g_ScenarioState.step = 0x11;
@@ -70,7 +70,7 @@ MATCH static void Scene_BalioSunderPart1Run(void) {
                 g_AreaDrawFlags = AREA_DRAW_ALL_FLAGS;
                 UI_ModeSet(UI_MODE_LONG_WHITE_IN);
                 g_ScenarioState.step = 0x12;
-                func_801BFE34(0x1C0000, 0x5B0000, 0xC);
+                Game_BattleStartEncounter(0x1C0000, 0x5B0000, 0xC);
                 g_ScriptVars[0] = 0x1C;
             }
             break;
@@ -95,7 +95,7 @@ MATCH static void Scene_BalioSunderPart1Run(void) {
             }
             break;
         case 21:
-            if (g_SysThreads[2].state == 0) {
+            if (WINDOW_EFFECT_IDLE()) {
                 g_AreaDrawFlags      = 0;
                 g_ScenarioState.step = 0x16;
             }
@@ -123,7 +123,7 @@ MATCH static void Scene_BalioSunderPart1Run(void) {
             }
             break;
         case 26:
-            if (g_SysThreads[2].state == 0) {
+            if (WINDOW_EFFECT_IDLE()) {
                 g_AreaDrawFlags      = 0;
                 g_ScenarioState.step = 0x1B;
             }
@@ -143,7 +143,7 @@ MATCH static void Scene_BalioSunderPart1Run(void) {
         case 29:
             if (g_ScriptVars[0] == 6) {
                 Char_RebuildPartyStats();
-                D_80146258 ^= GAME_FLAG_SCROLL_LOCK;
+                g_GameFlags ^= GAME_FLAG_SCROLL_LOCK;
                 SCRIPT_VARS_CLEAR_EXCEPT_CHOICE();
                 Game_ClearScriptActive();
                 SCENARIO_RETURN_TO_START();
@@ -224,11 +224,11 @@ MATCH static void Scene_BalioSunderPart3Run(void) {
                 break;
             }
             g_ScriptVars[0] = 1;
-            func_801C601C(0);
+            Area_ScrollStartRoute(0);
             slot                        = Actor_FindFreeSpawned();
             g_ScratchPad.cells.bytes[0] = slot;
             if ((slot & BYTE_MASK) != GAME_NONE) {
-                g_SpawnedActors[slot].header.flags                          = 1;
+                g_SpawnedActors[slot].header.flags                          = ACTOR_FLAG_IN_USE;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type           = 0x13;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.x = -0x4D0;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.y = g_AreaCameraAngle.vy;
@@ -244,7 +244,7 @@ MATCH static void Scene_BalioSunderPart3Run(void) {
             slot                        = Actor_FindFreeSpawned();
             g_ScratchPad.cells.bytes[0] = slot;
             if ((slot & BYTE_MASK) != GAME_NONE) {
-                g_SpawnedActors[slot].header.flags                          = 1;
+                g_SpawnedActors[slot].header.flags                          = ACTOR_FLAG_IN_USE;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type           = 0x13;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.x = -0x2AA;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.y = g_AreaCameraAngle.vy;
@@ -257,7 +257,7 @@ MATCH static void Scene_BalioSunderPart3Run(void) {
             if (g_ScriptVars[0] != 3) {
                 break;
             }
-            D_80146258 |= 8;
+            g_GameFlags |= 8;
             Scene_SetupParty(1);
             g_ScenarioState.step = 0xF;
             break;
@@ -276,8 +276,8 @@ MATCH static void Scene_BalioSunderPart3Run(void) {
             if (g_ScriptVars[0] != 0x27) {
                 break;
             }
-            func_801BFE34(TO_COORD(0x1E), TO_COORD(0x11), 0xD);
-            func_801C7A54(0xD);
+            Game_BattleStartEncounter(TO_COORD(0x1E), TO_COORD(0x11), 0xD);
+            Game_BattleStartScripted(0xD);
             g_ScenarioState.step = 0x11;
             break;
         case 17:
@@ -297,7 +297,7 @@ MATCH static void Scene_BalioSunderPart3Run(void) {
     }
 }
 
-#include "overlays/area/shared/Actor_SeedPartySlot.h"
+#include "shared/Actor_SeedPartySlot.h"
 
 /* func_801FB0E8 */
 MATCH static void Scene_ModeIdle_801FB0E8(void) {

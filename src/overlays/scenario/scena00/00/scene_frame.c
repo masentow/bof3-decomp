@@ -159,7 +159,8 @@ MATCH static void func_801F6E48(void) {
 
     func_801AC1DC(origin, work_cell->channel_1C);
 
-    setVector(&projection, ((origin[0] + SELF(Actor)->pos.x.fixed) >> 9) - 0x4000, ((origin[1] + SELF(Actor)->pos.y.fixed) >> 9) - 0x4000, -(origin[2] + COORD_INT(SELF(Actor)->pos.z)) / 2);
+    setVector(&projection, ((origin[0] + SELF(Actor)->pos.x.fixed) >> 9) - AREA_CELL_ORIGIN, ((origin[1] + SELF(Actor)->pos.y.fixed) >> 9) - AREA_CELL_ORIGIN,
+              -(origin[2] + COORD_INT(SELF(Actor)->pos.z)) / 2);
 
     work_cell->projected = RotTransPers(&projection, (long*)&poly->x0, &depth, &flag);
 
@@ -438,14 +439,14 @@ MATCH static void Scene_DrawLine(volatile SceneLinePoint to, volatile SceneLineP
     prim = GFX_CURSOR(LINE_F2);
     SetLineF2(prim);
 
-    vec.vx  = ((from.x >> 9) - 0x4000);
-    vec.vy  = ((from.y >> 9) - 0x4000);
+    vec.vx  = ((from.x >> 9) - AREA_CELL_ORIGIN);
+    vec.vy  = ((from.y >> 9) - AREA_CELL_ORIGIN);
     point_z = (Coord*)&from.z;
     vec.vz  = (-point_z->part.integer / 2);
     RotTransPers(&vec, (long*)&prim->x0, &p, &flag);
 
-    vec.vx  = ((to.x >> 9) - 0x4000);
-    vec.vy  = ((to.y >> 9) - 0x4000);
+    vec.vx  = ((to.x >> 9) - AREA_CELL_ORIGIN);
+    vec.vy  = ((to.y >> 9) - AREA_CELL_ORIGIN);
     point_z = (Coord*)&to.z;
     vec.vz  = (-point_z->part.integer / 2);
     RotTransPers(&vec, (long*)&prim->x1, &p, &flag);
@@ -686,7 +687,7 @@ MATCH static void Scene_BladesDraw(void) {
     POLY_G3*     prim;
 
     work          = SELF(SceneEffect);
-    work->angle.z = (work->counter_09 << 12) / 360;
+    work->angle.z = DEG(work->counter_09);
     angle         = work->counter_10;
     size          = work->counter_0C;
 
@@ -971,7 +972,8 @@ MATCH static void func_801F8D90(void) {
 
     func_801AC1DC(origin, work[0x10]);
 
-    setVector(&projection, ((origin[0] + SELF(Actor)->pos.x.fixed) >> 9) - 0x4000, ((origin[1] + SELF(Actor)->pos.y.fixed) >> 9) - 0x4000, -(origin[2] + COORD_INT(SELF(Actor)->pos.z)) / 2);
+    setVector(&projection, ((origin[0] + SELF(Actor)->pos.x.fixed) >> 9) - AREA_CELL_ORIGIN, ((origin[1] + SELF(Actor)->pos.y.fixed) >> 9) - AREA_CELL_ORIGIN,
+              -(origin[2] + COORD_INT(SELF(Actor)->pos.z)) / 2);
 
     work_cell->projected = RotTransPers(&projection, (long*)&poly->x0, &depth, &flag);
 
@@ -983,7 +985,8 @@ MATCH static void func_801F8D90(void) {
     SELF_SET(second);
     func_801AC1DC(origin, work[0x1C]);
 
-    setVector(&projection, ((origin[0] + SELF(Actor)->pos.x.fixed) >> 9) - 0x4000, ((origin[1] + SELF(Actor)->pos.y.fixed) >> 9) - 0x4000, -(origin[2] + COORD_INT(SELF(Actor)->pos.z)) / 2);
+    setVector(&projection, ((origin[0] + SELF(Actor)->pos.x.fixed) >> 9) - AREA_CELL_ORIGIN, ((origin[1] + SELF(Actor)->pos.y.fixed) >> 9) - AREA_CELL_ORIGIN,
+              -(origin[2] + COORD_INT(SELF(Actor)->pos.z)) / 2);
 
     work_cell->projected = RotTransPers(&projection, (long*)&poly->x2, &depth, &flag);
 
@@ -1073,7 +1076,7 @@ MATCH static void Scene_ModeEnterArea(void) {
             g_ScratchPad.cells.bytes[0] = slot;
             actor_slot                  = slot & BYTE_MASK;
             if (actor_slot != GAME_NONE) {
-                g_SpawnedActors[actor_slot].header.flags                = 1;
+                g_SpawnedActors[actor_slot].header.flags                = ACTOR_FLAG_IN_USE;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type       = 0x10;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].counter_18 = 2;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].counter_1C = 2;
@@ -1159,7 +1162,7 @@ MATCH static void func_801F9644(void) {
             slot                        = id & BYTE_MASK;
             g_ScratchPad.cells.bytes[0] = id;
             if (slot != GAME_NONE) {
-                g_SpawnedActors[slot].header.flags                          = 1;
+                g_SpawnedActors[slot].header.flags                          = ACTOR_FLAG_IN_USE;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type           = 0x13;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.x = *timer - 170;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.y = g_AreaCameraAngle.vy;
@@ -1208,7 +1211,7 @@ MATCH static void func_801F9868(void) {
                     slot                        = free_slot & BYTE_MASK;
                     g_ScratchPad.cells.bytes[0] = free_slot;
                     if (slot != GAME_NONE) {
-                        g_SpawnedActors[slot].header.flags                          = 1;
+                        g_SpawnedActors[slot].header.flags                          = ACTOR_FLAG_IN_USE;
                         g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type           = 0x13;
                         g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.x = g_AreaCameraAngle.vx;
                         g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.y = g_AreaCameraAngle.vy;
@@ -1351,7 +1354,7 @@ MATCH static void func_801F9BE4(void) {
             }
             g_ScratchPad.cells.bytes[0] = Actor_FindFreeSpawned();
             if ((g_ScratchPad.cells.bytes[0] & BYTE_MASK) != GAME_NONE) {
-                g_SpawnedActors[g_ScratchPad.cells.bytes[0]].header.flags   = 1;
+                g_SpawnedActors[g_ScratchPad.cells.bytes[0]].header.flags   = ACTOR_FLAG_IN_USE;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type           = 0x13;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.x = g_AreaCameraAngle.vx + 384;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.y = g_AreaCameraAngle.vy;
@@ -1387,7 +1390,7 @@ MATCH static void func_801F9FB8(void) {
                 id                          = Actor_FindFreeSpawned();
                 g_ScratchPad.cells.bytes[0] = id;
                 if ((id & BYTE_MASK) != GAME_NONE) {
-                    g_SpawnedActors[id].header.flags                            = 1;
+                    g_SpawnedActors[id].header.flags                            = ACTOR_FLAG_IN_USE;
                     g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type           = 0x13;
                     g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.x = g_AreaCameraAngle.vx + 448;
                     g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.y = g_AreaCameraAngle.vy;
@@ -1483,7 +1486,7 @@ MATCH static void func_801FA27C(void) {
             id                          = Actor_FindFreeSpawned();
             g_ScratchPad.cells.bytes[0] = id;
             if ((id & BYTE_MASK) != GAME_NONE) {
-                g_SpawnedActors[id].header.flags                            = 1;
+                g_SpawnedActors[id].header.flags                            = ACTOR_FLAG_IN_USE;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type           = 0x13;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.x = -842;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.y = g_AreaCameraAngle.vy;
@@ -1500,7 +1503,7 @@ MATCH static void func_801FA27C(void) {
             id                          = Actor_FindFreeSpawned();
             g_ScratchPad.cells.bytes[0] = id;
             if ((id & BYTE_MASK) != GAME_NONE) {
-                g_SpawnedActors[id].header.flags                            = 1;
+                g_SpawnedActors[id].header.flags                            = ACTOR_FLAG_IN_USE;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type           = 0x13;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.x = -684;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.y = g_AreaCameraAngle.vy;

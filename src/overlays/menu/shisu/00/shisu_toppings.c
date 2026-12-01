@@ -42,11 +42,11 @@ MATCH void Shisu_RunBase(void) {
 }
 
 /* func_801D2C48 */
-MATCH static void Menu_DoNothing(void) {
+MATCH void Menu_DoNothing(void) {
 }
 
 /* func_801D2C50 */
-MATCH static void Shisu_TurnBaseRight(void) {
+MATCH void Shisu_TurnBaseRight(void) {
     s32* angle;
 
     angle = &g_ShisuBaseAngle;
@@ -54,10 +54,10 @@ MATCH static void Shisu_TurnBaseRight(void) {
     Shisu_UpdateBaseScale();
 }
 
-MATCH static void Shisu_TurnBaseStep(void) {
+MATCH void Shisu_TurnBaseStep(void) {
     s32* angle = &g_ShisuBaseAngle;
 
-    if ((*angle & 0xFFF) != 0) {
+    if ((*angle & ANGLE_MASK) != 0) {
         *angle     = (*angle + 0x40) & 0xFC0;
         D_801DA04E = 0;
     } else {
@@ -67,7 +67,7 @@ MATCH static void Shisu_TurnBaseStep(void) {
 }
 
 /* func_801D2CE4 */
-MATCH static void Shisu_DropBase(void) {
+MATCH void Shisu_DropBase(void) {
     s32* p;
     s32  h;
 
@@ -83,7 +83,7 @@ MATCH static void Shisu_DropBase(void) {
     Shisu_UpdateBaseScale();
 }
 
-MATCH static void Shisu_BaseHold(void) {
+MATCH void Shisu_BaseHold(void) {
     Shisu_UpdateBaseScale();
 }
 
@@ -93,11 +93,11 @@ MATCH void Shisu_RunTopping(void) {
 }
 
 /* func_801D2DE4 */
-MATCH static void Menu_DoNothing_801D2DE4(void) {
+MATCH void Menu_DoNothing_801D2DE4(void) {
 }
 
 /* func_801D2DEC */
-MATCH static void Shisu_TurnToppingLeft(void) {
+MATCH void Shisu_TurnToppingLeft(void) {
     s32* angle;
 
     angle = &g_ShisuToppingAngle;
@@ -105,10 +105,10 @@ MATCH static void Shisu_TurnToppingLeft(void) {
     Shisu_UpdateToppingScale();
 }
 
-MATCH static void Shisu_TurnToppingStep(void) {
+MATCH void Shisu_TurnToppingStep(void) {
     s32* angle = &g_ShisuToppingAngle;
 
-    if ((*angle & 0xFFF) != 0) {
+    if ((*angle & ANGLE_MASK) != 0) {
         *angle     = (*angle - 0x40) & 0xFC0;
         D_801DA0C6 = 0;
     } else {
@@ -117,7 +117,7 @@ MATCH static void Shisu_TurnToppingStep(void) {
     Shisu_UpdateToppingScale();
 }
 
-MATCH static void Shisu_ToppingFall(void) {
+MATCH void Shisu_ToppingFall(void) {
     s32* follow;
     s32  target;
     s32  delta;
@@ -135,12 +135,12 @@ MATCH static void Shisu_ToppingFall(void) {
     Shisu_UpdateToppingScale();
 }
 
-MATCH static void Shisu_ToppingHold(void) {
+MATCH void Shisu_ToppingHold(void) {
     Shisu_UpdateToppingScale();
 }
 
 /* func_801D2F68 */
-MATCH static void Shisu_TurnToppingRight(void) {
+MATCH void Shisu_TurnToppingRight(void) {
     s32* angle;
 
     angle = &g_ShisuToppingAngle;
@@ -154,7 +154,7 @@ MATCH void Menu_RunShisuTask(void) {
 }
 
 /* func_801D2FE0 */
-MATCH static void Menu_DoNothing_801D2FE0(void) {
+MATCH void Menu_DoNothing_801D2FE0(void) {
 }
 
 MATCH void UI_CursorDrawPanel(void) {
@@ -162,7 +162,7 @@ MATCH void UI_CursorDrawPanel(void) {
 }
 
 /* func_801D3018 */
-MATCH static void Menu_RunShisuTask1(void) {
+MATCH void Menu_RunShisuTask1(void) {
     s16 id;
 
     g_ShisuTask1StepHandlers[g_UIPanelCurrent->state]();
@@ -174,12 +174,12 @@ MATCH static void Menu_RunShisuTask1(void) {
 }
 
 /* func_801D30E4 */
-MATCH static void UI_PanelSlideOutTask_801D30E4(void) {
+MATCH void UI_PanelSlideOutTask_801D30E4(void) {
     Menu_SlidePanelUp();
 }
 
 /* func_801D3124 */
-MATCH static void UI_PanelSlideInTaskTop_801D3124(void) {
+MATCH void UI_PanelSlideInTaskTop_801D3124(void) {
     u16 next_pos;
 
     next_pos                 = g_UIPanelCurrent->pos.vy + 0x10;
@@ -197,12 +197,12 @@ MATCH void Shisu_UpdateCommandPanel(void) {
 }
 
 /* func_801D31CC */
-MATCH static void UI_PanelSlideOutTask_801D31CC(void) {
+MATCH void UI_PanelSlideOutTask_801D31CC(void) {
     Menu_SlidePanelUp();
 }
 
 /* func_801D320C */
-MATCH static void Menu_AdvancePanelY(void) {
+MATCH void Menu_AdvancePanelY(void) {
     u16 next_pos;
 
     next_pos                 = g_UIPanelCurrent->pos.vy + 0x10;
@@ -219,7 +219,7 @@ MATCH void Menu_RunShisuTask3(void) {
     func_801D3320(g_UIPanelCurrent);
 }
 
-MATCH static void func_801D32A0(void) {
+MATCH void func_801D32A0(void) {
     u16 x;
 
     x                        = g_UIPanelCurrent->pos.vx - 0x20;
@@ -231,7 +231,7 @@ MATCH static void func_801D32A0(void) {
 }
 
 /* func_801D32E0 */
-MATCH static void UI_PanelSetPosX_801D32E0(void) {
+MATCH void UI_PanelSetPosX_801D32E0(void) {
     u16 next_pos;
 
     next_pos                 = g_UIPanelCurrent->pos.vx + 0x20;
@@ -245,7 +245,7 @@ MATCH static void UI_PanelSetPosX_801D32E0(void) {
 MATCH static void func_801D3320(MenuPanelTask* task) {
     u8 i;
 
-    UI_WindowDraw((u16)(task->pos.vx + 3), (u16)(task->pos.vy + 3), 0x95, 0xA0, 0, g_WindowStyle);
+    UI_WindowDraw((u16)(task->pos.vx + 3), (u16)(task->pos.vy + 3), 0x95, 0xA0, UI_WINDOW_STYLE_PLAIN, g_WindowStyle);
     i = 0;
     do {
         u8 shade;
@@ -273,27 +273,27 @@ MATCH static void func_801D3320(MenuPanelTask* task) {
     UI_SpriteDrawRun(task->pos.vx, task->pos.vy, g_ShisuLine2Run, UI_SPRITE_ALT_PAGE);
     i = 0;
     do {
-        UI_SpriteDraw((s16)(task->pos.vx + (i + 5) * 8), task->pos.vy, 1, UI_SPRITE_ALT_PAGE);
+        UI_SpriteDraw((s16)(task->pos.vx + (i + 5) * 8), task->pos.vy, UI_SPRITE_FRAME_TOP_EDGE, UI_SPRITE_ALT_PAGE);
         i++;
     } while (i < 0xA);
     i = 0;
     do {
-        UI_SpriteDraw(task->pos.vx, (s16)(task->pos.vy + (i + 3) * 8), 4, UI_SPRITE_ALT_PAGE);
+        UI_SpriteDraw(task->pos.vx, (s16)(task->pos.vy + (i + 3) * 8), UI_SPRITE_FRAME_LEFT_EDGE, UI_SPRITE_ALT_PAGE);
         i++;
     } while (i < 0x11);
-    UI_SpriteDraw((s16)(task->pos.vx + 0x90), (s16)(task->pos.vy + 0x18), 0x20, UI_SPRITE_ALT_PAGE);
+    UI_SpriteDraw((s16)(task->pos.vx + 0x90), (s16)(task->pos.vy + 0x18), UI_SPRITE_FRAME_RIGHT_TOP, UI_SPRITE_ALT_PAGE);
     i = 0;
     do {
-        UI_SpriteDraw((s16)(task->pos.vx + 0x90), (s16)(task->pos.vy + (i + 4) * 8), 0x21, UI_SPRITE_ALT_PAGE);
+        UI_SpriteDraw((s16)(task->pos.vx + 0x90), (s16)(task->pos.vy + (i + 4) * 8), UI_SPRITE_FRAME_RIGHT_EDGE, UI_SPRITE_ALT_PAGE);
         i++;
     } while (i < 0xF);
-    UI_SpriteDraw(task->pos.vx, (s16)(task->pos.vy + 0xA0), 5, UI_SPRITE_ALT_PAGE);
-    UI_SpriteDraw((s16)(task->pos.vx + 0x90), (s16)(task->pos.vy + 0x98), 0x22, UI_SPRITE_ALT_PAGE);
-    UI_SpriteDraw((s16)(task->pos.vx + 8), task->pos.vy, 0x32, UI_SPRITE_ALT_PAGE);
-    UI_SpriteDraw((s16)(task->pos.vx + 0x90), task->pos.vy, 0x34, UI_SPRITE_ALT_PAGE);
+    UI_SpriteDraw(task->pos.vx, (s16)(task->pos.vy + 0xA0), UI_SPRITE_FRAME_BOTTOM_LEFT, UI_SPRITE_ALT_PAGE);
+    UI_SpriteDraw((s16)(task->pos.vx + 0x90), (s16)(task->pos.vy + 0x98), UI_SPRITE_FRAME_BOTTOM_RIGHT, UI_SPRITE_ALT_PAGE);
+    UI_SpriteDraw((s16)(task->pos.vx + 8), task->pos.vy, UI_SPRITE_MARK_LEFT, UI_SPRITE_ALT_PAGE);
+    UI_SpriteDraw((s16)(task->pos.vx + 0x90), task->pos.vy, UI_SPRITE_MARK_RIGHT, UI_SPRITE_ALT_PAGE);
     i = 0;
     do {
-        UI_SpriteDraw((s16)(task->pos.vx + (i + 1) * 8), (s16)(task->pos.vy + 0xA0), 6, UI_SPRITE_ALT_PAGE);
+        UI_SpriteDraw((s16)(task->pos.vx + (i + 1) * 8), (s16)(task->pos.vy + 0xA0), UI_SPRITE_FRAME_BOTTOM_EDGE, UI_SPRITE_ALT_PAGE);
         i++;
     } while (i < 0x11);
 }

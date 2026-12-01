@@ -16,7 +16,7 @@ MATCH static void BMagic_SleepStart(void) {
     u32          offset;
 
     Battle_CenterCamera();
-    offset                                  = (Battle_AllocEffect(1, 25) & BYTE_MASK) * BATTLE_EFFECT_STRIDE;
+    offset                                  = (Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 25) & BYTE_MASK) * BATTLE_EFFECT_STRIDE;
     FIELD(PartyMember*, D_801EC3A4, offset) = SELF(PartyMember);
     FIELD(u8, D_801EC338, offset)           = g_BattleActiveActor->facing;
     scroll_x                                = g_AreaScrollTargetX;
@@ -371,3 +371,5 @@ MATCH static void BMagic_SleepDrawShadowFan(void) {
     tpage = getTPage(TPAGE_DEPTH_4BIT, TPAGE_ABR_HALF, 320, 256);
     GFX_ADD_DITHERED_DRAW_MODE(BMAGIC_LAYER_BEHIND_BATTLERS, tpage);
 }
+
+Callback g_BMagicSleepChildHandlers[4] = {func_801EEE50, BMagic_SleepChildGrow, Effect_AdvanceOnTick, BMagic_SleepChildFade};

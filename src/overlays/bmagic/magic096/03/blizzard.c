@@ -21,7 +21,7 @@ MATCH static void BMagic_BlizzardStart(void) {
     SELF(PartyMember)->timer      = 0;
     SELF(PartyMember)->header.mode += 1;
     for (i = 0; i < 16; i++) {
-        slot                               = Battle_AllocEffect(1, 76) & BYTE_MASK;
+        slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 76) & BYTE_MASK;
         g_BattleEffects[slot].target.party = SELF(PartyMember);
         g_BattleEffects[slot].arg.count    = D_801F0498[i] + 1;
         g_BattleEffects[slot].pick.variant = i;
@@ -71,7 +71,7 @@ MATCH void BMagic_BlizzardShardRun(void) {
 }
 
 /* func_801EEFB8 */
-MATCH static void BMagic_BlizzardShardStart(void) {
+MATCH void BMagic_BlizzardShardStart(void) {
     u8 timer;
 
     timer                        = SELF(PartyMember)->arg.count - 1;
@@ -138,7 +138,7 @@ MATCH static void BMagic_BlizzardShardStart(void) {
 }
 
 /* func_801EF2CC */
-MATCH static void BMagic_BlizzardShardGrow(void) {
+MATCH void BMagic_BlizzardShardGrow(void) {
     SELF(PartyMember)->arg.count += 2;
     SELF(PartyMember)->timer += 2;
     if (SELF(PartyMember)->arg.count == g_BMagicBlizzardShardGrowLimits[SELF(PartyMember)->pick.variant]) {
@@ -320,7 +320,7 @@ MATCH static void BMagic_BlizzardTargetCenter(void) {
             }
         }
     } else {
-        for (i = 0; i < 3; i++) {
+        for (i = 0; i < PARTY_SLOT_COUNT; i++) {
             if (Battle_SlotIsBlocked(i) == 0) {
                 MAGIC096_SUM_X += (g_Game.members[i].pos.x.fixed >> 9) - AREA_CELL_ORIGIN;
                 MAGIC096_SUM_Y += (g_Game.members[i].pos.y.fixed >> 9) - AREA_CELL_ORIGIN;
@@ -333,3 +333,5 @@ MATCH static void BMagic_BlizzardTargetCenter(void) {
     SELF(PartyMember)->pos.y.fixed      = (MAGIC096_SUM_Y / MAGIC096_SUM_COUNT + AREA_CELL_ORIGIN) << 9;
     COORD_INT(SELF(PartyMember)->pos.z) = MAGIC096_SUM_Z / MAGIC096_SUM_COUNT;
 }
+
+StepHandlers5 D_801EEC10 = {{BMagic_BlizzardShardStart, BMagic_BlizzardShardGrow, Effect_CountDownTickerAndStep, Effect_CountDownTimerStep, Effect_CountDownAndEnd}};

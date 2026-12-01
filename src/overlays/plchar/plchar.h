@@ -62,23 +62,23 @@
 /* Chooses a direction and requests its script. */
 /* PlChar_FaceFreeDirection (plp016 0x801CF7B4, plp026 0x801CFBD8, plp056 0x801CF9DC, plp267 0x801CEEB0, plp467
  * 0x801CE8D4, plp567 0x801CECB4, plp678 0x801CE6B8) */
-#define CHAR_FACE_FREE_DIRECTION(CHECK, PREPARE)                             \
-    u8 direction;                                                            \
-                                                                             \
-    direction = SELF(Actor)->direction;                                      \
-    if (!(direction & 1)) {                                                  \
-        SELF(Actor)->direction = (direction - 1) & 7;                        \
-        if (!(CHECK() & 0xFF)) {                                             \
-            SELF(Actor)->direction = (SELF(Actor)->direction + 2) & 7;       \
-            if (!(CHECK() & 0xFF)) {                                         \
-                SELF(Actor)->direction = (SELF(Actor)->direction - 2) & 7;   \
-            }                                                                \
-        }                                                                    \
-    }                                                                        \
-    PREPARE();                                                               \
-    Script_Request((((s32)(SELF(Actor)->direction - 1) / 2) + 0x42) & 0xFF); \
-    SELF(Actor)->param.value = 0;                                            \
-    SELF(Actor)->counter     = 0xB;                                          \
+#define CHAR_FACE_FREE_DIRECTION(CHECK, PREPARE)                                  \
+    u8 direction;                                                                 \
+                                                                                  \
+    direction = SELF(Actor)->direction;                                           \
+    if (!(direction & 1)) {                                                       \
+        SELF(Actor)->direction = (direction - 1) & 7;                             \
+        if (!(CHECK() & BYTE_MASK)) {                                             \
+            SELF(Actor)->direction = (SELF(Actor)->direction + 2) & 7;            \
+            if (!(CHECK() & BYTE_MASK)) {                                         \
+                SELF(Actor)->direction = (SELF(Actor)->direction - 2) & 7;        \
+            }                                                                     \
+        }                                                                         \
+    }                                                                             \
+    PREPARE();                                                                    \
+    Script_Request((((s32)(SELF(Actor)->direction - 1) / 2) + 0x42) & BYTE_MASK); \
+    SELF(Actor)->param.value = 0;                                                 \
+    SELF(Actor)->counter     = 0xB;                                               \
     SELF(Actor)->work[0]     = 1
 
 /* Probes facing clearance for the character's free-direction choice; sets SELF(Actor)->rotation to 0 when blocked. */
@@ -173,10 +173,9 @@ extern Callback D_801CF90C[];
 /* func_801CF148 (plp478), func_801CF528 (plp578), func_801CF724 (plp278), func_801CF724 (plp27a), func_801CF744
    (plp457), func_801CF940 (plp247), func_801CFD20 (plp257), func_801CFFD4 (plp678), func_801D01F0 (plp467),
    func_801D05D0 (plp567), func_801D07CC (plp267) */
-s32 func_801B2D00(s32 selector);
 s32 PlChar_CheckFacingCell(void);
-s32 PlChar_ProbeCellSpawn(s16 x, s16 y);
-s32 PlChar_ProbeCellSpawn(s16 x, s16 y);
+s32 PlChar_PickUpCell(s16 x, s16 y);
+s32 PlChar_PickUpCell(s16 x, s16 y);
 
 /* Probes the cell one facing step (doubled) from the indexed route record for a party member. */
 #define PLCHAR_CHECK_FACING_FOLLOWER(index)                                                                                  \
@@ -193,10 +192,10 @@ s32 PlChar_ProbeCellSpawn(s16 x, s16 y);
     }
 
 extern Callback g_PlCharRyuRouteModeStepHandlers[];
-extern Callback g_PlCharWalkProbeModeHandlers[];
+extern Callback g_PlCharWalkInteractModeHandlers[];
 extern Callback g_PlCharNinaRouteModeHandlers[];
 extern Callback g_PlCharSpawnedActorTurnModeHandlers[];
-extern Callback g_PlCharGarrRouteModeHandlers[];
+extern Callback g_PlCharGarrRouteStepHandlers[];
 extern Callback g_PlCharGarrFieldTaskModeHandlers[];
 extern Callback g_PlCharRouteModeHandlers[];
 extern Callback g_PlCharCharacterModeHandlers[];

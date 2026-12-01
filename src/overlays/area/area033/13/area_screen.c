@@ -8,7 +8,7 @@ static void Area_RunStep(void);
 static void Area_RunSubStep(void);
 static void Area_DrawGradientDiamond(s16 x, s16 y);
 
-MATCH static void func_801F3020(void) {
+MATCH void func_801F3020(void) {
     Actor* scratch;
     s32    i;
     u32    key;
@@ -37,7 +37,7 @@ MATCH static void Area_RunMode(void) {
 /* Area_RunStepAndSubStep_801F33D4 */
 /* Area_RunStepAndSubStep_801F33D4 */
 /* func_801F33D4 */
-MATCH static void Area_RunStepAndSubStep_801F33D4(void) {
+MATCH void Area_RunStepAndSubStep_801F33D4(void) {
     Area_RunStep();
     Area_RunSubStep();
 }
@@ -63,7 +63,7 @@ MATCH static void Area_RunSubStep(void) {
 #include "overlays/area/shared/Actor_SetScreenBottom.h"
 
 /* func_801F3684 */
-MATCH static void Area_HudBoxSlideIn(void) {
+MATCH void Area_HUDBoxSlideIn(void) {
     Actor* actor;
 
     actor = SELF(Actor);
@@ -75,11 +75,11 @@ MATCH static void Area_HudBoxSlideIn(void) {
     if ((D_801454F2 != 0 && SELF(Actor)->param.value != 0) || g_GameStateIndex == GAME_REQUEST_MESSAGE || (g_Game.flags & GAME_FLAG_SCRIPT_ACTIVE) != 0) {
         SELF(Actor)->work[0] = 3;
     }
-    Area_WorldMapDrawHud(0x5C, SELF(Actor)->screen_y);
+    Area_WorldMapDrawHUD(0x5C, SELF(Actor)->screen_y);
 }
 
 /* func_801F375C */
-MATCH static void Area_HudBoxHold(void) {
+MATCH void Area_HUDBoxHold(void) {
     Actor* work;
 
     work = SELF(Actor);
@@ -103,11 +103,11 @@ MATCH static void Area_HudBoxHold(void) {
 bump:
     SELF(Actor)->work[0]++;
 done:
-    Area_WorldMapDrawHud(0x5C, SELF(Actor)->screen_y);
+    Area_WorldMapDrawHUD(0x5C, SELF(Actor)->screen_y);
 }
 
 /* func_801F385C */
-MATCH void Area_HudBoxSlideOut(void) {
+MATCH void Area_HUDBoxSlideOut(void) {
     Actor* actor;
     s32    armed;
 
@@ -120,7 +120,7 @@ MATCH void Area_HudBoxSlideOut(void) {
         armed                = 1;
         SELF(Actor)->work[0] = armed;
     }
-    Area_WorldMapDrawHud(0x5C, SELF(Actor)->screen_y);
+    Area_WorldMapDrawHUD(0x5C, SELF(Actor)->screen_y);
 }
 
 #include "overlays/area/shared/Area_DrawHUDSprite.h"

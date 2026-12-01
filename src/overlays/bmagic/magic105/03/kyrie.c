@@ -49,7 +49,7 @@ MATCH static void BMagic_KyrieStart(void) {
     SELF(PartyMember)->work[0]     = ratan2(g_AreaScrollTargetCoordX.fixed - SELF(PartyMember)->pos.x.fixed, g_AreaScrollTargetCoordY.fixed - SELF(PartyMember)->pos.y.fixed);
     SELF(PartyMember)->param.tick  = 0;
     for (i = 0; i < 7; i++) {
-        slot                               = Battle_AllocEffect(1, 51);
+        slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 51);
         owner                              = SELF(PartyMember);
         g_BattleEffects[slot].header.mode  = 0;
         g_BattleEffects[slot].pick.variant = i;
@@ -325,3 +325,5 @@ MATCH static void BMagic_KyrieMoteDraw(void) {
         cell += 5;
     }
 }
+
+Callback g_BMagicKyrieMoteHandlers[2] = {BMagic_KyrieMoteStart, BMagic_KyrieMoteDrift};

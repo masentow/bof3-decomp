@@ -26,7 +26,7 @@ MATCH static void Scene_EffectBegin(void) { /* func_801D0C70 */
     g_SceneBandParent = SELF(SceneBandEffect);
 
     slot                               = Actor_FindFreeSpawned();
-    g_SpawnedActors[slot].header.flags = 1;
+    g_SpawnedActors[slot].header.flags = ACTOR_FLAG_IN_USE;
     g_SpawnedActors[slot].type         = 0x69;
     g_SpawnedActors[slot].header.mode  = 2;
     g_SpawnedActors[slot].header.step  = 0;
@@ -37,7 +37,7 @@ MATCH static void Scene_EffectBegin(void) { /* func_801D0C70 */
         slot                         = Actor_FindFreeSpawned();
         g_SpawnedActors[slot].unk_04 = i;
         i++;
-        g_SpawnedActors[slot].header.flags = 1;
+        g_SpawnedActors[slot].header.flags = ACTOR_FLAG_IN_USE;
         g_SpawnedActors[slot].type         = 0x69;
         g_SpawnedActors[slot].header.mode  = 2;
         g_SpawnedActors[slot].header.step  = 1;
@@ -49,7 +49,7 @@ MATCH static void Scene_EffectBegin(void) { /* func_801D0C70 */
         slot                         = Actor_FindFreeSpawned();
         g_SpawnedActors[slot].unk_04 = i;
         i++;
-        g_SpawnedActors[slot].header.flags = 1;
+        g_SpawnedActors[slot].header.flags = ACTOR_FLAG_IN_USE;
         g_SpawnedActors[slot].type         = 0x69;
         g_SpawnedActors[slot].header.mode  = 2;
         g_SpawnedActors[slot].header.step  = 2;
@@ -85,12 +85,12 @@ MATCH static void Scene_EffectSetMatrix(void) { /* func_801D0EE0 */
 
     work = SELF(SceneBandEffect);
 
-    setVector(&rotation, 0, 0, ONE / 4);
+    setVector(&rotation, 0, 0, ANGLE_90);
     if ((work->flags & 0x1u) != 0u) {
         rotation.vz = 0;
     }
 
-    setVector(&vertex, (work->proj.x >> 9) - 0x4000, (work->proj.y >> 9) - 0x4000, (-work->proj_z / 2));
+    setVector(&vertex, (work->proj.x >> 9) - AREA_CELL_ORIGIN, (work->proj.y >> 9) - AREA_CELL_ORIGIN, (-work->proj_z / 2));
 
     RotTransMatrix(&vertex, matrix, &flag);
     Camera_SetModelMatrix(&rotation, &matrix);

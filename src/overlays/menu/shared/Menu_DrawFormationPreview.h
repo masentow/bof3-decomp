@@ -5,6 +5,8 @@ typedef struct Formations {
     FormationLayout layouts[FORMATION_COUNT];
 } Formations;
 
+ASSERT_SIZE(Formations, 0xc8);
+
 /* Centre of the preview inside its frame; the ground arrow sits one pixel left of it. */
 #define FORMATION_PREVIEW_CENTER_X 39
 #define FORMATION_PREVIEW_CENTER_Y 23
@@ -31,7 +33,7 @@ MATCH void Menu_DrawFormationPreview(u16 x, u16 y, u8 index, u8 blink, s32 angle
 
     table = *(Formations*)g_MenuFormations;
     order = g_MenuFormationOrder;
-    UI_WindowDraw(x + 3, y + 3, MENU_FORMATION_WINDOW_WIDTH, MENU_FORMATION_WINDOW_HEIGHT, 0, CHARACTER_BLOCK->window_style);
+    UI_WindowDraw(x + 3, y + 3, MENU_FORMATION_WINDOW_WIDTH, MENU_FORMATION_WINDOW_HEIGHT, UI_WINDOW_STYLE_PLAIN, CHARACTER_BLOCK->window_style);
 
     layout = &table.layouts[index];
     UI_TextDrawString(x + FORMATION_PREVIEW_CENTER_X - layout->name_length * 4, y + FORMATION_PREVIEW_NAME_Y, 0, layout->name_length, layout->name);
@@ -51,7 +53,7 @@ MATCH void Menu_DrawFormationPreview(u16 x, u16 y, u8 index, u8 blink, s32 angle
     }
 
     /* Turn the arrow and the members by angle, x at twice the scale of y. */
-    for (i = 0; i < 3; i++) {
+    for (i = 0; i < ARRAY_COUNT(g_MenuFormationArrow); i++) {
         g_MenuFormationArrowTurned[i][0] = (g_MenuFormationArrow[i][0] * rcos(angle) - g_MenuFormationArrow[i][1] * rsin(angle)) >> 11;
         g_MenuFormationArrowTurned[i][1] = (g_MenuFormationArrow[i][0] * rsin(angle) + g_MenuFormationArrow[i][1] * rcos(angle)) >> 12;
     }

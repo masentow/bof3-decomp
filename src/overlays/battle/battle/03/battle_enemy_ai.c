@@ -131,7 +131,7 @@ MATCH static void Battle_RequestScriptForEnemy(u32 enemy_index, u32 script_index
 MATCH void Battle_ChooseEnemyAction(u8 battler) {
     EnemyBattler* enemy;
 
-    g_Battle.action_type = (g_BattleAiActionSlots[g_BattleEnemyBattlers[battler].choice_ai] >> (RANDOM_MASK(3) * 2)) & 3;
+    g_Battle.action_type = (g_BattleAIActionSlots[g_BattleEnemyBattlers[battler].choice_ai] >> (RANDOM_MASK(3) * 2)) & 3;
     if ((g_Battle.flags & BATTLE_STATE_OVER) && g_BattleEnemyBattlers[battler].stats.intelligence < 2) {
         g_Battle.action_type = 0;
     }
@@ -180,7 +180,7 @@ MATCH void Battle_ChooseEnemyAction(u8 battler) {
     }
     if (g_Battle.target_selector == GAME_NONE) {
         g_Battle.action_type                             = 0;
-        g_BattleEnemyBattlers[battler].turn.command.type = 0;
+        g_BattleEnemyBattlers[battler].turn.command.type = BATTLE_COMMAND_EXAMINE;
     } else {
         g_BattleEnemyBattlers[battler].turn.command.type = g_Battle.action_type;
     }
@@ -896,7 +896,7 @@ MATCH void Battle_EnemyRecoilStart(void) {
 }
 
 MATCH void Battle_EnemyRecoilSlide(void) {
-    BattleAdvanceCoords(Battle_IsEnemyBlocked);
+    Battle_AdvanceCoords(Battle_IsEnemyBlocked);
 }
 
 MATCH void Battle_EnemyRecoilApply(void) {
@@ -911,7 +911,7 @@ MATCH void Battle_EnemyRecoilApply(void) {
         if ((g_BattleCurrentEnemy->turn.target_flags & BATTLE_HIT_HP_LANDED) != 0) {
             Battle_QueueAction(g_BattleCurrentEnemy->turn.hp_change, SELF(PartyMember)->slot);
         } else {
-            slot                               = Battle_AllocEffect(0, 1) & BYTE_MASK;
+            slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_BATTLER, 1) & BYTE_MASK;
             g_BattleEffects[slot].target.party = SELF(PartyMember);
             g_BattleEffects[slot].detail.label = 3;
             g_BattleEffects[slot].palette      = 0;
@@ -1008,12 +1008,12 @@ MATCH void Battle_EnemyShrinkDefeat(void) {
 }
 
 /* func_801E4928 */
-MATCH void Battle_EnemyRunHpChange(void) {
-    g_BattleEnemyHpChangeStepHandlers[SELF(PartyMember)->sub.step]();
+MATCH void Battle_EnemyRunHPChange(void) {
+    g_BattleEnemyHPChangeStepHandlers[SELF(PartyMember)->sub.step]();
 }
 
 /* func_801E496C */
-MATCH void Battle_EnemyApplyHpChange(void) {
+MATCH void Battle_EnemyApplyHPChange(void) {
     u16 remainder;
     u16 cap;
 
@@ -1040,7 +1040,7 @@ MATCH void Battle_EnemyApplyHpChange(void) {
 }
 
 /* func_801E4A50 */
-MATCH void Battle_EnemyEndHpChange(void) {
+MATCH void Battle_EnemyEndHPChange(void) {
     if ((g_BattleCurrentEnemy->status & STATUS_KO) != 0u) {
         SELF(PartyMember)->header.mode = 6;
         SELF(PartyMember)->header.step = 4;
@@ -1136,7 +1136,7 @@ MATCH void Battle_EnemyWaitAnimNextStep(void) {
 }
 
 /* func_801E4E10 */
-MATCH void Battle_EnemyPayCommandAp(void) {
+MATCH void Battle_EnemyPayCommandAP(void) {
     u16*          battle_flags;
     EnemyBattler* enemy;
     u32           expected;
@@ -1148,7 +1148,7 @@ MATCH void Battle_EnemyPayCommandAp(void) {
     }
     battle_flags = &g_Battle.flags;
     *battle_flags |= 0x800;
-    g_BattleCurrentEnemy->turn.command.type = 0;
+    g_BattleCurrentEnemy->turn.command.type = BATTLE_COMMAND_EXAMINE;
     if ((D_801CA71C[g_Battle.action_id].mask & 0x800u) == 0u) {
         Battle_IsEnemyBlockedOnce();
     }

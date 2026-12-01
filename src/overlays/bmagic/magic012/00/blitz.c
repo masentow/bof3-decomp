@@ -31,7 +31,7 @@ MATCH static void func_801EEC5C(void) {
         for (i = 0; i < 8; i++) {
             side = i + BATTLE_PARTY_CHARACTERS_COUNT;
             if (!(Battle_SlotIsBlocked(side) & BYTE_MASK)) {
-                slot                               = Battle_AllocEffect(1, 55);
+                slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 55);
                 g_BattleEffects[slot].target.party = SELF(PartyMember);
                 g_BattleEffects[slot].sub.battler  = side;
                 g_BattleEffects[slot].pick.battler = i;
@@ -43,7 +43,7 @@ MATCH static void func_801EEC5C(void) {
     } else {
         for (i = 0; i < BATTLE_PARTY_CHARACTERS_COUNT; i++) {
             if (!(Battle_SlotIsBlocked((u8)i) & BYTE_MASK)) {
-                slot                               = Battle_AllocEffect(1, 55);
+                slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 55);
                 g_BattleEffects[slot].target.party = SELF(PartyMember);
                 g_BattleEffects[slot].sub.battler  = i;
                 g_BattleEffects[slot].pick.battler = i;
@@ -257,3 +257,7 @@ MATCH static void BMagic_BlitzBoltDraw(u8 unused, s32 semi) {
     setRGB0(prim, g_ScratchPad.cells.words[1], g_ScratchPad.cells.words[1], g_ScratchPad.cells.words[1]);
     Area_CellAddPrim(SELF(PartyMember)->pos.x.fixed, SELF(PartyMember)->pos.y.fixed, 2, sizeof(POLY_FT4));
 }
+
+Callback g_BMagicEffectModeHandlers[13] = {BMagic_BlitzBoltRun,  BMagic_BlitzBoltStart,   BMagic_BlitzBoltSeek, BMagic_BlitzBoltBounce, BMagic_BlitzBoltNext,
+                                           BMagic_BlitzBoltSeek, BMagic_BlitzBoltBounce,  BMagic_BlitzBoltNext, BMagic_BlitzBoltSeek,   BMagic_BlitzBoltBounce,
+                                           BMagic_BlitzBoltNext, Effect_TickDownAndClear, BMagic_BlitzBoltDrift};

@@ -21,7 +21,7 @@ MATCH static void BMagic_PollenStart(void) {
     SELF(PartyMember)->header.mode += 1;
     i = 0;
     do {
-        slot                               = Battle_AllocEffect(1, 4) & BYTE_MASK;
+        slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 4) & BYTE_MASK;
         work                               = SELF(PartyMember);
         g_BattleEffects[slot].header.mode  = 0;
         g_BattleEffects[slot].param.tick   = i;
@@ -139,7 +139,7 @@ MATCH static void BMagic_PollenMoteDrawFan(void) {
     s32      tpage;
 
     g_ScratchPad.cells.words[0] = SELF(PartyMember)->timer;
-    if (g_Battle.action_id == 50) {
+    if (g_Battle.action_id == ABILITY_POLLEN) {
         g_ScratchPad.cells.words[2] = SELF(PartyMember)->arg.count * 3;
         g_ScratchPad.cells.words[3] = SELF(PartyMember)->arg.count;
     } else {
@@ -156,7 +156,7 @@ MATCH static void BMagic_PollenMoteDrawFan(void) {
         setXY3(prim, SELF(PartyMember)->screen_x.value, SELF(PartyMember)->screen_y.value, SELF(PartyMember)->screen_x.value + FIXED_MUL(rsin(i << 8), g_ScratchPad.cells.words[0]),
                SELF(PartyMember)->screen_y.value + FIXED_MUL(rcos(i << 8), g_ScratchPad.cells.words[0]), SELF(PartyMember)->screen_x.value + FIXED_MUL(rsin((i + 1) << 8), g_ScratchPad.cells.words[0]),
                SELF(PartyMember)->screen_y.value + FIXED_MUL(rcos((i + 1) << 8), g_ScratchPad.cells.words[0]));
-        if (g_Battle.action_id == 50) {
+        if (g_Battle.action_id == ABILITY_POLLEN) {
             setRGB0(prim, g_ScratchPad.cells.words[3], g_ScratchPad.cells.words[2], g_ScratchPad.cells.words[2]);
             setRGB1(prim, g_ScratchPad.cells.words[2], g_ScratchPad.cells.words[2], 1);
             setRGB2(prim, g_ScratchPad.cells.words[2], g_ScratchPad.cells.words[2], 1);
@@ -178,7 +178,7 @@ MATCH static void BMagic_PollenMoteDrawRing(void) {
 
     g_ScratchPad.cells.words[0] = SELF(PartyMember)->timer;
     g_ScratchPad.cells.words[1] = SELF(PartyMember)->timer + SELF(PartyMember)->timer / 2;
-    if (g_Battle.action_id == 50) {
+    if (g_Battle.action_id == ABILITY_POLLEN) {
         g_ScratchPad.cells.words[2] = SELF(PartyMember)->arg.count * 4;
         g_ScratchPad.cells.words[3] = SELF(PartyMember)->arg.count;
     } else {
@@ -197,7 +197,7 @@ MATCH static void BMagic_PollenMoteDrawRing(void) {
                SELF(PartyMember)->screen_y.value + FIXED_MUL(rcos((i + 1) << 8), g_ScratchPad.cells.words[0]), SELF(PartyMember)->screen_x.value + FIXED_MUL(rsin(i << 8), g_ScratchPad.cells.words[1]),
                SELF(PartyMember)->screen_y.value + FIXED_MUL(rcos(i << 8), g_ScratchPad.cells.words[1]), SELF(PartyMember)->screen_x.value + FIXED_MUL(rsin((i + 1) << 8), g_ScratchPad.cells.words[1]),
                SELF(PartyMember)->screen_y.value + FIXED_MUL(rcos((i + 1) << 8), g_ScratchPad.cells.words[1]));
-        if (g_Battle.action_id == 50) {
+        if (g_Battle.action_id == ABILITY_POLLEN) {
             setRGB0(prim, g_ScratchPad.cells.words[3], g_ScratchPad.cells.words[2], g_ScratchPad.cells.words[3]);
             setRGB1(prim, g_ScratchPad.cells.words[3], g_ScratchPad.cells.words[2], g_ScratchPad.cells.words[3]);
         } else {
@@ -228,7 +228,7 @@ MATCH static void BMagic_PollenMoteDrawSparks(void) {
         PSX_SET_SEMI_TRANSPARENT(prim);
         setXY0(prim, SELF(PartyMember)->screen_x.value + FIXED_MUL(rsin(i << 8), g_ScratchPad.cells.words[0]),
                SELF(PartyMember)->screen_y.value + FIXED_MUL(rcos(i << 8), g_ScratchPad.cells.words[0]));
-        if (g_Battle.action_id == 50) {
+        if (g_Battle.action_id == ABILITY_POLLEN) {
             setRGB0(prim, g_ScratchPad.cells.words[2], g_ScratchPad.cells.words[2], g_ScratchPad.cells.words[3]);
         } else {
             setRGB0(prim, g_ScratchPad.cells.words[2], g_ScratchPad.cells.words[3], g_ScratchPad.cells.words[2]);
@@ -236,3 +236,5 @@ MATCH static void BMagic_PollenMoteDrawSparks(void) {
         Area_CellAddPrim(SELF(PartyMember)->pos.x.fixed, SELF(PartyMember)->pos.y.fixed, 2, sizeof(TILE_1));
     }
 }
+
+Callback g_BMagicPollenMoteHandlers[3] = {BMagic_PollenMoteStart, Effect_CountUpTimerByTwoAndStep, func_801EF138};

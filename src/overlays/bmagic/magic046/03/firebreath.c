@@ -32,11 +32,11 @@ MATCH static void BMagic_FirebreathBreathStart(void) {
     task->pos.x.fixed                  = battler->pos.x.fixed;
     task->pos.y.fixed                  = battler->pos.y.fixed;
     task->pos.z.fixed                  = battler->pos.z.fixed;
-    slot                               = Battle_AllocEffect(1, 50);
+    slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 50);
     g_BattleEffects[slot].target.party = SELF(PartyMember);
     g_BattleEffects[slot].header.mode  = 0;
     if (g_Battle.encounter != 0 && g_BattleCurrentEnemy->unk_F0 == 0x29) {
-        slot                               = Battle_AllocEffect(1, 50);
+        slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 50);
         g_BattleEffects[slot].target.party = SELF(PartyMember);
         g_BattleEffects[slot].header.mode  = 1;
     }
@@ -143,7 +143,7 @@ MATCH static void BMagic_FirebreathBreathMoteRun(void) {
 }
 
 /* func_801EF3B8 */
-MATCH static void BMagic_FirebreathBreathMoteStart(void) {
+MATCH void BMagic_FirebreathBreathMoteStart(void) {
     PartyMember* member;
     PartyMember* actor;
     s32          angle;
@@ -182,7 +182,7 @@ MATCH static void BMagic_FirebreathBreathMoteStart(void) {
 }
 
 /* func_801EF540 */
-MATCH static void BMagic_FirebreathBreathMoteFlow(void) {
+MATCH void BMagic_FirebreathBreathMoteFlow(void) {
     s32 angle;
     s32 phase;
     u8  count;
@@ -203,7 +203,7 @@ MATCH static void BMagic_FirebreathBreathMoteFlow(void) {
 }
 
 /* func_801EF660 */
-MATCH static void BMagic_FirebreathBreathMoteFade(void) {
+MATCH void BMagic_FirebreathBreathMoteFade(void) {
     s32 angle;
     s32 phase;
     u8  timer_next;
@@ -312,3 +312,5 @@ MATCH static void BMagic_FirebreathBreathMoteDrawFlare(void) {
 /* func_801EFED0 */
 
 #include "overlays/bmagic/shared/BMagic_AllocEffect.h"
+
+StepHandlers3 D_801EEC1C = {{BMagic_FirebreathBreathMoteStart, BMagic_FirebreathBreathMoteFlow, BMagic_FirebreathBreathMoteFade}};

@@ -26,7 +26,7 @@ MATCH void SYS_Main(void) {
         g_GfxBufferIndex ^= 1;
         work               = &g_GfxBuffers[g_GfxBufferIndex];
         g_GfxCurrentBuffer = work;
-        ClearOTagR(work->ot, 8);
+        ClearOTagR(work->ot, GFX_LAYER_COUNT);
         SYS_PrepareFrame();
 
         if ((g_PadStates[0].held & (PADselect | PADstart)) == (PADselect | PADstart)) {
@@ -48,7 +48,7 @@ MATCH void SYS_Main(void) {
         EMI_Update();
         g_SysLastVSync = VSync(1);
         DrawSync(0);
-        SYS_LinkOt();
+        SYS_LinkOT();
         g_FrameCount++;
     }
 }
@@ -112,7 +112,7 @@ MATCH void SYS_InitDisplay(void) {
 MATCH void SYS_ResetDisplayFrame(struct GfxFrame* frame) {
     DRAWENV* draw;
 
-    ClearOTagR(frame->ot, 8);
+    ClearOTagR(frame->ot, GFX_LAYER_COUNT);
     draw       = &frame->draw;
     draw->isbg = 1;
     draw->r0   = 0;
@@ -139,11 +139,11 @@ MATCH void SYS_StartLogo(void) {
     ExitCriticalSection();
     SYS_InitHardware();
 
-    ordering_table = &D_80143DB8;
-    ClearOTag(ordering_table, 8);
+    ordering_table = g_GfxBuffers[0].ot;
+    ClearOTag(ordering_table, GFX_LAYER_COUNT);
     DrawOTag(ordering_table);
-    ordering_table += 0x24;
-    ClearOTag(ordering_table, 8);
+    ordering_table = g_GfxBuffers[1].ot;
+    ClearOTag(ordering_table, GFX_LAYER_COUNT);
     DrawOTag(ordering_table);
 
     GFX_ClearRect(0, 0, GFX_VRAM_WIDTH, GFX_VRAM_HEIGHT);
@@ -188,7 +188,7 @@ MATCH void SYS_PrepareFrame(void) {
     s32   index;
 
     index           = 0;
-    ordering        = g_GfxOtHeads;
+    ordering        = g_GfxOTHeads;
     buffer_index    = g_GfxBufferIndex;
     packet          = (u8*)g_GfxLayerLinks;
     g_GfxPrimCursor = (u8*)(0x80020000u + ((buffer_index * 9) << 12));
@@ -215,14 +215,14 @@ MATCH void SYS_PrepareFrame(void) {
 }
 
 /* Links the active frame's eight ordering-table heads to their packet chains with the PsyQ AddPrims helper. */
-MATCH void SYS_LinkOt(void) {
+MATCH void SYS_LinkOT(void) {
     s32   index;
     u32** ordering_table;
     u8*   packet;
     s32   work_offset;
 
     index          = 0;
-    ordering_table = g_GfxOtHeads;
+    ordering_table = g_GfxOTHeads;
     packet         = (u8*)g_GfxLayerLinks;
     work_offset    = 0x70;
     do {
@@ -325,7 +325,7 @@ MATCH void SYS_ShowException(void) {
         g_GfxBufferIndex   = g_GfxBufferIndex ^ 0x1;
         g_GfxCurrentBuffer = &g_GfxBuffers[g_GfxBufferIndex];
 
-        ClearOTagR(g_GfxCurrentBuffer->ot, 8);
+        ClearOTagR(g_GfxCurrentBuffer->ot, GFX_LAYER_COUNT);
         SYS_PrepareFrame();
 
         for (i = 0; i < 18; i++) {
@@ -355,7 +355,7 @@ MATCH void SYS_ShowException(void) {
         UI_TextDrawGlyphString(142, 36, 4, (void*)g_UITextFormatBuffer);
 
         DrawSync(0);
-        SYS_LinkOt();
+        SYS_LinkOT();
         g_FrameCount += 1;
     }
 }

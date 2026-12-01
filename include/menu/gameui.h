@@ -295,9 +295,6 @@ extern u16          D_80145ACE;
 extern u8           D_80145AD0;
 extern u8           D_80145AE5;
 extern u16          D_801481DA;
-extern u16          D_801481E2;
-extern u16          D_801481E4;
-extern u16          D_801481E6;
 /* D_80148210 */
 extern ScriptState* g_ScriptState;
 /* D_8014832C */
@@ -326,7 +323,7 @@ extern u8           D_801483CD;
 #define SND_VOICE_COUNT 24
 #define SND_SLOT_COUNT  7
 
-extern s8           g_SndVabIds[SND_SLOT_COUNT];
+extern s8           g_SndVABIds[SND_SLOT_COUNT];
 extern s8           g_SndVoiceVolume[SND_VOICE_COUNT];
 extern u8           D_80148FE0[SND_VOICE_COUNT];
 /* D_80148FF8 */

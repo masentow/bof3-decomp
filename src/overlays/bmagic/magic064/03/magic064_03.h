@@ -28,9 +28,7 @@ extern StepHandlers3 g_BMagicWeretigerImageStepHandlers;
 extern s8 D_801F138C[][2];
 
 /* One sprite cell's texture coordinates: u and v of the cell in the effect's texture page. */
-typedef Vec2U16 Magic064SpriteUv;
-
-extern Magic064SpriteUv D_801F13A4[];
+extern Vec2U16 D_801F13A4[];
 
 /* The record D_801F28B4 points at: a ring of line segments that spreads from its centre. */
 typedef struct Magic064Ring {
@@ -64,5 +62,37 @@ extern u8  g_AreaCellPacketCount;
 
 extern Magic064Ring  D_801F13B4[MAGIC064_RING_COUNT];
 extern Magic064Ring* D_801F28B4;
+
+void BMagic_DoNothing(void);
+void BMagic_DoNothing_801EF29C(void);
+void BMagic_WeretigerBurst(void);
+void BMagic_WeretigerCopyAlloc(void);
+void BMagic_WeretigerFadeIn(void);
+void BMagic_WeretigerFocusActor(void);
+void BMagic_WeretigerFreeFadeTarget(void);
+void BMagic_WeretigerLoadForm(void);
+void BMagic_WeretigerPose(void);
+void BMagic_WeretigerReturn(void);
+void BMagic_WeretigerWaitPose(void);
+void BMagic_WeretigerWaitScript(void);
+void BMagic_DispatchEffectStep(void);
+void BMagic_WeretigerBurstRun(void);
+void BMagic_WeretigerCopyRun(void);
+void BMagic_WeretigerImageRun(void);
+void BMagic_WeretigerBurstEnd(void);
+void BMagic_WeretigerBurstGrow(void);
+void BMagic_WeretigerBurstSpawn(void);
+void BMagic_WeretigerBurstStart(void);
+void BMagic_WeretigerBurstWaitOwner(void);
+void BMagic_WeretigerCopyDispatch(void);
+void BMagic_WeretigerNextStep(void);
+void Effect_End(void);
+void BMagic_WeretigerImageEnd(void);
+void BMagic_WeretigerImageNext(void);
+void BMagic_WeretigerImagePlay(void);
+void BMagic_WeretigerDimDown(void);
+void BMagic_WeretigerDimUp(void);
+void BMagic_WeretigerDimWaitOwner(void);
+void Effect_ClearTimerNextStep(void);
 
 #endif

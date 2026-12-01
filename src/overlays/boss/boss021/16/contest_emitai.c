@@ -45,17 +45,17 @@ MATCH static void Boss_EnemyScriptMode(s32 mode) {
 
 /* Boss_EmitaiClearAction */
 /* func_800C19C4 */
-MATCH static void Boss_EmitaiClearAction(void) {
+MATCH void Boss_EmitaiClearAction(void) {
     g_Battle.action_type = BATTLE_ACTION_NONE;
 }
 
 /* func_800C19D4 */
-MATCH static void Boss_DoNothing(void) {
+MATCH void Boss_DoNothing(void) {
 }
 
 /* Boss_DoNothing_800C19DC */
 /* func_800C19DC */
-MATCH static void Boss_DoNothing_800C19DC(void) {
+MATCH void Boss_DoNothing_800C19DC(void) {
 }
 
 /* func_800C19E4 */
@@ -74,15 +74,15 @@ MATCH static void Boss_EnemyScriptModeEnemy2(s32 mode) {
 }
 
 /* func_800C1AB8 */
-MATCH static void Boss_DoNothing_800C1AB8(void) {
+MATCH void Boss_DoNothing_800C1AB8(void) {
 }
 
 /* func_800C1AC0 */
-MATCH static void Boss_DoNothing_800C1AC0(void) {
+MATCH void Boss_DoNothing_800C1AC0(void) {
 }
 
 /* func_800C1AC8 */
-MATCH static void Boss_DoNothing_800C1AC8(void) {
+MATCH void Boss_DoNothing_800C1AC8(void) {
 }
 
 #include "overlays/boss/shared/Boss_InstallBattleHooks.h"
@@ -126,3 +126,23 @@ MATCH static void Boss_EndBattle(void) {
     func_800AC934(1);
     func_800AC934(2);
 }
+
+u8 g_BossEmitaiEnemyScript[12] = {0x88, 0x08, 0x88, 0x08, 0x89, 0x09, 0x88, 0x08, 0x88, 0x08, 0x00, 0x00};
+
+u8 D_800C1CBC[12] = {0x00, 0x80, 0x01, 0x81, 0x02, 0x82, 0x01, 0x81, 0x00, 0x80, 0x00, 0x00};
+
+u16 g_BossEnemyActions[4] = {0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF};
+
+u16 D_800C1CD0[4] = {0x0600, 0xFFFF, 0xFFFF, 0xFFFF};
+
+Callback g_BossModeHandlers[12] = {Boss_InitEnemyScript, Battle_EnemyDoNothing, Battle_EnemyRequestStance, Battle_EnemyRunIdle,       Battle_EnemyModeStartAction, Battle_EnemyRunStrike,
+                                   Boss_RunStep,         Battle_EnemyRunCast,   Battle_EnemyRunAction,     Battle_EnemyRunEscapeStep, Battle_EnemyDoNothing,       func_801E5288};
+
+Callback g_BossStepHandlers[6] = {Battle_EnemyEnterStep1, Battle_EnemyRunDamage, Battle_EnemyEnterStep1, Battle_EnemyRunRecoil, Boss_StartDeath, Battle_EnemyRunHPChange};
+
+Callback g_BossEnemyScriptModeHandlers[3] = {Boss_EmitaiClearAction, Boss_DoNothing, Boss_DoNothing_800C19DC};
+
+Callback g_BossModeEnemy2Handlers[12] = {Boss_InitEnemyScriptEnemy2, Battle_EnemyDoNothing, Battle_EnemyRequestStance, Battle_EnemyRunIdle,       Battle_EnemyModeStartAction, Battle_EnemyRunStrike,
+                                         Battle_EnemyRunHit,         Battle_EnemyRunCast,   Battle_EnemyRunAction,     Battle_EnemyRunEscapeStep, Battle_EnemyDoNothing,       func_801E5288};
+
+Callback g_BossEnemyScriptEnemy2Handlers[3] = {Boss_DoNothing_800C1AB8, Boss_DoNothing_800C1AC0, Boss_DoNothing_800C1AC8};

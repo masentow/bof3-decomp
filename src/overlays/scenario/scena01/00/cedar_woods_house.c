@@ -3,15 +3,15 @@
 #include "area/map.h"
 #include "menu/panel.h"
 
-#include "overlays/area/shared/Area_DrawDimQuad.h"
-#include "overlays/area/shared/Actor_SeedPartySlot.h"
+#include "shared/Area_DrawDimQuad.h"
+#include "shared/Actor_SeedPartySlot.h"
 
 /* func_801FA844 */
 MATCH static void Scene_CedarWoodsHousePart1Run(void) {
     switch (g_ScenarioState.step) {
         case 0:
             g_ScenarioState.step = 1;
-            g_GameFlags |= 0x100;
+            g_GameFlags |= GAME_FLAG_SCRIPT_ACTIVE;
             break;
         case 1:
             UI_MessageStartArea(1);
@@ -23,26 +23,26 @@ MATCH static void Scene_CedarWoodsHousePart1Run(void) {
                 g_ScenarioState.step     = 0;
                 g_ScenarioState.state_04 = 0;
                 g_ScriptVars[0]          = 0;
-                g_GameFlags ^= 0x100;
+                g_GameFlags ^= GAME_FLAG_SCRIPT_ACTIVE;
             }
             break;
         case 3:
             if (COORD_INT(g_Game.members[0].pos.y) == 0xD) {
                 if (COORD_INT(g_Game.members[0].pos.x) == 0x5B) {
                     g_ScenarioState.step = 4;
-                    g_GameFlags |= 0x100;
+                    g_GameFlags |= GAME_FLAG_SCRIPT_ACTIVE;
                 }
                 if (COORD_INT(g_Game.members[0].pos.x) == 0x5C) {
                     g_ScenarioState.step = 4;
-                    g_GameFlags |= 0x100;
+                    g_GameFlags |= GAME_FLAG_SCRIPT_ACTIVE;
                 }
                 if (COORD_INT(g_Game.members[0].pos.x) == 0x5D) {
                     g_ScenarioState.step = 4;
-                    g_GameFlags |= 0x100;
+                    g_GameFlags |= GAME_FLAG_SCRIPT_ACTIVE;
                 }
                 if (COORD_INT(g_Game.members[0].pos.x) == 0x5E) {
                     g_ScenarioState.step = 4;
-                    g_GameFlags |= 0x100;
+                    g_GameFlags |= GAME_FLAG_SCRIPT_ACTIVE;
                 }
             }
             break;
@@ -53,12 +53,12 @@ MATCH static void Scene_CedarWoodsHousePart1Run(void) {
             break;
         case 5:
             if (g_GameStateIndex != GAME_REQUEST_MESSAGE) {
-                func_801A4BC0(0x51, 0x1F, 0);
-                func_801A4BC0(0x52, 0x1F, 0);
-                func_801A4BC0(0x51, 0x20, 0);
-                func_801A4BC0(0x52, 0x20, 0);
+                Area_CellSetCode(0x51, 0x1F, 0);
+                Area_CellSetCode(0x52, 0x1F, 0);
+                Area_CellSetCode(0x51, 0x20, 0);
+                Area_CellSetCode(0x52, 0x20, 0);
                 g_ScenarioState.step = 6;
-                g_GameFlags ^= 0x100;
+                g_GameFlags ^= GAME_FLAG_SCRIPT_ACTIVE;
                 SYS_SetFlag(g_SceneFlags, 0xC);
             }
             break;
@@ -67,10 +67,10 @@ MATCH static void Scene_CedarWoodsHousePart1Run(void) {
             break;
         case 8:
             if (g_ScriptVars[0] == 7) {
-                func_801A4BC0(0x51, 0x1F, 0xC0);
-                func_801A4BC0(0x52, 0x1F, 0xC0);
-                func_801A4BC0(0x51, 0x20, 0xA1);
-                func_801A4BC0(0x52, 0x20, 0xA1);
+                Area_CellSetCode(0x51, 0x1F, 0xC0);
+                Area_CellSetCode(0x52, 0x1F, 0xC0);
+                Area_CellSetCode(0x51, 0x20, 0xA1);
+                Area_CellSetCode(0x52, 0x20, 0xA1);
                 Game_ClearScriptActive();
                 g_ScenarioState.step = 9;
             }
@@ -84,20 +84,20 @@ MATCH static void Scene_CedarWoodsHousePart1Run(void) {
             break;
         case 11:
             if (g_ScriptVars[0] == 0x1E) {
-                func_801BE1B0(2);
+                Scene_SetupParty(2);
                 g_ScenarioState.step = 0xC;
                 SYS_SetFlag(g_SceneFlags, 0xF);
             }
             if (g_ScriptVars[0] == 0x32) {
-                func_801BE1B0(4);
+                Scene_SetupParty(4);
                 g_ScenarioState.step = 0xE;
                 SYS_SetFlag(g_SceneFlags, 0xF);
             }
             break;
         case 12:
             if (g_ScriptVars[0] == 0x21) {
-                func_801BE1B0(3);
-                func_801C601C(1);
+                Scene_SetupParty(3);
+                Area_ScrollStartRoute(1);
                 g_ScenarioState.step = 0xD;
             }
             break;
@@ -105,10 +105,10 @@ MATCH static void Scene_CedarWoodsHousePart1Run(void) {
             if (g_AreaCameraMoving == 0) {
                 if (g_ScriptVars[0] == 0x22) {
                     g_ScenarioState.step = 0xF;
-                    func_801A4BC0(4, 7, 0xC0);
-                    func_801A4BC0(4, 8, 0xC0);
-                    func_801A4BC0(3, 7, 0xA1);
-                    func_801A4BC0(3, 8, 0xA1);
+                    Area_CellSetCode(4, 7, 0xC0);
+                    Area_CellSetCode(4, 8, 0xC0);
+                    Area_CellSetCode(3, 7, 0xA1);
+                    Area_CellSetCode(3, 8, 0xA1);
                     Game_ClearScriptActive();
                 }
             }
@@ -116,10 +116,10 @@ MATCH static void Scene_CedarWoodsHousePart1Run(void) {
         case 14:
             if (g_ScriptVars[0] == 0x35) {
                 g_ScenarioState.step = 0x11;
-                func_801A4BC0(4, 7, 0xC0);
-                func_801A4BC0(4, 8, 0xC0);
-                func_801A4BC0(3, 7, 0xA1);
-                func_801A4BC0(3, 8, 0xA1);
+                Area_CellSetCode(4, 7, 0xC0);
+                Area_CellSetCode(4, 8, 0xC0);
+                Area_CellSetCode(3, 7, 0xA1);
+                Area_CellSetCode(3, 8, 0xA1);
                 Game_ClearScriptActive();
             }
             break;
@@ -145,7 +145,7 @@ MATCH static void Scene_CedarWoodsHousePart1Run(void) {
         case 20:
             if (g_ScriptVars[0] == 0x3C) {
                 SYS_SetFlag(g_SceneFlags, 0x10);
-                func_801BE1B0(5);
+                Scene_SetupParty(5);
                 g_ScenarioState.step = 0x15;
             }
             if (g_ScriptVars[0] == 0x46) {
@@ -162,7 +162,7 @@ MATCH static void Scene_CedarWoodsHousePart1Run(void) {
         case 23:
             if (g_ScriptVars[0] == 0x45) {
                 g_ScenarioState.step = 0x18;
-                func_8019FA28(0x16, 0x540000, 0x70000, 0x86);
+                Game_RequestAreaChange(AREA_ID_NUE_CAVE, 0x540000, 0x70000, AREA_ENTRY_MAP_LOADING | FACING_DOWN_LEFT);
             }
             break;
         case 24:
@@ -170,10 +170,10 @@ MATCH static void Scene_CedarWoodsHousePart1Run(void) {
                 if (SYS_TestFlag(g_SceneFlags, 0x1D) == 0) {
                     g_ScenarioState.step = 0x19;
                     SYS_SetFlag(g_SceneFlags, 0x1D);
-                    func_8019FA28(0x16, 0x3D0000, 0x470000, 0x87);
+                    Game_RequestAreaChange(AREA_ID_NUE_CAVE, 0x3D0000, 0x470000, AREA_ENTRY_MAP_LOADING | FACING_LEFT);
                 } else {
                     g_ScenarioState.step = 0x19;
-                    func_8019FA28(0x16, 0x3D0000, 0x470000, 0x8E);
+                    Game_RequestAreaChange(AREA_ID_NUE_CAVE, 0x3D0000, 0x470000, 0x8E);
                 }
             }
             break;
@@ -181,7 +181,7 @@ MATCH static void Scene_CedarWoodsHousePart1Run(void) {
             if (g_ScriptVars[0] == 9) {
                 Game_ClearScriptActive();
                 g_ScenarioState.step = 0x1A;
-                g_GameFlags ^= 8;
+                g_GameFlags ^= GAME_FLAG_SCROLL_LOCK;
             }
             break;
         case 26:
@@ -206,7 +206,7 @@ MATCH static void Scene_CedarWoodsHousePart1Run(void) {
                 g_ScenarioState.step     = 0;
                 g_ScenarioState.state_04 = 0xA;
                 Game_SetScriptActive();
-                func_8019FA28(0x16, 0x540000, 0xA0000, 0x8C);
+                Game_RequestAreaChange(AREA_ID_NUE_CAVE, 0x540000, 0xA0000, 0x8C);
             }
             break;
         case 27:
@@ -221,8 +221,8 @@ MATCH static void Scene_CedarWoodsHousePart1Run(void) {
             g_ScriptVars[0] = 0x64;
             SND_SEPlay(EMI_SE_ID(SND_BANK_AREA, 2));
             g_ScriptVars[0] = 0x65;
-            func_801BE1B0(9);
-            func_801C601C(0);
+            Scene_SetupParty(9);
+            Area_ScrollStartRoute(0);
             g_ScenarioState.step = 0x1F;
             break;
         case 31:
@@ -243,13 +243,13 @@ MATCH static void Scene_CedarWoodsHousePart1Run(void) {
             break;
         case 35:
             if (g_ScriptVars[0] == 0x68) {
-                func_801BFE34(0x3F0000, 0x320000, 3);
+                Game_BattleStartEncounter(0x3F0000, 0x320000, 3);
                 g_ScenarioState.step = 0x24;
             }
             break;
         case 36:
             if (g_ScriptVars[0] == 0x6C) {
-                func_801C7A54(3);
+                Game_BattleStartScripted(3);
                 g_ScenarioState.step = 0x25;
             }
             break;
@@ -257,7 +257,7 @@ MATCH static void Scene_CedarWoodsHousePart1Run(void) {
             if (g_ScriptVars[0] == 0x6D) {
                 SYS_SetFlag(g_SceneFlags, 0x12);
                 SYS_ClearFlag(g_SceneFlags, 0x3F);
-                func_801BE1B0(0xA);
+                Scene_SetupParty(0xA);
                 g_ScenarioState.step = 0x26;
             }
             break;
@@ -277,7 +277,7 @@ MATCH static void Scene_CedarWoodsHousePart1Run(void) {
             break;
         case 40:
             g_ScenarioState.step = 0x29;
-            func_8019FA28(0x16, 0x2A0000, 0x490000, 0x8D);
+            Game_RequestAreaChange(AREA_ID_NUE_CAVE, 0x2A0000, 0x490000, 0x8D);
             break;
         case 41:
             Game_ClearScriptActive();
@@ -294,15 +294,15 @@ MATCH static void Scene_CedarWoodsHousePart1Run(void) {
                     g_ScenarioState.step     = 0;
                     g_ScenarioState.state_04 = 0xA;
                     Game_SetScriptActive();
-                    func_8019FA28(0x16, 0x540000, 0xA0000, 0x8C);
+                    Game_RequestAreaChange(AREA_ID_NUE_CAVE, 0x540000, 0xA0000, 0x8C);
                 }
             }
             break;
     }
 }
 
-#include "overlays/area/shared/Area_DrawDimQuad.h"
-#include "overlays/area/shared/Actor_SeedPartySlot.h"
+#include "shared/Area_DrawDimQuad.h"
+#include "shared/Actor_SeedPartySlot.h"
 
 /* func_801FB218 */
 MATCH static void Scene_CedarWoodsHousePart2Run(void) {
@@ -363,7 +363,7 @@ MATCH static void Scene_CedarWoodsHousePart2Run(void) {
             }
             break;
         case 12:
-            func_801C601C(3);
+            Area_ScrollStartRoute(3);
             g_ScenarioState.step = 0xD;
             break;
         case 13:
@@ -375,12 +375,12 @@ MATCH static void Scene_CedarWoodsHousePart2Run(void) {
             }
             break;
         case 20:
-            func_801C601C(6);
+            Area_ScrollStartRoute(6);
             g_ScenarioState.step = 0x15;
             break;
         case 21:
             if (g_ScriptVars[0] == 8) {
-                func_801C601C(4);
+                Area_ScrollStartRoute(4);
                 g_ScenarioState.step = 0x19;
             }
             break;
@@ -395,7 +395,7 @@ MATCH static void Scene_CedarWoodsHousePart2Run(void) {
             }
             break;
         case 30:
-            func_801C601C(3);
+            Area_ScrollStartRoute(3);
             g_ScenarioState.step = 0x1F;
             break;
         case 31:
@@ -410,8 +410,8 @@ MATCH static void Scene_CedarWoodsHousePart2Run(void) {
     }
 }
 
-#include "overlays/area/shared/Area_DrawDimQuad.h"
-#include "overlays/area/shared/Actor_SeedPartySlot.h"
+#include "shared/Area_DrawDimQuad.h"
+#include "shared/Actor_SeedPartySlot.h"
 
 /* func_801FB5BC */
 MATCH static void Scene_CedarWoodsHousePart3Run(void) {
@@ -438,7 +438,7 @@ MATCH static void Scene_CedarWoodsHousePart3Run(void) {
             if ((slot & BYTE_MASK) == GAME_NONE) {
                 break;
             }
-            g_SpawnedActors[slot].header.flags                          = 1;
+            g_SpawnedActors[slot].header.flags                          = ACTOR_FLAG_IN_USE;
             g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type           = 0x13;
             g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.x = g_AreaCameraAngle.vx;
             g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.y = g_AreaCameraAngle.vy;
@@ -455,7 +455,7 @@ MATCH static void Scene_CedarWoodsHousePart3Run(void) {
             if ((slot & BYTE_MASK) == GAME_NONE) {
                 break;
             }
-            g_SpawnedActors[slot].header.flags                          = 1;
+            g_SpawnedActors[slot].header.flags                          = ACTOR_FLAG_IN_USE;
             g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type           = 0x13;
             g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.x = g_AreaCameraAngle.vx;
             g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.y = g_AreaCameraAngle.vy;
@@ -533,8 +533,8 @@ MATCH static void Scene_CedarWoodsHousePart3Run(void) {
 }
 
 #include "shared/etc.h"
-#include "overlays/area/shared/Area_DrawDimQuad.h"
-#include "overlays/area/shared/Actor_SeedPartySlot.h"
+#include "shared/Area_DrawDimQuad.h"
+#include "shared/Actor_SeedPartySlot.h"
 
 /* func_801FBB1C */
 MATCH static void Scene_CedarWoodsHousePart4Run(void) {
@@ -572,7 +572,7 @@ MATCH static void Scene_CedarWoodsHousePart4Run(void) {
                 slot                        = Actor_FindFreeSpawned();
                 g_ScratchPad.cells.bytes[0] = slot;
                 if ((slot & BYTE_MASK) != GAME_NONE) {
-                    g_SpawnedActors[slot].header.flags                          = 1;
+                    g_SpawnedActors[slot].header.flags                          = ACTOR_FLAG_IN_USE;
                     g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type           = 0x13;
                     g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.x = g_AreaCameraAngle.vx;
                     g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.y = g_AreaCameraAngle.vy;

@@ -4,11 +4,11 @@
 #include "overlays/bmagic/shared/Effect_BrightenPalette.h"
 
 /* func_801EF11C */
-MATCH static void Effect_NextStep(void) {
+MATCH void Effect_NextStep(void) {
     BMagic_AdvanceEffectStep(1);
 }
 
-MATCH static void Effect_DarkenPalette(void) {
+MATCH void Effect_DarkenPalette(void) {
     g_PaletteFades[SELF(PartyMember)->timer].offset.r--;
     g_PaletteFades[SELF(PartyMember)->timer].offset.g--;
     g_PaletteFades[SELF(PartyMember)->timer].offset.b--;
@@ -55,7 +55,7 @@ MATCH static void BMagic_RevivePillarRun(void) {
 }
 
 /* func_801EF3F4 */
-MATCH static void BMagic_RevivePillarPlace(void) {
+MATCH void BMagic_RevivePillarPlace(void) {
     PartyMember* work;
     u8           timer;
 
@@ -74,7 +74,7 @@ MATCH static void BMagic_RevivePillarPlace(void) {
 }
 
 /* func_801EF4A8 */
-MATCH static void BMagic_RevivePillarSpawnSparks(void) {
+MATCH void BMagic_RevivePillarSpawnSparks(void) {
     PartyMember* battler;
     u8           tick;
     u8           i;
@@ -186,3 +186,9 @@ MATCH static void func_801EFA60(void) {
 #include "overlays/bmagic/shared/BMagic_DrawRingTriangles.h"
 
 #include "overlays/bmagic/shared/BMagic_DrawRingQuads.h"
+
+Callback g_BMagicEffectModeHandlers[1] = {BMagic_RevivePillarRun};
+
+Callback D_801F048C[4] = {BMagic_RevivePillarPlace, BMagic_RevivePillarSpawnSparks, Effect_CountDownAndStep, Effect_TickOnTimerZero};
+
+u8 D_801F049C[8] = {0x10, 0x18, 0x00, 0x00, 0xEC, 0xF8, 0x1E, 0x80};

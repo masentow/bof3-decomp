@@ -16,7 +16,7 @@ MATCH static void BMagic_DreamBreathStart(void) {
     SELF(PartyMember)->header.mode += 1;
     i = 0;
     do {
-        slot                               = Battle_AllocEffect(1, 30) & BYTE_MASK;
+        slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 30) & BYTE_MASK;
         work                               = SELF(PartyMember);
         g_BattleEffects[slot].header.mode  = 0;
         g_BattleEffects[slot].param.tick   = i;
@@ -80,7 +80,7 @@ MATCH s32 func_801EEF3C(void) {
     }
 }
 
-MATCH static void func_801EF05C(void) {
+MATCH void func_801EF05C(void) {
     VECTOR pos;
 
     SELF(PartyMember)->arg.count += 1;
@@ -199,3 +199,5 @@ MATCH static void BMagic_DreamBreathTargetMeanZ(void) {
     }
     COORD_INT(SELF(PartyMember)->pos.z) = g_ScratchPad.cells.words[0] / g_ScratchPad.cells.words[1];
 }
+
+Callback g_BMagicDreamBreathMoteStepHandlers[3] = {func_801EEF3C, func_801EF05C, func_801EF158};

@@ -10,19 +10,19 @@ MATCH static void BMagic_SimoonInit(void) {
     u16* dest;
     u16* src;
 
-    slot                               = Battle_AllocEffect(1, BMAGIC_EFFECT_SIMOON) & BYTE_MASK;
+    slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, BMAGIC_EFFECT_SIMOON) & BYTE_MASK;
     g_BattleEffects[slot].target.party = SELF(PartyMember);
     g_BattleEffects[slot].header.mode  = BMAGIC_SIMOON_EFFECT_SHADOW;
     SELF(PartyMember)->param.tick      = 1;
     for (i = 0; i < 2; i++) {
-        slot                               = Battle_AllocEffect(1, BMAGIC_EFFECT_SIMOON) & BYTE_MASK;
+        slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, BMAGIC_EFFECT_SIMOON) & BYTE_MASK;
         g_BattleEffects[slot].target.party = SELF(PartyMember);
         g_BattleEffects[slot].header.mode  = BMAGIC_SIMOON_EFFECT_GLOW;
         g_BattleEffects[slot].param.tick   = i;
         g_BattleEffects[slot].arg.count    = i + 1;
         SELF(PartyMember)->param.tick += 1;
     }
-    slot                               = Battle_AllocEffect(1, BMAGIC_EFFECT_SIMOON) & BYTE_MASK;
+    slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, BMAGIC_EFFECT_SIMOON) & BYTE_MASK;
     g_BattleEffects[slot].target.party = SELF(PartyMember);
     g_BattleEffects[slot].header.mode  = BMAGIC_SIMOON_EFFECT_DOME;
     SELF(PartyMember)->param.tick += 1;
@@ -58,7 +58,7 @@ MATCH static void BMagic_SimoonDomeUpdate(void) {
 }
 
 /* func_801EEF94 */
-MATCH static void BMagic_SimoonDomePlace(void) {
+MATCH void BMagic_SimoonDomePlace(void) {
     PartyMember* src;
 
     src                                 = g_Battle.selected_actor;
@@ -71,7 +71,7 @@ MATCH static void BMagic_SimoonDomePlace(void) {
 }
 
 /* func_801EEFF4 */
-MATCH static void BMagic_SimoonDomeGrow(void) {
+MATCH void BMagic_SimoonDomeGrow(void) {
     u8 counter;
 
     if (SELF(PartyMember)->arg.count == 4) {
@@ -86,7 +86,7 @@ MATCH static void BMagic_SimoonDomeGrow(void) {
 }
 
 /* func_801EF094 */
-MATCH static void BMagic_SimoonDomeEnd(void) {
+MATCH void BMagic_SimoonDomeEnd(void) {
     u8 count;
 
     g_ScratchPad.cells.halves[0] = (SELF(PartyMember)->arg.count * 4) + 0xC0;
@@ -220,7 +220,7 @@ MATCH static void BMagic_SimoonGlowUpdate(void) {
 }
 
 /* func_801EFB88 */
-MATCH static void BMagic_SimoonGlowPlace(void) {
+MATCH void BMagic_SimoonGlowPlace(void) {
     PartyMember* work;
     u8           timer;
 
@@ -238,7 +238,7 @@ MATCH static void BMagic_SimoonGlowPlace(void) {
 }
 
 /* func_801EFC70 */
-MATCH static void BMagic_SimoonGlowGrow(void) {
+MATCH void BMagic_SimoonGlowGrow(void) {
     u8 count;
 
     Battle_ProjectRange();
@@ -251,7 +251,7 @@ MATCH static void BMagic_SimoonGlowGrow(void) {
 }
 
 /* func_801EFCF4 */
-MATCH static void BMagic_SimoonGlowRise(void) {
+MATCH void BMagic_SimoonGlowRise(void) {
     PartyMember* work;
     u8           counter;
     s32          drop;
@@ -268,7 +268,7 @@ MATCH static void BMagic_SimoonGlowRise(void) {
 }
 
 /* func_801EFD74 */
-MATCH static void BMagic_SimoonGlowEnd(void) {
+MATCH void BMagic_SimoonGlowEnd(void) {
     u8 counter;
 
     Battle_ProjectRange();
@@ -327,7 +327,7 @@ MATCH static void BMagic_SimoonShadowUpdate(void) {
 }
 
 /* func_801F0344 */
-MATCH static void BMagic_SimoonShadowPlace(void) {
+MATCH void BMagic_SimoonShadowPlace(void) {
     PartyMember* src;
 
     src                            = g_Battle.selected_actor;
@@ -340,7 +340,7 @@ MATCH static void BMagic_SimoonShadowPlace(void) {
 }
 
 /* func_801F03A4 */
-MATCH static void BMagic_SimoonShadowGrow(void) {
+MATCH void BMagic_SimoonShadowGrow(void) {
     PartyMember* work;
 
     work = SELF(PartyMember);
@@ -390,3 +390,7 @@ MATCH static void BMagic_SimoonDrawShadow(void) {
         GFX_AddPrim(BMAGIC_LAYER_BEHIND_BATTLERS, sizeof(POLY_G3));
     }
 }
+
+Callback g_BMagicEffectModeHandlers[3] = {BMagic_SimoonDomeUpdate, BMagic_SimoonGlowUpdate, BMagic_SimoonShadowUpdate};
+
+Callback g_BMagicSimoonDomeStepHandlers[3] = {BMagic_SimoonDomePlace, BMagic_SimoonDomeGrow, BMagic_SimoonDomeEnd};

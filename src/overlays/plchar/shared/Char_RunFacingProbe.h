@@ -18,17 +18,17 @@
             if (hit != -1) {                                                                        \
                 g_Actors[hit].interaction_flags |= ACTOR_INTERACTION_PENDING;                       \
             }                                                                                       \
-            cell_x = x >> 16;                                                                       \
-            cell_y = y >> 16;                                                                       \
-            hit    = PlChar_ProbeCellSpawn(cell_x, cell_y);                                         \
+            cell_x = FIX_INT(x);                                                                    \
+            cell_y = FIX_INT(y);                                                                    \
+            hit    = PlChar_PickUpCell(cell_x, cell_y);                                             \
             if ((hit & BYTE_MASK) == 0) {                                                           \
                 if ((x & HALF_MASK) != 0) {                                                         \
-                    hit = PlChar_ProbeCellSpawn((s16)(cell_x + 1), cell_y);                         \
+                    hit = PlChar_PickUpCell((s16)(cell_x + 1), cell_y);                             \
                 }                                                                                   \
             }                                                                                       \
             if ((hit & BYTE_MASK) == 0) {                                                           \
                 if ((y & HALF_MASK) != 0) {                                                         \
-                    PlChar_ProbeCellSpawn(cell_x, (s16)(cell_y + 1));                               \
+                    PlChar_PickUpCell(cell_x, (s16)(cell_y + 1));                                   \
                 }                                                                                   \
             }                                                                                       \
             SELF(Actor)->header.step++;                                                             \

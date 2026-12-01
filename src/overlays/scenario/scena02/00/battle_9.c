@@ -2,7 +2,7 @@
 #include "scena02_00.h"
 #include "area/map.h"
 
-#include "overlays/area/shared/Actor_SeedPartySlot.h"
+#include "shared/Actor_SeedPartySlot.h"
 
 /* func_801F9678 */
 MATCH static void Scene_Battle9Run(void) {
@@ -21,7 +21,7 @@ MATCH static void Scene_Battle9Run(void) {
             break;
         case 2:
             if (g_ScriptVars[0] == 0x1F) {
-                func_801BFE34(TO_COORD(5), TO_COORD(55), 9);
+                Game_BattleStartEncounter(TO_COORD(5), TO_COORD(55), 9);
                 Game_BattleStartScripted(9);
                 g_ScenarioState.step = 3;
             }

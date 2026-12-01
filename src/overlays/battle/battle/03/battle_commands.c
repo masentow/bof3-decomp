@@ -96,7 +96,7 @@ MATCH void Battle_ReadCommandMenu(void) {
             }
         }
         ((PartyMember*)g_BattleMessageSlot)->u.turn.damage_flags.value = 0;
-        ((PartyMember*)g_BattleMessageSlot)->u.turn.command.type       = 0;
+        ((PartyMember*)g_BattleMessageSlot)->u.turn.command.type       = BATTLE_COMMAND_EXAMINE;
         return;
     }
     if (g_PadStates[0].pressed & g_InputMasks[BATTLE_INPUT_CONFIRM]) {
@@ -225,18 +225,18 @@ MATCH void Battle_RunCommand(void) {
 MATCH void Battle_StartDefend(void) {
     u8* counter;
     u8  count;
-    u8* otherRecord;
+    u8* other_record;
     g_BattleActorTurn->command.type   = BATTLE_COMMAND_DEFEND;
     g_BattleActorTurn->command.target = g_BattleMessageSlot[5];
-    otherRecord                       = g_BattleMessageSlot;
+    other_record                      = g_BattleMessageSlot;
     g_BattleActorTurn->damage_flags.value |= BATTLER_DAMAGE_DEFENDING;
-    *(s8*)(otherRecord + 1) = 2;
-    counter                 = (u8*)&g_Battle.command_count;
-    count                   = *counter;
-    g_Battle.phase.step     = 1;
-    g_Battle.phase.sub_step = 0;
-    g_Battle.ui_step        = 0;
-    *counter                = count + 1u;
+    *(s8*)(other_record + 1) = 2;
+    counter                  = (u8*)&g_Battle.command_count;
+    count                    = *counter;
+    g_Battle.phase.step      = 1;
+    g_Battle.phase.sub_step  = 0;
+    g_Battle.ui_step         = 0;
+    *counter                 = count + 1u;
 }
 
 /* counts every queued attacker's item action, marks each battler

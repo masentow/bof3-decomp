@@ -16,7 +16,7 @@ MATCH void BMagic_TyphoonTask(void) {
 }
 
 /* func_801EECCC */
-MATCH static void BMagic_TyphoonStart(void) {
+MATCH void BMagic_TyphoonStart(void) {
     u32 slot;
     u32 counter;
 
@@ -40,7 +40,7 @@ MATCH static void BMagic_TyphoonStart(void) {
     SELF(PartyMember)->header.mode += 1;
     counter = 0;
     do {
-        slot                               = Battle_AllocEffect(1, 27) & BYTE_MASK;
+        slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 27) & BYTE_MASK;
         g_BattleEffects[slot].target.party = SELF(PartyMember);
         g_BattleEffects[slot].header.mode  = 0;
         g_BattleEffects[slot].pick.variant = counter;
@@ -66,7 +66,7 @@ MATCH void BMagic_TyphoonHit(void) {
 #include "overlays/bmagic/shared/Effect_CountDownTimerNextStep.h"
 
 /* func_801EEF20 */
-MATCH static void BMagic_TyphoonWait(void) {
+MATCH void BMagic_TyphoonWait(void) {
     u8 timer;
 
     timer                    = SELF(PartyMember)->timer - 1;
@@ -122,12 +122,12 @@ MATCH static void BMagic_TyphoonDrawFan(void) {
 /* BMagic_TyphoonSpiralRun */
 /* BMagic_TyphoonSpiralRun */
 /* func_801EF354 */
-MATCH static void BMagic_TyphoonSpiralRun(void) {
+MATCH void BMagic_TyphoonSpiralRun(void) {
     BMAGIC_DISPATCH_AND_DRAW_IN_OWN_MATRIX(D_801EFCE8, BMagic_TyphoonSpiralSetMatrix, BMagic_TyphoonSpiralDraw);
 }
 
 /* func_801EF3DC */
-MATCH static void BMagic_TyphoonSpiralStart(void) {
+MATCH void BMagic_TyphoonSpiralStart(void) {
     PartyMember* member;
     u8           counter;
     s32          value;
@@ -152,7 +152,7 @@ MATCH static void BMagic_TyphoonSpiralStart(void) {
 }
 
 /* func_801EF4DC */
-MATCH static void BMagic_TyphoonSpiralGrow(void) {
+MATCH void BMagic_TyphoonSpiralGrow(void) {
     PartyMember* effect;
     s32          wave;
     u8           timer;
@@ -169,36 +169,36 @@ MATCH static void BMagic_TyphoonSpiralGrow(void) {
 }
 
 /* func_801EF580 */
-MATCH static void BMagic_TyphoonSpiralHold(void) {
+MATCH void BMagic_TyphoonSpiralHold(void) {
     PartyMember* effect;
-    PartyMember* effectForFacing;
-    PartyMember* effectForSetup;
+    PartyMember* effect_for_facing;
+    PartyMember* effect_for_setup;
     s32          wave;
-    u8           ticksRemaining;
+    u8           ticks_remaining;
 
     SELF(PartyMember)->param.tick += 8;
     wave                       = ((rsin((g_FrameCount & 0x1F) << 7) << 5) >> 12) + 384;
     effect                     = SELF(PartyMember);
     effect->pos.z.part.integer = (u16)g_BattleEffectBattler->pos.z.part.integer + wave;
-    ticksRemaining             = effect->arg.count - 1;
-    effect->arg.count          = ticksRemaining;
-    if (ticksRemaining != 0) {
+    ticks_remaining            = effect->arg.count - 1;
+    effect->arg.count          = ticks_remaining;
+    if (ticks_remaining != 0) {
         return;
     }
     if (SELF(PartyMember)->pick.variant == 0) {
         SND_SEQueueSelection(EMI_SE_ID(SND_BANK_COMMON, 1));
     }
-    effectForFacing             = SELF(PartyMember);
-    effectForFacing->param.tick = D_801EFCE0[effectForFacing->facing];
-    effectForSetup              = SELF(PartyMember);
-    effectForSetup->work[1]     = 128;
-    effectForSetup->work[2]     = 128;
-    effectForSetup->arg.count   = 16;
-    effectForSetup->work[4]     = 24;
+    effect_for_facing             = SELF(PartyMember);
+    effect_for_facing->param.tick = D_801EFCE0[effect_for_facing->facing];
+    effect_for_setup              = SELF(PartyMember);
+    effect_for_setup->work[1]     = 128;
+    effect_for_setup->work[2]     = 128;
+    effect_for_setup->arg.count   = 16;
+    effect_for_setup->work[4]     = 24;
     SELF(PartyMember)->header.step += 1;
 }
 
-MATCH static void func_801EF690(void) {
+MATCH void func_801EF690(void) {
     u8           counter;
     PartyMember* member;
 
@@ -212,7 +212,7 @@ MATCH static void func_801EF690(void) {
     }
 }
 
-MATCH static void func_801EF700(void) {
+MATCH void func_801EF700(void) {
     u8           counter;
     s32          value;
     PartyMember* member;
@@ -299,3 +299,5 @@ MATCH static void BMagic_TyphoonSpiralDraw(void) {
         Area_CellAddPrim(SELF(PartyMember)->pos.x.fixed, SELF(PartyMember)->pos.y.fixed, 2, sizeof(POLY_G4));
     }
 }
+
+StepHandlers5 g_BMagicTyphoonStepHandlers = {{BMagic_TyphoonStart, BMagic_TyphoonHit, Effect_CountDownTimerNextStep, BMagic_TyphoonWait, Effect_MarkDamagedOnZeroTick}};

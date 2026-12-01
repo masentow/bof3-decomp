@@ -6,7 +6,7 @@
 MATCH static void func_801EEC78(void) {
     u32 index;
 
-    index                                            = Battle_AllocEffect(3, 1) & BYTE_MASK;
+    index                                            = Battle_AllocEffect(BATTLE_EFFECT_MODE_BOSS, 1) & BYTE_MASK;
     g_BattleEffects[index].header.mode               = 0;
     g_BattleEffects[index].work[0]                   = TO_COORD(g_Game.members[0].screen_x.signed_value);
     g_BattleEffects[index].work[1]                   = TO_COORD(g_Game.members[0].screen_y.signed_value);
@@ -159,7 +159,7 @@ MATCH static void func_801EF1FC(s16 x0, s16 y0, s16 x1, s16 y1, s16 x2, s16 y2) 
         dot            = normal.vx * light.vx + normal.vy * light.vy + normal.vz * light.vz;
         ring_mirror[0] = (u8)((u32)SquareRoot0(dot) >> 4);
 
-        angle = y1 & 0xFF;
+        angle = y1 & BYTE_MASK;
         for (point = 1; angle < ANGLE_180; point++, angle += 0x100) {
             ring_x[point] = FIXED_MUL(ring_radius, rcos(angle));
             ring_z[point] = FIXED_MUL(ring_radius, rsin(angle));

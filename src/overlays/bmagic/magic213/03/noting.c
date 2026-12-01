@@ -21,7 +21,7 @@ MATCH static void BMagic_NotingStart(void) {
         for (i = 0; i < 8; i++) {
             index = i + BATTLE_PARTY_CHARACTERS_COUNT;
             if (!(Battle_SlotIsBlocked(index) & BYTE_MASK)) {
-                slot                               = Battle_AllocEffect(1, 107) & BYTE_MASK;
+                slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 107) & BYTE_MASK;
                 work                               = SELF(PartyMember);
                 g_BattleEffects[slot].header.mode  = 0;
                 g_BattleEffects[slot].pick.battler = index;
@@ -33,7 +33,7 @@ MATCH static void BMagic_NotingStart(void) {
     } else {
         for (i = 0; i < BATTLE_PARTY_CHARACTERS_COUNT; i++) {
             if (!(Battle_SlotIsBlocked(i) & BYTE_MASK)) {
-                slot                               = Battle_AllocEffect(1, 107) & BYTE_MASK;
+                slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 107) & BYTE_MASK;
                 work                               = SELF(PartyMember);
                 g_BattleEffects[slot].header.mode  = 0;
                 g_BattleEffects[slot].pick.battler = i;
@@ -63,7 +63,7 @@ MATCH void BMagic_NotingTargetRun(void) {
 }
 
 /* func_801EF048 */
-MATCH static void BMagic_NotingTargetStart(void) {
+MATCH void BMagic_NotingTargetStart(void) {
     PartyMember* battler;
     PartyMember* work;
     u8           count;
@@ -103,7 +103,7 @@ MATCH static void BMagic_NotingTargetStart(void) {
 }
 
 /* func_801EF23C */
-MATCH static void BMagic_NotingTargetFadeUp(void) {
+MATCH void BMagic_NotingTargetFadeUp(void) {
     g_PaletteFades[SELF(PartyMember)->timer].offset.r += 1;
     g_PaletteFades[SELF(PartyMember)->timer].offset.g += 1;
     g_PaletteFades[SELF(PartyMember)->timer].offset.b += 1;
@@ -113,7 +113,7 @@ MATCH static void BMagic_NotingTargetFadeUp(void) {
 }
 
 /* func_801EF348 */
-MATCH static void BMagic_NotingTargetFadeDown(void) {
+MATCH void BMagic_NotingTargetFadeDown(void) {
     g_PaletteFades[SELF(PartyMember)->timer].offset.r -= 1;
     g_PaletteFades[SELF(PartyMember)->timer].offset.g -= 1;
     g_PaletteFades[SELF(PartyMember)->timer].offset.b -= 1;
@@ -132,7 +132,7 @@ MATCH void BMagic_NotingSparkleRun(void) {
 }
 
 /* func_801EF524 */
-MATCH static void BMagic_NotingSparkleDraw(void) {
+MATCH void BMagic_NotingSparkleDraw(void) {
     g_Scripts = BMAGIC_SCRIPT_TABLE;
     SYS_DISPATCH_BYTE(D_801EF8B4 + 1, SELF(PartyMember)->header.step);
     if (SELF(PartyMember)->header.flags != 0 && SELF(PartyMember)->header.step != 0) {
@@ -142,7 +142,7 @@ MATCH static void BMagic_NotingSparkleDraw(void) {
 }
 
 /* func_801EF5BC */
-MATCH static void BMagic_NotingSparklePlace(void) {
+MATCH void BMagic_NotingSparklePlace(void) {
     s32          angle;
     u8           count;
     PartyMember* work;
@@ -175,7 +175,7 @@ MATCH static void BMagic_NotingSparklePlace(void) {
 }
 
 /* func_801EF7A0 */
-MATCH static void BMagic_NotingSparkleEnd(void) {
+MATCH void BMagic_NotingSparkleEnd(void) {
     PartyMember* work;
 
     if (Script_AnimStepOnce() != 0u) {
@@ -192,3 +192,6 @@ MATCH static void BMagic_NotingSparkleEnd(void) {
 /* func_801EF850 */
 
 #include "overlays/bmagic/shared/Actor_Clear.h"
+
+Callback g_BMagicNotingTargetStepHandlers[4] = {BMagic_NotingTargetStart, BMagic_NotingTargetFadeUp, BMagic_NotingTargetFadeDown, Effect_TickOnZeroTick};
+Callback D_801EF8B4[3]                       = {BMagic_NotingSparkleDraw, BMagic_NotingSparklePlace, BMagic_NotingSparkleEnd};

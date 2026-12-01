@@ -21,7 +21,7 @@ MATCH static void BMagic_SilenceStart(void) {
         for (i = 0; i < 8; i++) {
             battler = i + BATTLE_PARTY_CHARACTERS_COUNT;
             if (!Battle_SlotIsBlocked(battler)) {
-                slot                               = Battle_AllocEffect(1, 39);
+                slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 39);
                 g_BattleEffects[slot].target.party = SELF(PartyMember);
                 g_BattleEffects[slot].pick.variant = SELF(PartyMember)->param.tick;
                 g_BattleEffects[slot].arg.count    = i * 8 + 1;
@@ -35,7 +35,7 @@ MATCH static void BMagic_SilenceStart(void) {
     } else {
         for (i = 0; i < BATTLE_PARTY_CHARACTERS_COUNT; i++) {
             if (!Battle_SlotIsBlocked(i)) {
-                slot                               = Battle_AllocEffect(1, 39);
+                slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 39);
                 g_BattleEffects[slot].target.party = SELF(PartyMember);
                 g_BattleEffects[slot].pick.variant = SELF(PartyMember)->param.tick;
                 g_BattleEffects[slot].arg.count    = i * 8 + 1;
@@ -421,3 +421,6 @@ MATCH static void BMagic_SilenceDrawTriangle(void) {
 /* func_801F04A4 */
 
 #include "overlays/bmagic/shared/BMagic_AllocEffect.h"
+
+Callback g_BMagicSilenceOrbitHandlers[4] = {BMagic_SilenceOrbitStart, BMagic_SilenceOrbitSpin, BMagic_SilenceOrbitWait, BMagic_SilenceOrbitEnd};
+Callback D_801F0540[2]                   = {BMagic_SilenceRiseStart, func_801EFE90};

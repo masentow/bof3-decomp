@@ -37,7 +37,7 @@ MATCH void func_800C18FC(void) {
     SELF(PartyMember)->header.step++;
 }
 
-MATCH static void func_800C1980(void) {
+MATCH void func_800C1980(void) {
     PartyMember* member;
 
     if (--SELF(PartyMember)->arg.count == 0) {
@@ -60,7 +60,7 @@ MATCH static void Boss_RunStep2(void) {
     SYS_DISPATCH_TASK(g_BossStep2Handlers, 2, g_Self);
 }
 
-MATCH static void func_800C1A98(void) {
+MATCH void func_800C1A98(void) {
     Actor* work = SELF(Actor);
 
     work->pos.x.fixed -= work->vel.x;
@@ -70,7 +70,7 @@ MATCH static void func_800C1A98(void) {
     func_801E30F8();
 }
 
-MATCH static void func_800C1AE8(void) {
+MATCH void func_800C1AE8(void) {
     u16* flags;
 
     func_801E30F8();
@@ -84,11 +84,11 @@ MATCH static void Boss_EnemyScriptMode(s32 mode) {
 }
 
 /* func_800C1B5C */
-MATCH static void Boss_DoNothing(void) {
+MATCH void Boss_DoNothing(void) {
 }
 
 /* func_800C1B64 */
-MATCH static void Boss_DoNothing_800C1B64(void) {
+MATCH void Boss_DoNothing_800C1B64(void) {
 }
 
 MATCH void func_800C1B6C(void) {
@@ -105,7 +105,7 @@ MATCH void func_800C1B6C(void) {
 
     record = SELF(u32);
     if ((record[0] & 0xFFFF00) == 0x10700) {
-        effect_slot   = Battle_AllocEffect(3, 3);
+        effect_slot   = Battle_AllocEffect(BATTLE_EFFECT_MODE_BOSS, 3);
         effect_index  = effect_slot & BYTE_MASK;
         effect_offset = effect_index * BATTLE_EFFECT_STRIDE;
         /* FAKE: retail reads the active enemy after computing the effect offset. */
@@ -206,3 +206,21 @@ MATCH static void Effect_AddActor(void) {
 MATCH static void Boss_ResetEffect(void) {
     Effect_Reset();
 }
+
+u8 D_800C2020[12] = {0x00, 0x00, 0x04, 0x04, 0x03, 0x03, 0x02, 0x02, 0x00, 0x00, 0x00, 0x00};
+
+u16 D_800C202C[4] = {0x0600, 0x0601, 0xFFFF, 0xFFFF};
+
+Callback g_BossModeHandlers[12] = {Boss_InitEnemyAction, Battle_EnemyDoNothing, Battle_EnemyRequestStance, Battle_EnemyRunIdle,       Boss_RunStep,          Boss_RunStep2,
+                                   Battle_EnemyRunHit,   Battle_EnemyRunCast,   Battle_EnemyRunAction,     Battle_EnemyRunEscapeStep, Battle_EnemyDoNothing, func_801E5288};
+
+Callback g_BossStepHandlers[2]            = {func_800C18FC, func_800C1980};
+Callback g_BossStep2Handlers[2]           = {func_800C1A98, func_800C1AE8};
+Callback g_BossEnemyScriptModeHandlers[3] = {Boss_DoNothing, Boss_DoNothing_800C1B64, func_800C1B6C};
+
+Callback g_BossModeEnemy2Handlers[12] = {Boss_InitEnemyActionEnemy2, Battle_EnemyDoNothing, Battle_EnemyRequestStance, Battle_EnemyRunIdle,       Boss_RunStep,          Boss_RunStep2,
+                                         Battle_EnemyRunHit,         Battle_EnemyRunCast,   Battle_EnemyRunAction,     Battle_EnemyRunEscapeStep, Battle_EnemyDoNothing, func_801E5288};
+
+Callback g_BossEnemyScriptEnemy2ModeHandlers[3] = {Boss_DoNothing, Boss_DoNothing_800C1B64, func_800C1B6C};
+
+Callback g_BossEnemy3ModeHandlers[1] = {Boss_RunSubStep};

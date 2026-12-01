@@ -3,10 +3,10 @@
 #include "engine/game/00/game_00.h"
 
 /* func_801CFB40 */
-#include "overlays/plchar/shared/PlChar_ProbeFacingClearance.h"
+#include "overlays/plchar/shared/PlChar_CheckFacingClearance.h"
 
 /* func_801CFCA4 */
-MATCH static void PlChar_RunRyuAdultRouteMode(void) {
+MATCH void PlChar_RunRyuAdultRouteMode(void) {
     SYS_DISPATCH_TASK(g_PlCharRyuAdultRouteModeHandlers, 2, g_Self);
 }
 

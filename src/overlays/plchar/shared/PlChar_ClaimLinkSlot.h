@@ -1,10 +1,10 @@
 /* Launches the facing probe from a free actor slot once the script reaches CHAR_LAUNCH_SCRIPT_PC. */
-MATCH static void PlChar_ClaimLinkSlot(void) {
+MATCH void PlChar_ClaimLinkSlot(void) {
     Script_AnimStepLoop();
     if (SELF(Actor)->script_pc == CHAR_LAUNCH_SCRIPT_PC) {
         SELF(Actor)->param.actor_slot = Actor_FindFreeSpawned();
         if (SELF(Actor)->param.actor_slot != GAME_NONE) {
-            g_SpawnedActors[SELF(Actor)->param.actor_slot].header.flags = 1;
+            g_SpawnedActors[SELF(Actor)->param.actor_slot].header.flags = ACTOR_FLAG_IN_USE;
             g_SpawnedActors[SELF(Actor)->param.actor_slot].type         = ACTOR_TYPE_FACING_PROBE;
         }
         /* FAKE: retail reads SND_SEPlay as void(s32). */

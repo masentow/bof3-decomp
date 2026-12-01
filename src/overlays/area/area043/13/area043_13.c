@@ -24,32 +24,32 @@ MATCH void func_801F2C48(void) {
 }
 
 MATCH void func_801F2D0C(void) {
-    s8     tuneA;
-    s8     tuneB;
-    s8     tuneC;
+    s8     tune_a;
+    s8     tune_b;
+    s8     tune_c;
     Actor* spad;
     Actor* spad2;
 
-    spad  = SELF(Actor);
-    tuneA = spad->tint.steps.delta.r;
-    if (tuneA != -0x80) {
-        spad->tint.steps.delta.r = (tuneA - 2);
+    spad   = SELF(Actor);
+    tune_a = spad->tint.steps.delta.r;
+    if (tune_a != -0x80) {
+        spad->tint.steps.delta.r = (tune_a - 2);
     }
-    spad2 = SELF(Actor);
-    tuneB = spad2->tint.steps.delta.g;
-    if (tuneB != -0x80) {
-        spad2->tint.steps.delta.g = (tuneB - 2);
+    spad2  = SELF(Actor);
+    tune_b = spad2->tint.steps.delta.g;
+    if (tune_b != -0x80) {
+        spad2->tint.steps.delta.g = (tune_b - 2);
         spad2                     = SELF(Actor);
     }
-    tuneC = spad2->tint.steps.delta.b;
-    if (tuneC != -0x80) {
-        spad2->tint.steps.delta.b = (tuneC - 2);
+    tune_c = spad2->tint.steps.delta.b;
+    if (tune_c != -0x80) {
+        spad2->tint.steps.delta.b = (tune_c - 2);
     }
     SELF(Actor)->scale.x += 2048;
     SELF(Actor)->scale.y += 2048;
     if ((SELF(Actor)->tint.raw & ~0xFF) == 0x80808000) {
         GFX_PaletteFreeFade(g_CurrentActor->fade_slot);
-        SELF(Actor)->header.flags |= 0x40;
+        SELF(Actor)->header.flags |= ACTOR_FLAG_HIDDEN;
         SELF(Actor)->work[1] = 0;
     } else {
         g_CurrentActor->unk_7E -= 2;
@@ -78,13 +78,13 @@ MATCH static void func_801F2E28(void) {
 MATCH static void func_801F2FBC(void) {
     Actor* work;
 
-    func_80196718(g_Self);
+    GFX_PaletteFreeFadeTarget(g_Self);
     Area_SceneSelectRecord(0x1BD);
     Script_Select(0);
     SELF(Actor)->mirror           = 0;
     SELF(Actor)->scale.x          = 57344;
     SELF(Actor)->scale.y          = 57344;
-    g_CurrentActor->fade_slot     = func_8019651C(SELF(u8), 0, 0, 0, 1);
+    g_CurrentActor->fade_slot     = GFX_PaletteAllocFade(SELF(u8), 0, 0, 0, 1);
     SELF(Actor)->tint.bytes.flags = 1;
     work                          = SELF(Actor);
     work->tint.steps.delta.b      = 0x14;

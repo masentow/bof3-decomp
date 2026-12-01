@@ -7,7 +7,7 @@
 #include "overlays/scenario/scenario.h"
 #include "engine/game/00/game_00.h"
 #include "area/effects.h"
-#include "overlays/area/shared/AreaSprite.h"
+#include "shared/AreaSprite.h"
 #define SCRATCH_ROW_STRIDE 0x28
 #define SCRATCH_ROW_OFFSET 0x00
 
@@ -15,7 +15,6 @@ extern u16      D_800E4C1E;
 extern s16      D_801448EE;
 extern u8       D_80144EC8[];
 extern u8       D_80145FD0;
-extern u16      D_80146258;
 extern u8       D_80148660;
 /* D_801FE894 */
 extern Callback D_801FE8D0[];
@@ -72,7 +71,7 @@ void Scene_ReplacePassportWithOldPassport(void);
     (work) = g_Self;                                                                              \
     (work)->sort_key += (step);                                                                   \
     if (--(work)->frame_cells == 0) {                                                             \
-        func_80196070();                                                                          \
+        Actor_Clear();                                                                            \
     }
 
 /* The two sparkle steps of 348.c: stir the seed, advance the frame counters and move to the next mode after `reset` frames. They differ only in `reset`. */
@@ -106,5 +105,9 @@ void Scene_ReplacePassportWithOldPassport(void);
 
 extern u8 D_80181B17;
 extern u8 D_80181B18;
+
+void Scene_ModeEnterArea(void);
+void Scene_ModeRun(void);
+void Scene_ModeStart(void);
 
 #endif

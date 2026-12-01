@@ -5,7 +5,7 @@
  * includes the file. */
 
 #include "overlays/area/worlds/world01.h"
-#include "overlays/area/shared/AreaSprite.h"
+#include "shared/AreaSprite.h"
 #include "overlays/scenario/scenario.h"
 
 /* The work-window byte offset and row stride this overlay scans. */
@@ -28,10 +28,24 @@ extern u8      D_801181D0[];
 extern u8          D_801181D4[][4];
 extern AreaSprite* D_801181DC;
 extern u8          D_80144ED0[];
-extern u16         D_80146258;
 extern u16         D_1F800034_U16[2];
 
 /* func_80117E78 */
 void Area_GlowDraw(s32 brightness, s32 unused);
+
+void Area_DimPaletteFade(void);
+void Area_DimPaletteStart(void);
+
+void Area_ShardsEmit(void);
+void Area_ShardsEmitSlower(void);
+void Area_ShardsFade(void);
+void Area_ShardsStart(void);
+void Area_SparkDrift(void);
+void Area_SparkFly(void);
+void Area_SparkRun(void);
+void Area_SparkStart(void);
+void Area_AdvanceActorStepOp(void);
+void Area_GlowFadeOut(void);
+void Area_SpawnShardsOnFlag(void);
 
 #endif

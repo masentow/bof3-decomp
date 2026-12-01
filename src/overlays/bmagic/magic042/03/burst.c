@@ -22,7 +22,7 @@ MATCH static void BMagic_BurstInit(void) {
     SELF(PartyMember)->pos.z.fixed = g_BattleEffectBattler->pos.z.fixed;
     SELF(PartyMember)->param.tick  = 0;
     SELF(PartyMember)->header.mode += 1;
-    slot                               = Battle_AllocEffect(1, BMAGIC_EFFECT_BURST) & BYTE_MASK;
+    slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, BMAGIC_EFFECT_BURST) & BYTE_MASK;
     g_BattleEffects[slot].target.party = SELF(PartyMember);
     g_BattleEffects[slot].header.mode  = 0;
     SELF(PartyMember)->param.tick += 1;
@@ -51,7 +51,7 @@ MATCH void BMagic_BurstFlareUpdate(void) {
 }
 
 /* func_801EEF08 */
-MATCH static void BMagic_BurstFlareStart(void) {
+MATCH void BMagic_BurstFlareStart(void) {
     SELF(PartyMember)->facing      = g_BattleEffectBattler->facing;
     SELF(PartyMember)->pos.x.fixed = g_BattleEffectBattler->pos.x.fixed;
     SELF(PartyMember)->pos.y.fixed = g_BattleEffectBattler->pos.y.fixed;
@@ -64,7 +64,7 @@ MATCH static void BMagic_BurstFlareStart(void) {
 }
 
 /* func_801EEFB8 */
-MATCH static void BMagic_BurstFlareOpen(void) {
+MATCH void BMagic_BurstFlareOpen(void) {
     PartyMember* work;
 
     work = SELF(PartyMember);
@@ -78,7 +78,7 @@ MATCH static void BMagic_BurstFlareOpen(void) {
 }
 
 /* func_801EF024 */
-MATCH static void BMagic_BurstFlareLengthen(void) {
+MATCH void BMagic_BurstFlareLengthen(void) {
     PartyMember* work;
 
     work = SELF(PartyMember);
@@ -92,7 +92,7 @@ MATCH static void BMagic_BurstFlareLengthen(void) {
 }
 
 /* func_801EF090 */
-MATCH static void BMagic_BurstFlareGrow(void) {
+MATCH void BMagic_BurstFlareGrow(void) {
     u8 timer;
 
     SELF(PartyMember)->param.tick += 1;
@@ -105,7 +105,7 @@ MATCH static void BMagic_BurstFlareGrow(void) {
 }
 
 /* func_801EF118 */
-MATCH static void BMagic_BurstFlareEnd(void) {
+MATCH void BMagic_BurstFlareEnd(void) {
     u8 count;
     u8 timer_next;
 
@@ -212,3 +212,5 @@ MATCH static void BMagic_BurstDrawGlow(void) {
 
     EFFECT_DRAW_GLOW_FAN((SELF(PartyMember)->timer >> 1) + RANDOM_MASK(3), 0x60);
 }
+
+StepHandlers5 g_BMagicBurstFlareStepHandlers = {{BMagic_BurstFlareStart, BMagic_BurstFlareOpen, BMagic_BurstFlareLengthen, BMagic_BurstFlareGrow, BMagic_BurstFlareEnd}};

@@ -116,11 +116,11 @@ MATCH static void Area_ContestRingFadeOut(void) {
     Area_ContestSparksStep();
     ACTOR_COUNT_DOWN(SELF(Actor), remaining, timer);
     if (!(remaining & BYTE_MASK)) {
-        func_80196070();
+        Actor_Clear();
     }
 }
 
-#include "overlays/area/shared/Area_ProjectRing.h"
+#include "Area_ProjectRing.h"
 
 /* Fill the screen above and below the ring with its band shade and draw the
  * band between each pair of ring points. */
@@ -336,7 +336,7 @@ MATCH static void Area_ContestSparkEmit(void) {
     D_801F44A4->pos.y.fixed = SELF(Actor)->pos.y.fixed + (rsin(angle) << 8);
     D_801F44A4->pos.z.fixed = TO_COORD(Area_HeightSample(D_801F44A4->pos.x.fixed, D_801F44A4->pos.y.fixed));
 
-    turn                   = angle + spread + 0x800;
+    turn                   = angle + spread + ANGLE_180;
     D_801F44A4->velocity_x = rcos(turn) << 4;
     D_801F44A4->velocity_y = rsin(turn) << 4;
     D_801F44A4->velocity_z = 0;

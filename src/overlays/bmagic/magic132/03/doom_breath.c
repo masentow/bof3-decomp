@@ -14,7 +14,7 @@ MATCH static void BMagic_DoomBreathStart(void) {
 
     SELF(PartyMember)->facing = g_BattleEffectBattler->facing;
     Battle_CenterCamera();
-    slot                               = Battle_AllocEffect(1, 100);
+    slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 100);
     work                               = SELF(PartyMember);
     g_BattleEffects[slot].header.mode  = 0;
     g_BattleEffects[slot].arg.count    = 24;
@@ -294,3 +294,5 @@ MATCH static void BMagic_DoomBreathOrbDrawGlow(void) {
     tpage = getTPage(TPAGE_DEPTH_8BIT, TPAGE_ABR_HALF, 320, 256);
     GFX_ADD_DITHERED_DRAW_MODE(BMAGIC_LAYER_FOREGROUND, tpage);
 }
+
+Callback g_BMagicDoomBreathOrbHandlers[5] = {BMagic_DoomBreathOrbLaunch, func_801EF324, BMagic_DoomBreathOrbGrow, BMagic_DoomBreathOrbShrink, BMagic_DoomBreathOrbEnd};

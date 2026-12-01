@@ -7,7 +7,7 @@
 #include "overlays/area/worlds/world04.h"
 
 #include "area/effects.h"
-#include "overlays/area/shared/Area_DrawDimQuad.h"
+#include "shared/Area_DrawDimQuad.h"
 
 /* The shop panel byte the confirmed answer clears. */
 extern u8 D_8014865F;
@@ -81,5 +81,10 @@ static inline void Area_DrawFadeQuad(void) {
     SELF(Actor)->header.mode = 1;   \
     D_801F68A0               = 0xF; \
     D_801F689C               = 0;
+
+void Area_BlackShipPulseReleaseStart(void);
+void Area_BlackShipPulseReleaseStep(void);
+void Area_BlackShipPulseStart(void);
+void Area_BlackShipPulseStep(void);
 
 #endif

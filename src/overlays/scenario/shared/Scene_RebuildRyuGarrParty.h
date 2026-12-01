@@ -1,6 +1,6 @@
 /* Rebuilds the three-member party around the fixed members Ryu (adult) and Garr. */
 /* func_801FDF54 (scena09), func_801FE4F0 (scena10) */
-MATCH static void Scene_RebuildRyuGarrParty(void) {
+MATCH void Scene_RebuildRyuGarrParty(void) {
     s32 slot;
     u8  character;
     u8  id;
@@ -14,7 +14,7 @@ MATCH static void Scene_RebuildRyuGarrParty(void) {
         }
         D_80144908[slot & BYTE_MASK] = 0;
     }
-    EMI_PartyLoadArchives(CHAR_ID_RYU_ADULT, CHAR_ID_GARR, character & BYTE_MASK, 0);
+    EMI_PartyLoadArchives(CHAR_ID_RYU_ADULT, CHAR_ID_GARR, character & BYTE_MASK, EMI_FAMILY_PL);
     g_Game.party_size = 0;
     Party_MemberJoin(CHAR_ID_RYU_ADULT);
     Party_MemberJoin(CHAR_ID_GARR);

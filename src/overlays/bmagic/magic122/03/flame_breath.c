@@ -28,7 +28,7 @@ MATCH static void BMagic_FlameBreathStart(void) {
     battler                   = g_BattleEffectBattler;
     task                      = SELF(PartyMember);
     WorldPos_Copy(&task->pos, &battler->pos);
-    slot                               = Battle_AllocEffect(1, 56) & BYTE_MASK;
+    slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 56) & BYTE_MASK;
     owner                              = SELF(PartyMember);
     g_BattleEffects[slot].header.mode  = 0;
     g_BattleEffects[slot].arg.count    = 4;
@@ -317,3 +317,5 @@ MATCH static void BMagic_FlameBreathBeamDrawGlow(void) {
     }
     GFX_ADD_DITHERED_DRAW_MODE(BMAGIC_LAYER_OVER_BATTLERS, getTPage(TPAGE_DEPTH_4BIT, TPAGE_ABR_HALF, 320, 256));
 }
+
+Callback g_BMagicFlameBreathBeamHandlers[5] = {BMagic_FlameBreathBeamAim, BMagic_FlameBreathBeamWiden, Effect_CountUpTimerCallSelector, Effect_CountUpAndStepAt120, Effect_CountUpAndEndAt136};

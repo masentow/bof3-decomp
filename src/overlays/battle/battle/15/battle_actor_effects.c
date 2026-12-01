@@ -14,7 +14,7 @@ MATCH static void Battle_ChoicePanelOpen(void) {
     panel->mode         = 1;
     panel->panel        = 8;
     panel->state        = 2;
-    panel->drawn_cursor = 0xFF;
+    panel->drawn_cursor = GAME_NONE;
     panel->pos.vx       = -0xAA;
     panel->group        = 0;
     panel->group_first  = 0;
@@ -119,7 +119,7 @@ MATCH void Battle_JumpAttackStrike(void) {
     BattleWorkImage* slot;
     u32              index;
 
-    index = Battle_AllocEffect(0, 18);
+    index = Battle_AllocEffect(BATTLE_EFFECT_MODE_BATTLER, 18);
     if ((index & BYTE_MASK) != GAME_NONE) {
         slot                                            = &g_BattleEffects[index & BYTE_MASK];
         /* one struct copy (the 16-byte block-move loop), read through the non-volatile cell */
@@ -276,3 +276,12 @@ MATCH static void Battle_AfterimageStart(void) {
     work->header.mode++;
     Script_AnimStepOnce();
 }
+
+Callback  g_BattleJumpAttackStepHandlers[7]   = {Battle_JumpAttackTakeOff,     Battle_JumpAttackWaitTakeOff, Battle_JumpAttackAscend, Battle_JumpAttackStrike,
+                                                 Battle_JumpAttackReturnStart, Battle_JumpAttackReturnArc,   Battle_JumpAttackEnd};
+Callback  D_800B50CC[2]                       = {func_800A8CC8, func_800A8D3C};
+Callback  g_BattleUpdateAfterimageHandlers[2] = {Battle_AfterimageStart, Effect_ShakeScreen};
+static u8 s_gap_800B50DC[44]                  = {
+    0x01, 0x02, 0x04, 0x08, 0x0C, 0x10, 0x18, 0x30, 0x01, 0x02, 0x03, 0x06, 0x08, 0x0C, 0x12, 0x24, 0x02, 0x02, 0x00, 0x02, 0x00, 0x02,
+    0x00, 0x02, 0x02, 0x02, 0x02, 0x02, 0x00, 0x02, 0x03, 0x02, 0x01, 0x02, 0x01, 0x02, 0x01, 0x02, 0x03, 0x02, 0x03, 0x02, 0x01, 0x02,
+};

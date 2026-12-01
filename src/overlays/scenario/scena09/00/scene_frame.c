@@ -125,66 +125,66 @@ MATCH static void Scene_RunFrame(void) {
 }
 
 /* func_801F790C */
-MATCH static void Scene_SelectFrameHandler1(void) {
+MATCH void Scene_SelectFrameHandler1(void) {
     D_80146872 = 1;
 }
 
 /* starts the scene events of the area and cell the party enters */
 /* func_801F7920 */
-MATCH static void Scene_ModeEnterArea(void) {
+MATCH void Scene_ModeEnterArea(void) {
     if (g_GameAreaId == AREA_ID_WYNDIA_LOWER) {
         if (SYS_TestFlag(g_SceneFlags, 0x2E) && !SYS_TestFlag(g_SceneFlags, 0x2F)) {
             Game_SetScriptActive();
             SYS_SetFlag(g_Scenario2Flags + 0x20, 0x3E);
-            g_GameFlags |= 8;
+            g_GameFlags |= GAME_FLAG_SCROLL_LOCK;
             SYS_SetFlag(g_SceneFlags, 0x2F);
             g_ScenarioState.state_04 = 0xF;
             g_AreaDrawFlags          = 0;
             g_ScenarioState.step     = 0xA;
             g_ScriptVars[0]          = 0;
-            switch (g_EmiLoadedCharacterIndex & 0x7F) {
+            switch (g_EmiLoadedCharacterIndex & EMI_LOADED_INDEX_MASK) {
                 case 7:
-                    func_801C1E3C(2);
+                    Game_ScenarioDispatch(2);
                     Scene_RunScenario(0xA);
                     break;
                 case 8:
-                    func_801C1E3C(2);
-                    func_801C1E3C(7);
+                    Game_ScenarioDispatch(2);
+                    Game_ScenarioDispatch(7);
                     Scene_RunScenario(0xB);
                     break;
                 case 9:
-                    func_801C1E3C(2);
-                    func_801C1E3C(8);
+                    Game_ScenarioDispatch(2);
+                    Game_ScenarioDispatch(8);
                     Scene_RunScenario(0xB);
                     break;
                 case 10:
-                    func_801C1E3C(2);
+                    Game_ScenarioDispatch(2);
                     Scene_RunScenario(0xC);
                     break;
                 case 11:
                 case 12:
                     break;
                 case 13:
-                    func_801C1E3C(7);
+                    Game_ScenarioDispatch(7);
                     Scene_RunScenario(0xA);
                     break;
                 case 14:
-                    func_801C1E3C(8);
+                    Game_ScenarioDispatch(8);
                     Scene_RunScenario(0xA);
                     break;
                 case 15:
                     break;
                 case 16:
-                    func_801C1E3C(7);
-                    func_801C1E3C(8);
+                    Game_ScenarioDispatch(7);
+                    Game_ScenarioDispatch(8);
                     Scene_RunScenario(0xB);
                     break;
                 case 17:
-                    func_801C1E3C(7);
+                    Game_ScenarioDispatch(7);
                     Scene_RunScenario(0xC);
                     break;
                 case 18:
-                    func_801C1E3C(8);
+                    Game_ScenarioDispatch(8);
                     Scene_RunScenario(0xC);
                     break;
             }
@@ -197,7 +197,7 @@ MATCH static void Scene_ModeEnterArea(void) {
         if (SYS_TestFlag(g_SceneFlags, 0x36) && SYS_TestFlag(g_SceneFlags, 0x31) && g_GameCellType == 0 && !SYS_TestFlag(g_SceneFlags, 0x34)) {
             Game_SetScriptActive();
             g_ScenarioState.step = 0x46;
-            g_GameFlags |= 8;
+            g_GameFlags |= GAME_FLAG_SCROLL_LOCK;
             g_ScriptVars[0]          = 0;
             g_ScenarioState.state_04 = 0xF;
         }
@@ -212,7 +212,7 @@ MATCH static void Scene_ModeEnterArea(void) {
             g_ScenarioState.state_04 = 0xF;
         }
         if (g_ScriptVars[2] == 1 && SYS_TestFlag(g_SceneFlags, 0x38) && g_GameCellType == 0) {
-            g_GameFlags |= 8;
+            g_GameFlags |= GAME_FLAG_SCROLL_LOCK;
             g_AreaDrawFlags = 0;
             Game_SetScriptActive();
             g_ScenarioState.step     = 0x6E;
@@ -234,13 +234,13 @@ MATCH static void Scene_ModeEnterArea(void) {
             g_ScenarioState.step     = 0;
             g_ScriptVars[0]          = 0;
             g_AreaCameraOffsetZ += 0xA80;
-            switch (g_EmiLoadedCharacterIndex & 0x7F) {
+            switch (g_EmiLoadedCharacterIndex & EMI_LOADED_INDEX_MASK) {
                 case 7:
-                    func_801C1E3C(1);
+                    Game_ScenarioDispatch(1);
                     Scene_RunScenario(2);
                     break;
                 case 8:
-                    func_801C1E3C(2);
+                    Game_ScenarioDispatch(2);
                     Scene_RunScenario(4);
                     break;
                 case 9:
@@ -248,18 +248,18 @@ MATCH static void Scene_ModeEnterArea(void) {
                 case 12:
                     break;
                 case 10:
-                    func_801C1E3C(2);
+                    Game_ScenarioDispatch(2);
                     Scene_RunScenario(3);
                     break;
                 case 13:
-                    func_801C1E3C(0);
+                    Game_ScenarioDispatch(0);
                     Scene_RunScenario(2);
                     break;
                 case 14:
                 case 16:
                     break;
                 case 15:
-                    func_801C1E3C(0);
+                    Game_ScenarioDispatch(0);
                     Scene_RunScenario(3);
                     break;
                 case 17:
@@ -273,15 +273,15 @@ MATCH static void Scene_ModeEnterArea(void) {
             g_ScenarioState.state_04 = 1;
             g_ScenarioState.step     = 0;
             g_ScriptVars[0]          = 0;
-            switch (g_EmiLoadedCharacterIndex & 0x7F) {
+            switch (g_EmiLoadedCharacterIndex & EMI_LOADED_INDEX_MASK) {
                 case 7:
-                    func_801C1E3C(0);
+                    Game_ScenarioDispatch(0);
                     Scene_RunScenario(0);
                     break;
                 case 10:
                     break;
                 case 15:
-                    func_801C1E3C(0);
+                    Game_ScenarioDispatch(0);
                     Scene_RunScenario(1);
                     break;
             }
@@ -290,17 +290,17 @@ MATCH static void Scene_ModeEnterArea(void) {
     if (g_GameAreaId == AREA_ID_PLANT) {
         if (SYS_TestFlag(g_SceneFlags, 2) && !SYS_TestFlag(g_SceneFlags, 3)) {
             Area_ScrollStartRoute(2);
-            switch (g_EmiLoadedCharacterIndex & 0x7F) {
+            switch (g_EmiLoadedCharacterIndex & EMI_LOADED_INDEX_MASK) {
                 case 7:
-                    func_801C1E3C(1);
+                    Game_ScenarioDispatch(1);
                     Scene_RunScenario(2);
                     break;
                 case 10:
-                    func_801C1E3C(2);
+                    Game_ScenarioDispatch(2);
                     Scene_RunScenario(3);
                     break;
                 case 15:
-                    func_801C1E3C(0);
+                    Game_ScenarioDispatch(0);
                     Scene_RunScenario(3);
                     break;
             }
@@ -352,33 +352,33 @@ MATCH static void Scene_ModeEnterArea(void) {
             g_ScriptVars[3]             = 0;
             g_ScratchPad.cells.bytes[0] = Actor_FindFreeSpawned();
             if (g_ScratchPad.cells.bytes[0] != GAME_NONE) {
-                g_SpawnedActors[g_ScratchPad.cells.bytes[0]].header.flags = 1;
+                g_SpawnedActors[g_ScratchPad.cells.bytes[0]].header.flags = ACTOR_FLAG_IN_USE;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type         = 0x96;
             }
             if (g_Game.members[0].pos.z.fixed <= TO_COORD(0x200)) {
                 g_ScratchPad.cells.bytes[0] = Actor_FindFreeSpawned();
                 if (g_ScratchPad.cells.bytes[0] != GAME_NONE) {
-                    g_SpawnedActors[g_ScratchPad.cells.bytes[0]].header.flags = 1;
+                    g_SpawnedActors[g_ScratchPad.cells.bytes[0]].header.flags = ACTOR_FLAG_IN_USE;
                     g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type         = 0x95;
                 }
             }
         } else if (g_Game.members[0].pos.z.fixed <= TO_COORD(0x200)) {
             g_ScratchPad.cells.bytes[0] = Actor_FindFreeSpawned();
             if (g_ScratchPad.cells.bytes[0] != GAME_NONE) {
-                g_SpawnedActors[g_ScratchPad.cells.bytes[0]].header.flags = 1;
+                g_SpawnedActors[g_ScratchPad.cells.bytes[0]].header.flags = ACTOR_FLAG_IN_USE;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type         = 0x96;
             }
             if (g_Game.members[0].pos.z.fixed <= TO_COORD(0x200)) {
                 g_ScratchPad.cells.bytes[0] = Actor_FindFreeSpawned();
                 if (g_ScratchPad.cells.bytes[0] != GAME_NONE) {
-                    g_SpawnedActors[g_ScratchPad.cells.bytes[0]].header.flags = 1;
+                    g_SpawnedActors[g_ScratchPad.cells.bytes[0]].header.flags = ACTOR_FLAG_IN_USE;
                     g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type         = 0x95;
                 }
             }
         }
     }
     if (g_GameAreaId == AREA_ID_HIDDEN_FACTORY_HUGE_SLUG && g_GameCellType == 2 && SYS_TestFlag(g_SceneFlags, 0x3D) && !SYS_TestFlag(g_SceneFlags, 0x16)) {
-        g_GameFlags |= 8;
+        g_GameFlags |= GAME_FLAG_SCROLL_LOCK;
         g_AreaDrawFlags = 0;
         Game_SetScriptActive();
         g_ScenarioState.state_04 = 8;
@@ -400,7 +400,7 @@ MATCH static void Scene_ModeEnterArea(void) {
 }
 
 /* func_801F83D8 */
-MATCH static void Scene_ModeRun(void) {
+MATCH void Scene_ModeRun(void) {
     SYS_DISPATCH_BYTE(g_SceneStateHandlers, g_ScenarioState.state_04);
 }
 
@@ -431,3 +431,5 @@ MATCH static void func_801F841C(void) {
             break;
     }
 }
+
+Callback g_SceneFrameHandlers[3] = {Scene_SelectFrameHandler1, Scene_ModeEnterArea, Scene_ModeRun};

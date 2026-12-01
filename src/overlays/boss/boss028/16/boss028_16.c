@@ -39,7 +39,7 @@ MATCH void func_800C1950(void) {
         Battle_PlayEnemySE(*g_BattleCurrentEnemy->sound_ids);
     }
     if (func_801E30F8() != 0) {
-        index                               = Battle_AllocEffect(3, 2) & BYTE_MASK;
+        index                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_BOSS, 2) & BYTE_MASK;
         g_BattleEffects[index].header.mode  = 0;
         g_BattleEffects[index].target.party = SELF(PartyMember);
         SELF(Actor)->header.step += 1;
@@ -135,7 +135,7 @@ MATCH static void func_800C1C9C(void) {
     party->work[5]                     = -0x20;
     party->work[2]                     = 0;
     party->arg.count                   = 6;
-    slot                               = Battle_AllocEffect(3, 2) & BYTE_MASK;
+    slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_BOSS, 2) & BYTE_MASK;
     g_BattleEffects[slot].header.mode  = 1;
     g_BattleEffects[slot].target.party = SELF(PartyMember);
     SELF(PartyMember)->header.step += 1;
@@ -219,3 +219,7 @@ MATCH static void func_800C20C8(void) {
 MATCH static void Boss_ResetEffect(void) {
     Effect_Reset();
 }
+
+Callback g_BossStepHandlers[3]            = {func_800C18E4, func_800C1950, Boss_DoNothing_800C1A08};
+Callback g_BossStep2Handlers[2]           = {func_800C1A54, Boss_RaiseEffectPlaying};
+Callback g_BossEnemyScriptModeHandlers[3] = {Boss_DoNothing, Boss_DoNothing_800C1B30, Boss_DoNothing_800C1B38};

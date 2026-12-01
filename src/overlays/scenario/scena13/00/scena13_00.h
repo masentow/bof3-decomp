@@ -13,8 +13,6 @@ extern u8  D_801460FB;
 extern u8  D_801460FB;
 extern u8  D_8014623B;
 extern u8  D_8014623B;
-extern u16 D_80146258;
-extern u16 D_80146258;
 extern u8  D_801468E4[];
 extern u32 D_80147B5C;
 
@@ -58,6 +56,32 @@ extern u8                 D_801FBFEC;
         }                                                               \
     } while (0)
 
+void Scene_ModeEnterArea(void);
+void Scene_ModeRun(void);
+void Scene_ModeStart(void);
+
+void Scene_ReleaseActors(void);
+void func_801F71DC(void);
+void func_801F7248(void);
+void func_801F72A0(void);
+void func_801F735C(void);
+void func_801F7444(void);
+void func_801F763C(void);
+void func_801F7958(void);
+void func_801F7A1C(void);
+void Scene_DragnierSurfaceRun(void);
+void Scene_Mode1Run(void);
+void Scene_Mode2Run(void);
+void Scene_Mode3Run(void);
+void Scene_Mode4Run(void);
+void Scene_Mode5Run(void);
+void Scene_Mode7Run(void);
+void Scene_Mode8Run(void);
+void Scene_ModeIdle(void);
+
+s8   Scene_Scenario13TestArriveTrigger(s32 x, s32 y);
+s8   Scene_Scenario13TestStepTrigger(s32 x, s32 y);
+void Scene_DispatchActor(Actor* entity);
 #endif
 
 /* The character whose party setup the Dragonier elder event selects. */

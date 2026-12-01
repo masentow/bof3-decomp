@@ -79,7 +79,7 @@ MATCH static void Boss_EnemyScriptMode(u8 index) {
 }
 
 /* func_800C1AA0 */
-MATCH static void Boss_BeydForceAttack(void) {
+MATCH void Boss_BeydForceAttack(void) {
     if (g_Battle.encounter == 25) {
         if (D_80146322 != 0) {
             g_BattleCurrentEnemy->turn.damage_flags.value &= ~BATTLER_DAMAGE_DEFENDING;
@@ -89,11 +89,11 @@ MATCH static void Boss_BeydForceAttack(void) {
 }
 
 /* func_800C1AF8 */
-MATCH static void Boss_DoNothing(void) {
+MATCH void Boss_DoNothing(void) {
 }
 
 /* func_800C1B00 */
-MATCH static void Boss_BeydShowActorEntry(void) {
+MATCH void Boss_BeydShowActorEntry(void) {
     u16* flags = &g_Battle.flags;
 
     if ((*flags & BATTLE_STATE_WINDOW_BUSY) && WINDOW_EFFECT_IDLE()) {
@@ -120,7 +120,7 @@ MATCH static void Boss_InitEnemyScriptEnemy2(void) {
 
     SELF(PartyMember)->header.mode = 2;
     Script_AnimStepLoop();
-    SELF(PartyMember)->facing = 1;
+    SELF(PartyMember)->facing = FACING_UP;
 
     g_BattleCurrentEnemy->unk_7F = 1;
 
@@ -162,17 +162,17 @@ MATCH static void Boss_EnemyScriptModeEnemy2(s32 mode) {
 }
 
 /* func_800C1D64 */
-MATCH static void Boss_BeydSelectTarget(void) {
+MATCH void Boss_BeydSelectTarget(void) {
     g_Battle.target_selector = 4;
 }
 
 /* Boss_DoNothing_800C1D78 */
 /* func_800C1D78 */
-MATCH static void Boss_DoNothing_800C1D78(void) {
+MATCH void Boss_DoNothing_800C1D78(void) {
 }
 
 /* func_800C1D80 */
-MATCH static void Boss_DoNothing_800C1D80(void) {
+MATCH void Boss_DoNothing_800C1D80(void) {
 }
 
 /* func_800C1D88 */
@@ -214,7 +214,7 @@ MATCH static void Boss_RunStepEnemy3(void) {
 }
 
 /* func_800C1F0C */
-MATCH static void Boss_BeydWaitThenPlaySound(void) {
+MATCH void Boss_BeydWaitThenPlaySound(void) {
     u8 count;
 
     func_801E30F8();
@@ -227,13 +227,13 @@ MATCH static void Boss_BeydWaitThenPlaySound(void) {
 }
 
 /* func_800C1F90 */
-MATCH static void Boss_BeydApplyHit(void) {
+MATCH void Boss_BeydApplyHit(void) {
     if (func_801E30F8()) {
         Battle_MarkDamaged(g_Battle.target_selector);
         if (RANDOM_MASK(3) == 0) {
             g_Battle.flags |= BATTLE_STATE_CRITICAL;
             g_Battle.boss_flags |= 0x10;
-            Battle_AllocEffect(0, 2);
+            Battle_AllocEffect(BATTLE_EFFECT_MODE_BATTLER, 2);
         }
         g_Battle.flags |= BATTLE_STATE_EFFECT_PLAYING;
         func_801E567C();
@@ -263,7 +263,7 @@ MATCH static void Boss_EnemyScriptModeEnemy3(s32 mode) {
 }
 
 /* func_800C2128 */
-MATCH static void Boss_BeydSelectTargetOrSkip(void) {
+MATCH void Boss_BeydSelectTargetOrSkip(void) {
     if (!(g_Battle.boss_flags & 0x8)) {
         g_Battle.target_selector = 3;
     } else {
@@ -271,13 +271,13 @@ MATCH static void Boss_BeydSelectTargetOrSkip(void) {
     }
 }
 
-MATCH static void func_800C2160(void) {
+MATCH void func_800C2160(void) {
     u8* flag = &g_Battle.boss_flags;
     *flag |= 0x20;
 }
 
 /* func_800C217C */
-MATCH static void Boss_DoNothing_800C217C(void) {
+MATCH void Boss_DoNothing_800C217C(void) {
 }
 
 /* func_800C2184 */
@@ -310,7 +310,7 @@ MATCH static u8 Boss_BeydRunBattleEvent(u32 mode) {
     switch (mode & BYTE_MASK) {
         case BOSS_EVENT_TICK:
             if (!(g_Battle.boss_flags & 0x20) && g_Battle.phase.mode == 1) {
-                Battle_AllocEffect(0, 8);
+                Battle_AllocEffect(BATTLE_EFFECT_MODE_BATTLER, 8);
                 g_Battle.boss_flags |= 0x20;
             }
             if (!(g_Battle.boss_flags & 0x10) && LOHU(g_Battle.phase) == 3) {
@@ -476,7 +476,7 @@ MATCH static u8 Boss_RunBattleEventSet2(u32 mode) {
             if (g_Battle.phase.mode != BATTLE_MODE_COMMANDS) {
                 break;
             }
-            Battle_AllocEffect(0, 8);
+            Battle_AllocEffect(BATTLE_EFFECT_MODE_BATTLER, 8);
             g_Battle.boss_flags |= 0x20;
             break;
         case BOSS_EVENT_EFFECTS_LOADED:
@@ -585,14 +585,14 @@ MATCH static void Boss_RunModeEnemy4(void) {
 }
 
 /* func_800C3038 */
-MATCH static void Boss_BeydWaitPanel(void) {
+MATCH void Boss_BeydWaitPanel(void) {
     if (g_UIPanelTasks[20].state == 0 && (g_Battle.outcome.event_flags & 0x2) == 0) {
         SELF(PartyMember)->header.mode++;
     }
 }
 
 /* func_800C3088 */
-MATCH static void Boss_BeydDrawTurnCounter(void) {
+MATCH void Boss_BeydDrawTurnCounter(void) {
     u8* buf;
 
     func_801D8270(0x6B, 0x10);
@@ -608,3 +608,38 @@ MATCH static void Boss_BeydDrawTurnCounter(void) {
         Effect_Reset();
     }
 }
+
+u8 g_BossBeydEnemyScript[12] = {0x8B, 0x0B, 0x8C, 0x0C, 0x8D, 0x0D, 0x8C, 0x0C, 0x8E, 0x0E, 0x00, 0x00};
+
+u8 D_800C3180[12] = {0x04, 0x84, 0x0A, 0x8A, 0x0B, 0x8B, 0x0A, 0x8A, 0x09, 0x89, 0x00, 0x00};
+
+u16 g_BossBeydEnemyActions[4] = {0x0600, 0x0600, 0x0601, 0x0601};
+
+u16 D_800C3194[4] = {0x0602, 0x0602, 0x0603, 0x0603};
+
+Callback g_BossModeHandlers[12] = {Boss_InitEnemyScript, Battle_EnemyDoNothing, Battle_EnemyRequestStance, Battle_EnemyRunIdle,       Battle_EnemyModeStartAction, Battle_EnemyRunStrike,
+                                   Boss_RunStep,         Battle_EnemyRunCast,   Battle_EnemyRunAction,     Battle_EnemyRunEscapeStep, Battle_EnemyDoNothing,       func_801E5288};
+
+Callback g_BossStepHandlers[6] = {Battle_EnemyEnterStep1, Battle_EnemyRunDamage, Battle_EnemyEnterStep1, Battle_EnemyRunRecoil, Boss_StartDeath, Battle_EnemyRunHPChange};
+
+Callback g_BossBeydEnemyScriptModeHandlers[3] = {Boss_BeydForceAttack, Boss_DoNothing, Boss_BeydShowActorEntry};
+
+Callback g_BossModeEnemy2Handlers[12] = {Boss_InitEnemyScriptEnemy2, Battle_EnemyDoNothing, Battle_EnemyRequestStance, Battle_EnemyRunIdle,       Battle_EnemyModeStartAction, Battle_EnemyRunStrike,
+                                         Boss_RunStepEnemy2,         Battle_EnemyRunCast,   Battle_EnemyRunAction,     Battle_EnemyRunEscapeStep, Battle_EnemyDoNothing,       func_801E5288};
+
+Callback g_BossEnemy2StepHandlers[6] = {Battle_EnemyEnterStep1, Battle_EnemyRunDamage, Battle_EnemyEnterStep1, Battle_EnemyRunRecoil, Boss_StartDeathEnemy2, Battle_EnemyRunHPChange};
+
+Callback g_BossEnemyScriptEnemy2ModeHandlers[3] = {Boss_BeydSelectTarget, Boss_DoNothing_800C1D78, Boss_DoNothing_800C1D80};
+
+Callback g_BossEnemy3ModeHandlers[12] = {Boss_InitEnemyScriptEnemy3, Battle_EnemyDoNothing, Boss_BeydPickEnemyScript, Battle_EnemyRunIdle,   Battle_EnemyModeStartAction,
+                                         Boss_RunStepEnemy3,         Boss_RunStep4,         Battle_EnemyRunCast,      Battle_EnemyRunAction, Battle_EnemyRunEscapeStep,
+                                         Battle_EnemyDoNothing,      func_801E5288};
+
+Callback g_BossEnemy3StepHandlers[2] = {Boss_BeydWaitThenPlaySound, Boss_BeydApplyHit};
+
+Callback g_BossBeydStepHandlers[6] = {Battle_EnemyEnterStep1, Battle_EnemyRunDamage, Battle_EnemyEnterStep1, Battle_EnemyRunRecoil, Boss_StartDeathEnemy3, Battle_EnemyRunHPChange};
+
+Callback g_BossEnemyScriptEnemy3ModeHandlers[3] = {Boss_BeydSelectTargetOrSkip, func_800C2160, Boss_DoNothing_800C217C};
+Callback g_BossEnemy4ModeHandlers[2]            = {Boss_BeydWaitPanel, Boss_BeydDrawTurnCounter};
+
+u8 D_800C32A8[12] = {0x74, 0x75, 0x72, 0x6E, 0x73, 0xFF, 0x6C, 0x65, 0x66, 0x74, 0x00, 0x00};

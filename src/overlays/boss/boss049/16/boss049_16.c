@@ -23,15 +23,15 @@ MATCH static void func_800C18AC(s32 mode) {
 }
 
 /* func_800C18E4 */
-MATCH static void Boss_DoNothing(void) {
+MATCH void Boss_DoNothing(void) {
 }
 
 /* func_800C18EC */
-MATCH static void Boss_DoNothing_800C18EC(void) {
+MATCH void Boss_DoNothing_800C18EC(void) {
 }
 
 /* func_800C18F4 */
-MATCH static void Boss_DoNothing_800C18F4(void) {
+MATCH void Boss_DoNothing_800C18F4(void) {
 }
 
 /* func_800C18FC */
@@ -48,15 +48,15 @@ MATCH static void func_800C19A4(s32 mode) {
 
 /* Boss_DoNothing_800C19DC */
 /* func_800C19DC */
-MATCH static void Boss_DoNothing_800C19DC(void) {
+MATCH void Boss_DoNothing_800C19DC(void) {
 }
 
 /* func_800C19E4 */
-MATCH static void Boss_DoNothing_800C19E4(void) {
+MATCH void Boss_DoNothing_800C19E4(void) {
 }
 
 /* func_800C19EC */
-MATCH static void Boss_DoNothing_800C19EC(void) {
+MATCH void Boss_DoNothing_800C19EC(void) {
 }
 
 #include "overlays/boss/shared/Boss_InstallBattleHooks.h"
@@ -87,3 +87,17 @@ MATCH static void Boss_ChooseBattleEndingSet2(void) {
 
 MATCH static void Boss_EndBattleSet2(void) {
 }
+
+u8 D_800C1B1C[12] = {0x00, 0x00, 0x02, 0x02, 0x04, 0x04, 0x06, 0x06, 0x00, 0x00, 0x00, 0x00};
+
+u16 D_800C1B28[4] = {0x0600, 0xFFFF, 0x0601, 0xFFFF};
+
+Callback g_BossModeHandlers[12] = {Boss_InitEnemy2,    Battle_EnemyDoNothing, Battle_EnemyRequestStance, Battle_EnemyRunIdle,       Battle_EnemyModeStartAction, Battle_EnemyRunStrike,
+                                   Battle_EnemyRunHit, Battle_EnemyRunCast,   Battle_EnemyRunAction,     Battle_EnemyRunEscapeStep, Battle_EnemyDoNothing,       func_801E5288};
+
+Callback D_800C1B60[3] = {Boss_DoNothing, Boss_DoNothing_800C18EC, Boss_DoNothing_800C18F4};
+
+Callback D_800C1B6C[12] = {Boss_InitEnemy3,    Battle_EnemyDoNothing, Battle_EnemyRequestStance, Battle_EnemyRunIdle,       Battle_EnemyModeStartAction, Battle_EnemyRunStrike,
+                           Battle_EnemyRunHit, Battle_EnemyRunCast,   Battle_EnemyRunAction,     Battle_EnemyRunEscapeStep, Battle_EnemyDoNothing,       func_801E5288};
+
+Callback D_800C1B9C[3] = {Boss_DoNothing_800C19DC, Boss_DoNothing_800C19E4, Boss_DoNothing_800C19EC};

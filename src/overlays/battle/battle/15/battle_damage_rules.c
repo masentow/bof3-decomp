@@ -286,11 +286,11 @@ MATCH void Battle_AddStatus(u8 battler_index, u16 status_mask) {
         func_801DDFEC(battler_index);
         g_BattleEffects[battler_index].arg.sway = 0;
         if (battler_index < 3) {
-            g_Game.members[battler_index].u.turn.command.type = 0;
+            g_Game.members[battler_index].u.turn.command.type = BATTLE_COMMAND_EXAMINE;
             g_Game.members[battler_index].u.turn.damage_flags.volatile_value &= ~2;
             g_Game.members[battler_index].u.turn.action_flags.volatile_value &= ~4;
         } else {
-            ENEMY_COMBATANT(battler_index).turn.command.type = 0;
+            ENEMY_COMBATANT(battler_index).turn.command.type = BATTLE_COMMAND_EXAMINE;
             ENEMY_COMBATANT(battler_index).turn.damage_flags.value &= ~2;
         }
     }
@@ -349,11 +349,11 @@ MATCH static bool func_800A3638(s32 battler_index, s32 compare_value) {
 }
 
 MATCH static s32 func_800A3688(s32 battler_index, s32 compare_value) {
-    return BattleCompareStatusByte(battler_index, compare_value, 0x85);
+    return Battle_CompareStatusByte(battler_index, compare_value, 0x85);
 }
 
 MATCH static u8 func_800A36BC(s32 battler_index, s32 compare_value) {
-    return BattleCompareStatusByte(battler_index, compare_value, 0x84);
+    return Battle_CompareStatusByte(battler_index, compare_value, 0x84);
 }
 
 /* Non-volatile scratchpad work cell (0x1F800044), read/saved/restored around
@@ -469,7 +469,7 @@ s16 Battle_GetElementResistance(u8 battler_index, u16 element_mask);
 
 /* func_800A3A10 */
 MATCH u8 Battle_PickAbility(u8 battler_index, u8 selection_type) {
-    return BattleRollHitChance(selection_type, Battle_GetElementResistance);
+    return Battle_RollHitForSelection(selection_type, Battle_GetElementResistance);
 }
 
 s16 Battle_GetElementResistance(u8 battler_index, u16 element_mask);
@@ -478,12 +478,12 @@ s16 Battle_GetElementResistance(u8 battler_index, u16 element_mask);
 MATCH u8 Battle_RollElementHit(u8 battler_index, u8 selection_type, u16 input_mask) {
     s32 rate;
     s32 threshold;
-    s32 rollSeed;
+    s32 roll_seed;
     s16 temp;
     u8  ret;
 
-    rollSeed  = LOHU(D_801EC312);
-    threshold = (rollSeed / 5) + BATTLE_HIT_THRESHOLD_BASE;
+    roll_seed = LOHU(D_801EC312);
+    threshold = (roll_seed / 5) + BATTLE_HIT_THRESHOLD_BASE;
     if (threshold >= BATTLE_HIT_THRESHOLD_MAX + 1) {
         threshold = BATTLE_HIT_THRESHOLD_MAX;
     }
@@ -502,7 +502,7 @@ MATCH u8 Battle_RollElementHit(u8 battler_index, u8 selection_type, u16 input_ma
 s16 Battle_GetRuleResistance(u8 battler_index, u16 rule_mask);
 
 MATCH u8 Battle_RollKyrieHit(u8 battler_index, u8 selection_type) {
-    return BattleRollHitChance(selection_type, Battle_GetRuleResistance);
+    return Battle_RollHitForSelection(selection_type, Battle_GetRuleResistance);
 }
 
 s16 Battle_GetElementResistance(u8 battler_index, u16 element_mask);
@@ -511,12 +511,12 @@ s16 Battle_GetElementResistance(u8 battler_index, u16 element_mask);
 MATCH u8 Battle_RollStatusHit(u8 battler_index, u8 selection_type) {
     s32 rate;
     s32 threshold;
-    s32 rollSeed;
+    s32 roll_seed;
     s16 temp;
     u8  ret;
 
-    rollSeed  = LOHU(D_801EC312);
-    threshold = (rollSeed / 5) + BATTLE_HIT_THRESHOLD_BASE;
+    roll_seed = LOHU(D_801EC312);
+    threshold = (roll_seed / 5) + BATTLE_HIT_THRESHOLD_BASE;
     if (threshold >= BATTLE_HIT_THRESHOLD_MAX + 1) {
         threshold = BATTLE_HIT_THRESHOLD_MAX;
     }
@@ -542,13 +542,13 @@ MATCH u8 Battle_RollStatusHit(u8 battler_index, u8 selection_type) {
 /* func_800A3F28 */
 MATCH void Battle_MarkDamageApplied(void) {
     u32           battler_index;
-    volatile u16* pFlag;
+    volatile u16* battle_flags;
     u16           flag;
 
-    pFlag         = &g_Battle.flags;
-    flag          = *pFlag;
+    battle_flags  = &g_Battle.flags;
+    flag          = *battle_flags;
     battler_index = LOBU(g_Battle.target);
-    *pFlag        = flag | BATTLE_STATE_DAMAGE_APPLIED;
+    *battle_flags = flag | BATTLE_STATE_DAMAGE_APPLIED;
     if (BATTLER_IS_PLAYER(battler_index)) {
         g_Game.members[battler_index].u.turn.damage_flags.volatile_value |= BATTLER_DAMAGE_ROW_PRESENT;
         g_Game.members[g_Battle.target].u.turn.target_flags &= ~BATTLE_HIT_HP;
@@ -728,3 +728,10 @@ MATCH void Battle_ResetPartyStats(void) {
         slot++;
     } while (BATTLER_IS_PLAYER(slot));
 }
+
+u16 D_800B492C[16]            = {0x0055, 0x005A, 0x005F, 0x0064, 0x0069, 0x006E, 0x0073, 0x0078, 0x012C, 0x00C8, 0x0064, 0x004B, 0x0032, 0x0019, 0x0000, 0xFF9C};
+s16 D_800B494C[8]             = {0xFFFF, 0x0096, 0x0064, 0x004B, 0x0032, 0x0019, 0x0000, 0x0000};
+s16 D_800B495C[8]             = {0x012C, 0x00C8, 0x0064, 0x004B, 0x0032, 0x0019, 0x0000, 0xFF9C};
+s16 D_800B496C[8]             = {0xFFFF, 0x00C8, 0x0064, 0x0032, 0x0019, 0x0000, 0x0000, 0x0000};
+s16 D_800B497C[8]             = {0xFED4, 0xFF38, 0xFF9C, 0x0000, 0x0032, 0x0064, 0x00C8, 0x0190};
+s16 g_BattleDamageVariance[8] = {0x0055, 0x005A, 0x005F, 0x0064, 0x0069, 0x006E, 0x0073, 0x0078};

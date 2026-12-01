@@ -35,7 +35,7 @@ MATCH static void BMagic_MainCannonFire(void) {
     u8           slot;
 
     if ((g_FrameCount & 7) == 0) {
-        slot = Battle_AllocEffect(1, 86);
+        slot = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 86);
         if (slot != 0xFF) {
             g_BattleEffects[slot].header.mode = 0;
             g_BattleEffects[slot].header.step = 0;
@@ -92,7 +92,7 @@ MATCH void BMagic_MainCannonShellRun(void) {
 }
 
 /* func_801EF04C */
-MATCH static void BMagic_MainCannonShellAim(void) {
+MATCH void BMagic_MainCannonShellAim(void) {
     s32 left;
 
     if (g_Battle.active_battler < 3) {
@@ -138,7 +138,7 @@ MATCH static void BMagic_MainCannonShellAim(void) {
 }
 
 /* func_801EF3A0 */
-MATCH static void BMagic_MainCannonShellFly(void) {
+MATCH void BMagic_MainCannonShellFly(void) {
     u8 slot;
 
     SELF(PartyMember)->screen_x.value = SELF(PartyMember)->work[3] >> 4;
@@ -147,7 +147,7 @@ MATCH static void BMagic_MainCannonShellFly(void) {
     SELF(PartyMember)->work[4] += SELF(PartyMember)->work[1];
     if (g_Battle.active_battler < 3) {
         if (SELF(PartyMember)->screen_y.signed_value < g_Game.members[g_Battle.active_battler].screen_y.signed_value - 20) {
-            slot                               = Battle_AllocEffect(1, 86);
+            slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 86);
             g_BattleEffects[slot].header.mode  = 1;
             g_BattleEffects[slot].header.step  = 0;
             g_BattleEffects[slot].screen_x     = SELF(PartyMember)->screen_x.value;
@@ -158,7 +158,7 @@ MATCH static void BMagic_MainCannonShellFly(void) {
         }
     } else {
         if (SELF(PartyMember)->screen_y.signed_value < g_BattleEnemyBattlers[g_Battle.active_battler - 3].screen_y - 40) {
-            slot                               = Battle_AllocEffect(1, 86);
+            slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 86);
             g_BattleEffects[slot].header.mode  = 1;
             g_BattleEffects[slot].header.step  = 0;
             g_BattleEffects[slot].screen_x     = SELF(PartyMember)->screen_x.value;
@@ -172,7 +172,7 @@ MATCH static void BMagic_MainCannonShellFly(void) {
 }
 
 /* func_801EF50C */
-MATCH static void Effect_End(void) {
+MATCH void Effect_End(void) {
     Effect_Reset();
 }
 
@@ -190,7 +190,7 @@ MATCH void BMagic_MainCannonBlastRun(void) {
 }
 
 /* func_801EF5D0 */
-MATCH static void BMagic_MainCannonBlastStart(void) {
+MATCH void BMagic_MainCannonBlastStart(void) {
     PartyMember* work;
     SELF(PartyMember)->unk_29 = 0;
     SELF(PartyMember)->unk_25 = 0x1D;
@@ -207,7 +207,7 @@ MATCH static void BMagic_MainCannonBlastStart(void) {
     SELF(PartyMember)->header.step += 1;
 }
 
-MATCH static void func_801EF6A4(void) {
+MATCH void func_801EF6A4(void) {
     if (Script_AnimStepLoop() != 0u) {
         SELF(PartyMember)->header.step = SELF(PartyMember)->header.step + 1;
     } else {
@@ -216,3 +216,6 @@ MATCH static void func_801EF6A4(void) {
 }
 
 #include "overlays/bmagic/shared/Effect_TickDownAndClear.h"
+
+StepHandlers3 g_BMagicMainCannonShellStepHandlers = {{BMagic_MainCannonShellAim, BMagic_MainCannonShellFly, Effect_End}};
+StepHandlers3 g_BMagicMainCannonBlastStepHandlers = {{BMagic_MainCannonBlastStart, func_801EF6A4, Effect_TickDownAndClear}};

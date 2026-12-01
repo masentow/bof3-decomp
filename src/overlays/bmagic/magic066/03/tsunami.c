@@ -17,7 +17,7 @@ MATCH static void BMagic_TsunamiStart(void) {
     task->pos.x.fixed                  = battler->pos.x.fixed;
     task->pos.y.fixed                  = battler->pos.y.fixed;
     task->pos.z.fixed                  = battler->pos.z.fixed;
-    slot                               = Battle_AllocEffect(1, 17) & BYTE_MASK;
+    slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 17) & BYTE_MASK;
     g_BattleEffects[slot].target.party = SELF(PartyMember);
     g_BattleEffects[slot].header.mode  = 0;
     /* Copies arena palette rows 26 and 2 into the work copy with STP set, then restores row 2's color 0. */
@@ -49,7 +49,7 @@ MATCH static void BMagic_TsunamiRings(void) {
     timer                        = SELF(PartyMember)->arg.count - 1;
     SELF(PartyMember)->arg.count = timer;
     if (timer == 0) {
-        slot                               = Battle_AllocEffect(1, 17) & BYTE_MASK;
+        slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 17) & BYTE_MASK;
         work                               = SELF(PartyMember);
         g_BattleEffects[slot].header.mode  = 1;
         g_BattleEffects[slot].target.party = work;
@@ -305,7 +305,7 @@ MATCH static void BMagic_TsunamiRingsDraw(void) {
         }
     }
     for (j = 0; j < 3; j++) {
-        for (i = 0; i < 3; i++) {
+        for (i = 0; i < PARTY_SLOT_COUNT; i++) {
             if (Battle_SlotIsBlocked(i & BYTE_MASK) != 0) {
                 continue;
             }
@@ -375,3 +375,6 @@ MATCH static void BMagic_TsunamiRingSetMatrix(void) {
     setVector(&rot, 3072, 0, 0);
     BMAGIC_PROJECT_ACTOR_MATRIX(SELF(PartyMember));
 }
+
+Callback g_BMagicEffectModeHandlers[2]  = {BMagic_TsunamiWaveRun, BMagic_DispatchEffectStepAt7};
+Callback g_BMagicTsunamiWaveHandlers[5] = {BMagic_TsunamiWaveStart, BMagic_TsunamiWaveRise, BMagic_TsunamiWaveGrow, BMagic_TsunamiWaveShrink, BMagic_TsunamiWaveEnd};

@@ -222,7 +222,7 @@ MATCH static void func_800C2158(void) {
     }
     state = &g_Battle.flags;
     *state |= 0x800;
-    g_BattleCurrentEnemy->turn.command.type = 0;
+    g_BattleCurrentEnemy->turn.command.type = BATTLE_COMMAND_EXAMINE;
     SELF(PartyMember)->header.step += 1;
 }
 
@@ -286,7 +286,7 @@ MATCH static void Boss_SpawnEnemyEffect(u8 mode, u8 index) {
     /* FAKE: retail's loop limit uses t1. */
     FAKE_REG(Cpy16*, end, "t1");
 
-    effect_slot = Battle_AllocEffect(3, 5);
+    effect_slot = Battle_AllocEffect(BATTLE_EFFECT_MODE_BOSS, 5);
     dest        = (Cpy16*)&g_BattleEffects[effect_slot & BYTE_MASK];
     src         = (Cpy16*)g_BattleEnemyBattlers;
     end         = src + 7;
@@ -319,7 +319,7 @@ MATCH static void Boss_ChooseBattleEnding(void) {
         BOSS_SEND_PARTY_TO_ENDING_POSE(2)
         g_ScenarioState.step = 15;
         Battle_EndToArea();
-        g_SndBGMId = 0xFF;
+        g_SndBGMId = BGM_NONE;
         return;
     }
     Battle_EndDefeat();

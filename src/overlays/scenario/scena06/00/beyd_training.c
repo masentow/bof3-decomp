@@ -6,7 +6,7 @@
 
 /* Runs the scene script one step per frame, keyed on g_ScenarioState.step. */
 /* func_801F97C0 */
-MATCH static void Scene_BeydTrainingRun(void) {
+MATCH void Scene_BeydTrainingRun(void) {
     u8* state;
 
     switch (g_ScenarioState.step) {
@@ -30,13 +30,13 @@ MATCH static void Scene_BeydTrainingRun(void) {
         case 3:
             if (g_GameStateIndex != GAME_REQUEST_MESSAGE) {
                 g_AreaDrawFlags = AREA_DRAW_ALL_FLAGS;
-                func_801C601C(0);
+                Area_ScrollStartRoute(0);
                 g_ScenarioState.step = 4;
             }
             break;
         case 4:
             if (g_ScriptVars[0] == 2) {
-                g_GameStateIndex     = 7;
+                g_GameStateIndex     = GAME_REQUEST_ABILITY_MENU;
                 D_8018E244           = 0;
                 g_AreaDrawFlags      = 0;
                 g_ScenarioState.step = 5;
@@ -48,9 +48,9 @@ MATCH static void Scene_BeydTrainingRun(void) {
             }
             break;
         case 6:
-            if (g_Characters[7].equip.weapon == 0) {
+            if (g_Characters[7].equip.weapon == WEAPON_NOTHING) {
                 g_ScenarioState.step = 0xE;
-            } else if (g_Characters[7].equip.armor != 0) {
+            } else if (g_Characters[7].equip.armor != ARMOR_NOTHING) {
                 g_ScenarioState.step = 0xA;
             } else {
                 g_ScenarioState.step = 0xE;
@@ -87,7 +87,7 @@ MATCH static void Scene_BeydTrainingRun(void) {
         case 20:
             if (g_ScriptVars[0] == 4) {
                 g_ScenarioState.step = 0x15;
-                func_801C16B8();
+                Char_RebuildPartyStats();
                 g_ScenarioState.flags_01 ^= 1;
                 SYS_ClearFlag(g_SceneFlags, 0x15);
                 SYS_ClearFlag(g_SceneFlags, 0x17);
@@ -118,13 +118,13 @@ MATCH static void Scene_BeydTrainingRun(void) {
         case 28:
             if (g_GameStateIndex != GAME_REQUEST_MESSAGE) {
                 g_AreaDrawFlags = AREA_DRAW_ALL_FLAGS;
-                func_801C601C(0);
+                Area_ScrollStartRoute(0);
                 g_ScenarioState.step = 0x1D;
             }
             break;
         case 29:
             if (g_ScriptVars[0] == 2) {
-                g_GameStateIndex     = 7;
+                g_GameStateIndex     = GAME_REQUEST_ABILITY_MENU;
                 D_8018E244           = 0;
                 g_AreaDrawFlags      = 0;
                 g_ScenarioState.step = 0x1E;
@@ -136,9 +136,9 @@ MATCH static void Scene_BeydTrainingRun(void) {
             }
             break;
         case 31:
-            if (g_Characters[7].equip.weapon == 0) {
+            if (g_Characters[7].equip.weapon == WEAPON_NOTHING) {
                 g_ScenarioState.step = 0x20;
-            } else if (g_Characters[7].equip.armor != 0) {
+            } else if (g_Characters[7].equip.armor != ARMOR_NOTHING) {
                 g_ScenarioState.step = 0x28;
             } else {
                 g_ScenarioState.step = 0x20;
@@ -154,13 +154,13 @@ MATCH static void Scene_BeydTrainingRun(void) {
             if (g_GameStateIndex != GAME_REQUEST_MESSAGE) {
                 g_ScriptVars[0]      = 1;
                 g_ScenarioState.step = 0x24;
-                func_801BE1B0(3);
+                Scene_SetupParty(3);
             }
             break;
         case 36:
             if (g_ScriptVars[0] == 3) {
                 g_ScenarioState.step = 0x25;
-                func_801C16B8();
+                Char_RebuildPartyStats();
                 g_ScenarioState.flags_01 ^= 1;
                 SYS_ClearFlag(g_SceneFlags, 0x15);
                 SYS_ClearFlag(g_SceneFlags, 0x17);
@@ -215,9 +215,9 @@ MATCH static void Scene_BeydTrainingRun(void) {
             }
             break;
         case 62:
-            if (g_Characters[7].equip.weapon == 0) {
+            if (g_Characters[7].equip.weapon == WEAPON_NOTHING) {
                 g_ScenarioState.step = 0x20;
-            } else if (g_Characters[7].equip.armor != 0) {
+            } else if (g_Characters[7].equip.armor != ARMOR_NOTHING) {
                 g_ScenarioState.step = 0x28;
             } else {
                 g_ScenarioState.step = 0x20;

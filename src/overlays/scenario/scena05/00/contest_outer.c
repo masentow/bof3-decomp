@@ -2,32 +2,32 @@
 #include "scena05_00.h"
 #include "area/map.h"
 
-#include "overlays/area/shared/Actor_SeedPartySlot.h"
+#include "shared/Actor_SeedPartySlot.h"
 
 /* func_801F8564 */
-MATCH static void Scene_ContestOuterPart1Run(void) {
+MATCH void Scene_ContestOuterPart1Run(void) {
     switch (g_ScenarioState.step) {
         case 0:
             g_ScriptVars[2]      = 2;
             g_ScenarioState.step = 1;
-            func_8019FA28(0x34, TO_COORD(0x3E), TO_COORD(0x27), 0x84);
+            Game_RequestAreaChange(AREA_ID_DUMP, TO_COORD(0x3E), TO_COORD(0x27), AREA_ENTRY_MAP_LOADING | FACING_DOWN_RIGHT);
             g_GamePrevSelection = GAME_NONE;
             break;
         case 1:
             if (g_ScriptVars[0] == 3) {
-                func_801C601C(0);
+                Area_ScrollStartRoute(0);
                 g_ScenarioState.step = 2;
             }
             break;
         case 2:
             if (g_ScriptVars[0] == 0xD) {
-                func_801BFE34(TO_COORD(0x3E), TO_COORD(0x20), 0x11);
+                Game_BattleStartEncounter(TO_COORD(0x3E), TO_COORD(0x20), 0x11);
                 g_ScenarioState.step = 3;
             }
             break;
         case 3:
             if (g_ScriptVars[0] == 0xF) {
-                func_801C7A54(0x11);
+                Game_BattleStartScripted(0x11);
                 g_ScenarioState.step = 7;
             }
             break;
@@ -42,7 +42,7 @@ MATCH static void Scene_ContestOuterPart1Run(void) {
                 g_ScriptVars[2]      = 3;
                 g_ScenarioState.step = 9;
                 SYS_SetFlag(g_SceneFlags, 5);
-                func_8019FA28(0x34, TO_COORD(0x85), TO_COORD(0xF), 0x85);
+                Game_RequestAreaChange(AREA_ID_DUMP, TO_COORD(0x85), TO_COORD(0xF), AREA_ENTRY_MAP_LOADING | FACING_DOWN);
                 g_GamePrevSelection = 0x3B;
             }
             break;
@@ -73,10 +73,10 @@ MATCH static void Scene_ContestOuterPart1Run(void) {
     }
 }
 
-#include "overlays/area/shared/Actor_SeedPartySlot.h"
+#include "shared/Actor_SeedPartySlot.h"
 
 /* func_801F87C4 */
-MATCH static void Scene_ContestOuterPart2Run(void) {
+MATCH void Scene_ContestOuterPart2Run(void) {
     switch (g_ScenarioState.step) {
         case 0:
             break;
@@ -221,10 +221,10 @@ MATCH static void Scene_ContestOuterPart2Run(void) {
     }
 }
 
-#include "overlays/area/shared/Actor_SeedPartySlot.h"
+#include "shared/Actor_SeedPartySlot.h"
 
 /* func_801F8B94 */
-MATCH static void Scene_ContestOuterPart3Run(void) {
+MATCH void Scene_ContestOuterPart3Run(void) {
     if (g_ScenarioState.step == 0) {
         if (g_ScriptVars[0] == 0x18) {
             SYS_SetFlag(g_SceneFlags, 10);
@@ -236,7 +236,7 @@ MATCH static void Scene_ContestOuterPart3Run(void) {
 }
 
 /* func_801F8C1C */
-MATCH static void Scene_ContestOuterPart4Run(void) {
+MATCH void Scene_ContestOuterPart4Run(void) {
     u8* state;
 
     state = &g_ScenarioState.step;
@@ -255,10 +255,10 @@ MATCH static void Scene_ContestOuterPart4Run(void) {
     }
 }
 
-#include "overlays/area/shared/Actor_SeedPartySlot.h"
+#include "shared/Actor_SeedPartySlot.h"
 
 /* func_801F8CAC */
-MATCH static void Scene_ContestOuterPart5Run(void) {
+MATCH void Scene_ContestOuterPart5Run(void) {
     switch (g_ScenarioState.step) {
         case 0:
             g_ScenarioState.step = 1;
@@ -267,9 +267,9 @@ MATCH static void Scene_ContestOuterPart5Run(void) {
             UI_ModeSet(UI_MODE_LONG_FADE_OUT);
             break;
         case 1:
-            if (g_SysThreads[2].state == 0) {
+            if (WINDOW_EFFECT_IDLE()) {
                 g_AreaDrawFlags = 0;
-                func_801C16B8();
+                Char_RebuildPartyStats();
                 g_ScenarioState.step = 2;
                 SND_SeqFadeOut(0, 0, 4, 0x1E);
             }
@@ -309,10 +309,10 @@ MATCH static void Scene_ContestOuterPart5Run(void) {
     }
 }
 
-#include "overlays/area/shared/Actor_SeedPartySlot.h"
+#include "shared/Actor_SeedPartySlot.h"
 
 /* func_801F8EB0 */
-MATCH static void Scene_ContestOuterPart6Run(void) {
+MATCH void Scene_ContestOuterPart6Run(void) {
     switch (g_ScenarioState.step) {
         case 0:
             SND_BGMPlay(1, BGM_CUE_LEVEL_DEFAULT, BGM_CUE_SHAPE_DEFAULT);
@@ -365,14 +365,14 @@ MATCH static void Scene_ContestOuterPart6Run(void) {
                     case 2:
                         g_ScriptVars[2] = 2;
                         SYS_SetFlag(g_SceneFlags, 0x13);
-                        func_801C1E3C(3);
+                        Game_ScenarioDispatch(3);
                         Game_RequestAreaChange(AREA_ID_CONTEST_OUTER, TO_COORD(36), TO_COORD(173), FACING_RIGHT);
                         g_GamePrevSelection = GAME_NONE;
                         break;
                     case 6:
                         g_ScriptVars[2] = 3;
                         SYS_SetFlag(g_SceneFlags, 0x13);
-                        func_801C1E3C(3);
+                        Game_ScenarioDispatch(3);
                         Game_RequestAreaChange(AREA_ID_CONTEST_OUTER, TO_COORD(36), TO_COORD(173), FACING_RIGHT);
                         g_GamePrevSelection = GAME_NONE;
                         break;
@@ -382,10 +382,10 @@ MATCH static void Scene_ContestOuterPart6Run(void) {
     }
 }
 
-#include "overlays/area/shared/Actor_SeedPartySlot.h"
+#include "shared/Actor_SeedPartySlot.h"
 
 /* func_801F9148 */
-MATCH static void Scene_ContestOuterPart7Run(void) {
+MATCH void Scene_ContestOuterPart7Run(void) {
     u8* step = &g_ScenarioState.step;
 
     switch (*step) {
@@ -427,7 +427,7 @@ MATCH static void Scene_ContestOuterPart7Run(void) {
 }
 
 /* func_801F92EC */
-MATCH static void Scene_ContestOuterPart8Run(void) {
+MATCH void Scene_ContestOuterPart8Run(void) {
     u8* state;
 
     state = &g_ScenarioState.step;
@@ -447,5 +447,30 @@ MATCH static void Scene_ContestOuterPart8Run(void) {
 }
 
 /* func_801F937C */
-MATCH static void Scene_ModeIdle_801F937C(void) {
+MATCH void Scene_ModeIdle_801F937C(void) {
 }
+
+Callback g_SceneFrameHandlers[3]  = {Scene_SelectFrameHandler1, Scene_ModeEnterArea, Scene_ModeRun};
+Callback g_SceneStateHandlers[23] = {Scene_ModeIdle,
+                                     func_801F8430,
+                                     Scene_ModeIdle_801F8554,
+                                     Scene_ModeIdle_801F855C,
+                                     Scene_ContestOuterPart1Run,
+                                     Scene_ContestOuterPart2Run,
+                                     Scene_ContestOuterPart3Run,
+                                     Scene_ContestOuterPart4Run,
+                                     Scene_ContestOuterPart5Run,
+                                     Scene_ContestOuterPart6Run,
+                                     Scene_ContestOuterPart7Run,
+                                     Scene_ContestOuterPart8Run,
+                                     Scene_ModeIdle_801F937C,
+                                     func_801F9384,
+                                     func_801F96E0,
+                                     Scene_ModeIdle_801F989C,
+                                     Scene_ContestFirstFightRun,
+                                     Scene_EmitaiFightRun,
+                                     Scene_GarrFightPart1Run,
+                                     Scene_GarrFightPart2Run,
+                                     func_801FC380,
+                                     func_801FC6A8,
+                                     func_801FC778};

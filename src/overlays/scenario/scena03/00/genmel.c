@@ -35,7 +35,7 @@ MATCH static void Scene_GenmelPart1Run(void) {
             if (g_ScenarioState.timer_06 == 0) {
                 g_GameFlags |= 0x80;
                 Game_RequestAreaChange(AREA_ID_WYNDIA_WORLD_MAP, TO_COORD(40), TO_COORD(34), AREA_ENTRY_MAP_LOADING | FACING_DOWN_LEFT);
-                g_GameRequestType    = 1;
+                g_GameRequestType    = UI_MODE_FADE_IN;
                 g_GameEntryMode      = GAME_NONE;
                 g_ScenarioState.step = 4;
             } else {
@@ -49,7 +49,7 @@ MATCH static void Scene_GenmelPart1Run(void) {
             g_GameFlags &= ~0x80;
             Game_RequestAreaChange(AREA_ID_GENMEL, TO_COORD(41), TO_COORD(37), FACING_DOWN);
             g_GameRequestType    = 0xFE;
-            g_GameEntryMode      = 0;
+            g_GameEntryMode      = UI_MODE_FADE_OUT;
             g_ScenarioState.step = 5;
             break;
         case 5:
@@ -84,7 +84,7 @@ MATCH static void Scene_GenmelPart1Run(void) {
             slot                        = Actor_FindFreeSpawned();
             g_ScratchPad.cells.bytes[0] = slot;
             if ((slot & BYTE_MASK) != GAME_NONE) {
-                g_SpawnedActors[slot].header.flags                          = 1;
+                g_SpawnedActors[slot].header.flags                          = ACTOR_FLAG_IN_USE;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type           = 0x13;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.x = -0x2EC;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.y = g_AreaCameraAngle.vy;
@@ -131,7 +131,7 @@ MATCH static void Scene_GenmelPart1Run(void) {
             slot                        = Actor_FindFreeSpawned();
             g_ScratchPad.cells.bytes[0] = slot;
             if ((slot & BYTE_MASK) != GAME_NONE) {
-                g_SpawnedActors[slot].header.flags                          = 1;
+                g_SpawnedActors[slot].header.flags                          = ACTOR_FLAG_IN_USE;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type           = 0x13;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.x = -0x1B8;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.y = g_AreaCameraAngle.vy;
@@ -147,7 +147,7 @@ MATCH static void Scene_GenmelPart1Run(void) {
             slot                        = Actor_FindFreeSpawned();
             g_ScratchPad.cells.bytes[0] = slot;
             if ((slot & BYTE_MASK) != GAME_NONE) {
-                g_SpawnedActors[slot].header.flags                          = 1;
+                g_SpawnedActors[slot].header.flags                          = ACTOR_FLAG_IN_USE;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type           = 0x13;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.x = -0x2AA;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.y = g_AreaCameraAngle.vy;
@@ -203,7 +203,7 @@ MATCH static void Scene_GenmelPart2Run(void) {
             }
             break;
         case 1:
-            if (g_SysThreads[2].state == 0) {
+            if (WINDOW_EFFECT_IDLE()) {
                 g_ScenarioState.timer_06 = 60;
                 g_AreaDrawFlags          = 0;
                 g_ScenarioState.step     = 2;
@@ -213,7 +213,7 @@ MATCH static void Scene_GenmelPart2Run(void) {
             if (g_ScenarioState.timer_06 != 0) {
                 g_ScenarioState.timer_06--;
             } else {
-                func_8019FA28(0x63, TO_COORD(6), TO_COORD(38), 0x80);
+                Game_RequestAreaChange(AREA_ID_MOUNT_BOUMORE_FIRST, TO_COORD(6), TO_COORD(38), AREA_ENTRY_MAP_LOADING);
                 g_ScenarioState.step = 3;
                 g_ScenarioState.flags_01 |= 1;
             }
@@ -235,7 +235,7 @@ MATCH static void Scene_GenmelPart2Run(void) {
                 g_ScriptVars[1]          = 0;
                 g_ScenarioState.state_04 = 0;
                 g_ScenarioState.step     = 0;
-                g_GameFlags &= 0xFEFF;
+                g_GameFlags &= ~GAME_FLAG_SCRIPT_ACTIVE;
             }
             break;
         case 6:
@@ -255,7 +255,7 @@ MATCH static void Scene_GenmelPart2Run(void) {
             }
             break;
         case 8:
-            if (g_SysThreads[2].state == 0) {
+            if (WINDOW_EFFECT_IDLE()) {
                 g_ScenarioState.timer_06 = 60;
                 g_AreaDrawFlags          = 0;
                 g_ScenarioState.step     = 9;
@@ -267,7 +267,7 @@ MATCH static void Scene_GenmelPart2Run(void) {
             } else {
                 SND_BGMFadeOut(g_SndBGMId, BGM_CUE_LEVEL_DEFAULT, BGM_CUE_SHAPE_DEFAULT);
                 SND_XAStartStream(0, 1);
-                func_801C16B8();
+                Char_RebuildPartyStats();
                 g_ScenarioState.step = 10;
             }
             break;
@@ -281,7 +281,7 @@ MATCH static void Scene_GenmelPart2Run(void) {
             }
             break;
         case 11:
-            if (g_SysThreads[2].state == 0) {
+            if (WINDOW_EFFECT_IDLE()) {
                 g_ScriptVars[0]      = 6;
                 g_ScenarioState.step = 12;
             }
@@ -304,11 +304,11 @@ MATCH static void Scene_GenmelPart2Run(void) {
             if (g_GameStateIndex != GAME_REQUEST_MESSAGE) {
                 g_ScenarioState.state_04 = 0;
                 g_ScenarioState.step     = 0;
-                g_GameFlags &= 0xFEFF;
+                g_GameFlags &= ~GAME_FLAG_SCRIPT_ACTIVE;
             }
             break;
         case 15:
-            func_801BE1B0(2);
+            Scene_SetupParty(2);
             g_ScenarioState.step = 16;
             break;
         case 16:
@@ -318,7 +318,7 @@ MATCH static void Scene_GenmelPart2Run(void) {
             }
             break;
         case 17:
-            func_8019FA28(0x63, TO_COORD_HALF(6), TO_COORD(35), 0x83);
+            Game_RequestAreaChange(AREA_ID_MOUNT_BOUMORE_FIRST, TO_COORD_HALF(6), TO_COORD(35), AREA_ENTRY_MAP_LOADING | FACING_RIGHT);
             g_GameRequestType    = GAME_NONE;
             g_GameEntryMode      = GAME_NONE;
             g_ScenarioState.step = 18;

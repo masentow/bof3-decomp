@@ -3,19 +3,19 @@
 #include "area/map.h"
 
 /* func_801F778C */
-MATCH static void Scene_ZigBoatPart1Run(void) {
+MATCH void Scene_ZigBoatPart1Run(void) {
     switch (g_ScenarioState.step) {
         case 0:
-            g_GameFlags |= 8;
+            g_GameFlags |= GAME_FLAG_SCROLL_LOCK;
             g_ScenarioState.step = 1;
             switch (g_Game.members[0].facing) {
-                case 6:
+                case FACING_DOWN_LEFT:
                     Scene_SetupParty(3);
                     break;
-                case 7:
+                case FACING_LEFT:
                     Scene_SetupParty(1);
                     break;
-                case 0:
+                case FACING_UP_LEFT:
                     Scene_SetupParty(4);
                     break;
             }
@@ -28,7 +28,7 @@ MATCH static void Scene_ZigBoatPart1Run(void) {
             g_ScenarioState.step = 2;
             break;
         case 2:
-            if (g_SysThreads[2].state != 0) {
+            if (WINDOW_EFFECT_BUSY()) {
                 break;
             }
             g_AreaDrawFlags      = 0;
@@ -115,7 +115,7 @@ MATCH static void Scene_ZigBoatPart1Run(void) {
             g_ScenarioState.step = 0xD;
             break;
         case 13:
-            if (g_SysThreads[2].state != 0) {
+            if (WINDOW_EFFECT_BUSY()) {
                 break;
             }
             g_AreaDrawFlags      = 0;
@@ -143,7 +143,7 @@ MATCH static void Scene_ZigBoatPart1Run(void) {
             SYS_SetFlag(g_SceneFlags, 0);
             SYS_SetFlag(g_SceneFlags, 4);
             Game_ClearScriptActive();
-            g_GameFlags ^= 8;
+            g_GameFlags ^= GAME_FLAG_SCROLL_LOCK;
             *progress                = 0;
             g_ScriptVars[1]          = 0;
             g_ScriptVars[2]          = 0;
@@ -174,7 +174,7 @@ MATCH static void Scene_ZigBoatPart1Run(void) {
 }
 
 /* func_801F7BFC */
-MATCH static void Scene_ZigBoatPart2Run(void) {
+MATCH void Scene_ZigBoatPart2Run(void) {
     u8* state;
     s32 next;
 

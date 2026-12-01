@@ -30,7 +30,7 @@ MATCH static void BMagic_LeechPowerStart(void) {
 
     /* kept: retail rescales the slot index and re-reads g_BattleEffects at every store; a row pointer changes the bytes. */
     actor                               = g_Battle.selected_actor;
-    first                               = Battle_AllocEffect(1, 0xD);
+    first                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 0xD);
     g_BattleEffects[first].target.party = SELF(PartyMember);
     g_BattleEffects[first].header.mode  = 0;
     g_BattleEffects[first].arg.count    = 0;
@@ -38,7 +38,7 @@ MATCH static void BMagic_LeechPowerStart(void) {
     g_BattleEffects[first].pos.x.fixed  = battler->pos.x.fixed;
     g_BattleEffects[first].pos.y.fixed  = battler->pos.y.fixed;
     g_BattleEffects[first].pos.z.fixed  = battler->pos.z.fixed + TO_COORD(512);
-    slot                                = Battle_AllocEffect(1, 0xD);
+    slot                                = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 0xD);
     g_BattleEffects[slot].target.effect = &g_BattleEffects[first];
     g_BattleEffects[slot].linked        = SELF(PartyMember);
     g_BattleEffects[slot].header.mode   = 1;
@@ -58,7 +58,7 @@ MATCH static void BMagic_LeechPowerStart(void) {
 #include "overlays/bmagic/shared/BMagic_DispatchEffectMode.h"
 
 /* func_801EEF28 */
-MATCH static void BMagic_LeechPowerShellTask(void) {
+MATCH void BMagic_LeechPowerShellTask(void) {
     s32 tpage;
 
     tpage = getTPage(TPAGE_DEPTH_4BIT, TPAGE_ABR_ADD, 320, 256);
@@ -85,7 +85,7 @@ MATCH static void BMagic_LeechPowerShellTask(void) {
 }
 
 /* func_801EF08C */
-MATCH static void BMagic_LeechPowerShellGrow(void) {
+MATCH void BMagic_LeechPowerShellGrow(void) {
     u8 count;
 
     count = SELF(PartyMember)->arg.count;
@@ -100,7 +100,7 @@ MATCH static void BMagic_LeechPowerShellGrow(void) {
 #include "overlays/bmagic/shared/Effect_CountDownAndStep.h"
 
 /* func_801EF12C */
-MATCH static void BMagic_LeechPowerShellAim(void) {
+MATCH void BMagic_LeechPowerShellAim(void) {
     s32 angle;
     s32 target;
     s32 dir;
@@ -111,7 +111,7 @@ MATCH static void BMagic_LeechPowerShellAim(void) {
         dir += 0x3F;
     }
     dir >>= 6;
-    target = angle & 0xFFF;
+    target = angle & ANGLE_MASK;
     if (target < 0) {
         target += 0x3F;
     }
@@ -122,7 +122,7 @@ MATCH static void BMagic_LeechPowerShellAim(void) {
 }
 
 /* func_801EF1CC */
-MATCH static void BMagic_LeechPowerSignal(void) {
+MATCH void BMagic_LeechPowerSignal(void) {
     u8 count;
 
     count                    = SELF(PartyMember)->timer - 1;
@@ -134,7 +134,7 @@ MATCH static void BMagic_LeechPowerSignal(void) {
 }
 
 /* func_801EF228 */
-MATCH static void BMagic_LeechPowerShellWaitOrb(void) {
+MATCH void BMagic_LeechPowerShellWaitOrb(void) {
     if (g_BattleEffectBattler->param.tick == 2) {
         SELF(PartyMember)->timer = 0;
         SELF(PartyMember)->header.step += 1;
@@ -150,7 +150,7 @@ MATCH void BMagic_LeechPowerRamp(void) {
 }
 
 /* func_801EF2CC */
-MATCH static void BMagic_LeechPowerShellEnd(void) {
+MATCH void BMagic_LeechPowerShellEnd(void) {
     u8 count;
 
     count                        = SELF(PartyMember)->arg.count - 1;
@@ -266,10 +266,10 @@ MATCH static void BMagic_LeechPowerShellDraw(void) {
 
     x = SELF(PartyMember)->pos.x.fixed;
     y = SELF(PartyMember)->pos.y.fixed;
-    func_800AF0F8(x, y, values, base, 16, sizeof(POLY_F4), 2);
+    Battle_CellAddPrims(x, y, values, base, 16, sizeof(POLY_F4), 2);
     x = SELF(PartyMember)->pos.x.fixed;
     y = SELF(PartyMember)->pos.y.fixed;
-    func_800AF0F8(x, y, line_values, line_base, 12, sizeof(LINE_F4), 2);
+    Battle_CellAddPrims(x, y, line_values, line_base, 12, sizeof(LINE_F4), 2);
     g_GfxPrimCursor = (u8*)line;
 }
 
@@ -297,13 +297,13 @@ MATCH static void func_801EFEB8(void) {
     if (member->slot == 13) {
         rot.vz = member->work[0];
     }
-    setVector(&pos, (member->pos.x.fixed >> 9) - 0x4000, (member->pos.y.fixed >> 9) - 0x4000, -COORD_INT(member->pos.z) / 2);
+    setVector(&pos, (member->pos.x.fixed >> 9) - AREA_CELL_ORIGIN, (member->pos.y.fixed >> 9) - AREA_CELL_ORIGIN, -COORD_INT(member->pos.z) / 2);
     RotTransMatrix(&pos, matrix, &flags);
     Camera_SetModelMatrix(&rot, &matrix);
 }
 
 /* func_801EFF84 */
-MATCH static void BMagic_LeechPowerOrbTask(void) {
+MATCH void BMagic_LeechPowerOrbTask(void) {
     s32 tpage;
 
     tpage = getTPage(TPAGE_DEPTH_4BIT, TPAGE_ABR_ADD, 320, 256);
@@ -320,7 +320,7 @@ MATCH static void BMagic_LeechPowerOrbTask(void) {
 }
 
 /* func_801F00A0 */
-MATCH static void BMagic_LeechPowerWaitOwner(void) {
+MATCH void BMagic_LeechPowerWaitOwner(void) {
     if (SELF(PartyMember)->unk_4C->param.tick == 1) {
         SELF(PartyMember)->timer = 0;
         SELF(PartyMember)->header.step += 1;
@@ -328,7 +328,7 @@ MATCH static void BMagic_LeechPowerWaitOwner(void) {
 }
 
 /* func_801F00EC */
-MATCH static void Effect_PlayCueAtTick(void) {
+MATCH void Effect_PlayCueAtTick(void) {
     u8 count;
 
     count = SELF(PartyMember)->arg.count;
@@ -340,7 +340,7 @@ MATCH static void Effect_PlayCueAtTick(void) {
     SELF(PartyMember)->arg.count = count + 1;
 }
 
-MATCH static void func_801F014C(void) {
+MATCH void func_801F014C(void) {
     func_800AF2B4(g_BattleEffectBattler, 0x30);
     COORD_INT(SELF(PartyMember)->pos.z) = COORD_INT(SELF(PartyMember)->pos.z) + 0x10;
     if (func_800AF5FC(g_BattleEffectBattler, 0x1C000) != 0) {
@@ -350,7 +350,7 @@ MATCH static void func_801F014C(void) {
 }
 
 /* func_801F01D0 */
-MATCH static void Effect_PlayCueOnTimeout(void) {
+MATCH void Effect_PlayCueOnTimeout(void) {
     PartyMember* work;
 
     work        = SELF(PartyMember);
@@ -362,7 +362,7 @@ MATCH static void Effect_PlayCueOnTimeout(void) {
 }
 
 /* func_801F0230 */
-MATCH static void BMagic_LeechPowerOrbMerge(void) {
+MATCH void BMagic_LeechPowerOrbMerge(void) {
     PartyMember* linked;
 
     linked = SELF(PartyMember)->unk_4C;
@@ -375,7 +375,7 @@ MATCH static void BMagic_LeechPowerOrbMerge(void) {
 }
 
 /* func_801F02B4 */
-MATCH static void BMagic_LeechPowerOrbEnd(void) {
+MATCH void BMagic_LeechPowerOrbEnd(void) {
     u8 timer;
 
     timer                    = SELF(PartyMember)->timer + 1;
@@ -441,3 +441,6 @@ MATCH static void BMagic_LeechPowerOrbDrawRings(void) {
 }
 
 #include "overlays/bmagic/shared/Effect_SetActorMatrix.h"
+
+Callback g_BMagicEffectModeHandlers[9] = {BMagic_LeechPowerShellTask, BMagic_LeechPowerOrbTask,      BMagic_LeechPowerShellGrow, Effect_CountDownAndStep,  BMagic_LeechPowerShellAim,
+                                          BMagic_LeechPowerSignal,    BMagic_LeechPowerShellWaitOrb, BMagic_LeechPowerRamp,      BMagic_LeechPowerShellEnd};

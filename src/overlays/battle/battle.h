@@ -72,7 +72,7 @@ typedef struct BattlePanelTask {
     u8                   ap_bar;    /* +0x0C the AP bar length, as MenuPanelGauge.ap_bar */
     u8                   cursor;    /* +0x0D cleared on panel entry; MenuPanelTask.flags */
     u8                   pad_0E[4]; /* +0x0E .. +0x11 */
-    u16                  row_base;  /* +0x12 the panel list's first row (Battle_DrawCommandList) */
+    s16                  row_base;  /* +0x12 the panel list's first row (Battle_DrawCommandList) */
     u16                  hp;        /* +0x14 copied from EnemyBattler.hp; the HP bar's numerator */
     u8                   pad_16[6]; /* +0x16 .. +0x1B */
     u16                  max_hp;    /* +0x1C copied from EnemyBattler.stats.max_hp; the HP bar's divisor */
@@ -124,7 +124,7 @@ extern BattleScrollDelta g_BattleScrollDeltas[4];
 extern u8                g_BattleActionSelection[232];
 /* D_800B6AB0: the selection indices of an item action, by its category and then its id. */
 extern u8*               g_BattleItemSelectionRows[4];
-extern u8                g_BattleAiActionSlots[36];
+extern u8                g_BattleAIActionSlots[36];
 
 /* One voice line of a g_BattleVoiceLists list: the stream, started as stream + 0x1000, and the id it answers. */
 typedef struct BattleVoiceLine {

@@ -5,6 +5,25 @@ static void func_801F378C(void);
 static void func_801F3844(void);
 static void func_801F3920(void);
 
+static void func_801F363C(void);
+static void UI_MessageClear(void);
+static void Area_RunSubStep(void);
+static void Area_RunSubStep_801F3800(void);
+void        func_801F3A78(void);
+static void func_801F3C18(void);
+void        func_801F3D28(void);
+static void func_801F3DCC(void);
+
+/* The area actor's mode handlers; the records of the area032_13 script block point at it. */
+static const Callback s_AreaActorModeHandlers[8] = {
+    func_801F363C, UI_MessageClear, Area_RunSubStep, Area_RunSubStep_801F3800, func_801F3A78, func_801F3C18, func_801F3D28, func_801F3DCC,
+};
+static const u8 s_gap_801F48BC[68] = {
+    0x0C, 0x40, 0x1F, 0x80, 0x00, 0x00, 0x00, 0x00, 0x94, 0x48, 0x1F, 0x80, 0x00, 0x00, 0x00, 0x00, 0x9C, 0x41, 0x1F, 0x80, 0x00, 0x44, 0x1F,
+    0x80, 0x10, 0x44, 0x1F, 0x80, 0x54, 0x44, 0x1F, 0x80, 0xA0, 0x3F, 0x1F, 0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x08, 0x00, 0x00, 0x00, 0x9C, 0x48, 0x1F, 0x80, 0x00, 0x00, 0x00, 0x00, 0xA4, 0x48, 0x1F, 0x80, 0x00, 0x00, 0x00, 0x00,
+};
+
 /* Handlers selected by work byte +0x04. */
 static const Callback g_AreaSubStepHandlers[2] = {
     func_801F3728,
@@ -84,9 +103,9 @@ MATCH static void func_801F3844(void) {
 
     g_CurrentActor->fade_slot = GFX_PaletteAllocFade(g_Self, 0, 0, 0, 1);
     work                      = SELF(Actor);
-    work->header.flags |= 0x20;
+    work->header.flags |= ACTOR_FLAG_SEMI_TRANSPARENT;
     work = SELF(Actor);
-    work->header.flags &= 0xBF;
+    work->header.flags &= ~ACTOR_FLAG_HIDDEN;
     SELF(Actor)->tint.bytes.flags = 1;
     slot                          = SELF(Actor);
     slot->tint.steps.delta.b      = -0x80;
@@ -142,7 +161,7 @@ MATCH void func_801F3A78(void) {
     if (SELF(Actor)->param.value == GAME_NONE) {
         return;
     }
-    g_SpawnedActors[SELF(Actor)->param.value].header.flags = 1;
+    g_SpawnedActors[SELF(Actor)->param.value].header.flags = ACTOR_FLAG_IN_USE;
     g_SpawnedActors[SELF(Actor)->param.value].type         = 0x50;
     g_SpawnedActors[SELF(Actor)->param.value].unk_06       = SELF(Actor)->direction;
     g_SpawnedActors[SELF(Actor)->param.value].pos.x.fixed  = SELF(Actor)->pos.x.fixed;
@@ -157,7 +176,7 @@ MATCH static void func_801F3C18(void) {
     slot                     = Actor_FindFreeSpawned();
     SELF(Actor)->param.value = slot;
     if (SELF(Actor)->param.value != GAME_NONE) {
-        g_SpawnedActors[SELF(Actor)->param.value].header.flags = 1;
+        g_SpawnedActors[SELF(Actor)->param.value].header.flags = ACTOR_FLAG_IN_USE;
         g_SpawnedActors[SELF(Actor)->param.value].type         = 0x4F;
         g_SpawnedActors[SELF(Actor)->param.value].link         = ((s32)(-(((s32)g_CurrentActor - (s32)g_Actors) * 0xD79435E5)) >> 3);
     }
@@ -169,7 +188,7 @@ MATCH void func_801F3D28(void) {
     slot                     = Actor_FindFreeSpawned();
     SELF(Actor)->param.value = slot;
     if (SELF(Actor)->param.value != GAME_NONE) {
-        g_SpawnedActors[SELF(Actor)->param.value].header.flags = 1;
+        g_SpawnedActors[SELF(Actor)->param.value].header.flags = ACTOR_FLAG_IN_USE;
         g_SpawnedActors[SELF(Actor)->param.value].type         = 0x4E;
     }
 }
@@ -184,7 +203,7 @@ MATCH static void func_801F3DCC(void) {
     if (SELF(Actor)->param.value == GAME_NONE) {
         return;
     }
-    g_SpawnedActors[SELF(Actor)->param.value].header.flags = 1;
+    g_SpawnedActors[SELF(Actor)->param.value].header.flags = ACTOR_FLAG_IN_USE;
     g_SpawnedActors[SELF(Actor)->param.value].type         = 0x50;
     g_SpawnedActors[SELF(Actor)->param.value].unk_06       = SELF(Actor)->direction;
     g_SpawnedActors[SELF(Actor)->param.value].pos.x.fixed  = SELF(Actor)->pos.x.fixed;

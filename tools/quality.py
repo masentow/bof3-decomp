@@ -17,6 +17,13 @@ Metrics, counted inside ``MATCH`` function bodies unless noted:
               byte-pointer local (``panel[0x10]``) the same way
 - ``casts``   lines with a raw width cast: ``*(u8 *)p``, ``((u8 *)p)[n]``, ``(u8 *)p + 0x10``
 - ``harmful`` ``FAKE_REG``, ``FAKE_OPAQUE``, ``FAKE_USE``, ``FAKE_CLOBBER_*``
+- ``literal_args`` bare integer literals passed to a parameter that takes an enum: the roles in
+              ``ENUM_ARGS`` (callee to argument positions) plus any prototype whose parameter is an
+              enum type; the name of the enum value goes there instead (``UI_ModeSet(UI_MODE_FADE_IN)``)
+- ``packed``  ``u8``/``s8``/``u16``/``s16``/``u32``/``s32`` array initialisers (whole file) that hold four
+              or more word-aligned values inside the retail address range (0x80000000-0x801FFFFF),
+              bytes read as little-endian words: a pointer table typed as numbers; give each pointer
+              its symbol (a ``Callback`` or pointer table)
 - ``blocks``  bare ``do { ... } while (0)`` statements written in a body (a named statement macro's
               use is not one), each nest counted by its depth for review
 - ``notes``   ``FAKE:`` notes (whole file)
@@ -56,10 +63,21 @@ from bof3.core.paths import ROOT
 from bof3.source.ctext import mask
 from bof3.status.claims import MARKED_DEF_RE, MATCH
 
-METRICS = ("addr", "names", "casts", "harmful", "blocks", "notes", "twins", "pasted")
-GATED = ("casts", "harmful", "pasted", "addr", "names")
+METRICS = (
+    "addr",
+    "names",
+    "casts",
+    "harmful",
+    "literal_args",
+    "packed",
+    "blocks",
+    "notes",
+    "twins",
+    "pasted",
+)
+GATED = ("casts", "harmful", "pasted", "literal_args", "packed", "addr", "names")
 PER_FUNCTION = ("addr", "names")
-TOTALS = ("casts", "harmful", "pasted")
+TOTALS = ("casts", "harmful", "pasted", "literal_args", "packed")
 SUBSYSTEMS = (
     ("System", "src/engine/sys"),
     ("Input", "src/engine/input"),
@@ -96,12 +114,15 @@ WEIGHT = {
     "names": 1,
     "casts": 2,
     "harmful": 3,
+    "literal_args": 1,
+    "packed": 4,
     "blocks": 1,
     "notes": 1,
     "twins": 1,
     "pasted": 4,
 }
 
+PROTOTYPE = re.compile(r"^[A-Za-z_][\w\s*]*?\b(\w+)\s*\(([^()]*)\)\s*;", re.M)
 PARAMS = re.compile(r"[^;{}]*\)\s*\{")
 ADDR_NAME = re.compile(r"func_[0-9A-Fa-f]{8}")
 PLACEHOLDER = re.compile(r"\b(?:D_[0-9A-Fa-f]{8}|unk_[0-9A-Fa-f]+|FIELD(?=\s*\())\b")
@@ -130,6 +151,77 @@ DECL = re.compile(
     re.S,
 )
 MACRO_CALL = re.compile(r"[A-Z][A-Z0-9_]*\s*\(.*\)", re.S)
+
+
+# Callee to the argument positions that take an enum, for the callees whose prototype still says
+# an integer type. A role joins when its values have names; a prototype with an enum-typed
+# parameter needs no entry.
+ENUM_ARGS: dict[str, tuple[int, ...]] = {
+    "Actor_SnapFacing": (0, 1, 2),  # Facing
+    "Area_HeightReadStep": (2,),  # Facing
+    "EMI_ArchiveLoadFamily": (1,),  # EMIFamily
+    "EMI_PartyLoadArchives": (3,),  # EMIFamily
+    "Game_RequestAreaChange": (0,),  # AreaId
+    "func_8019FA28": (
+        0,
+    ),  # AreaId, the scenario overlays' spelling of Game_RequestAreaChange
+    "Item_VitalAdd": (0,),  # VitalItemId
+    "UI_SpriteDraw": (2,),  # UI_SPRITE_* ids (defines)
+    "UI_ModeSet": (0,),  # UIMode
+}
+
+CALL = re.compile(r"\b([A-Za-z_]\w*)\s*\(")
+BARE_INT = re.compile(r"-?\s*(?:0[xX][0-9A-Fa-f]+|[0-9]+)[uUlL]*")
+NOT_CALLS = frozenset({"if", "while", "for", "switch", "return", "sizeof"})
+
+
+def call_args(body: str) -> Iterator[tuple[str, list[str]]]:
+    """Yield ``(callee, arguments)`` for every call in comment-free ``body``, nested calls included."""
+    for found in CALL.finditer(body):
+        if found[1] in NOT_CALLS:
+            continue
+        args, depth, start = [], 1, found.end()
+        for at in range(start, len(body)):
+            ch = body[at]
+            if ch in "([{":
+                depth += 1
+            elif ch in ")]}":
+                depth -= 1
+            if depth == 0 or (depth == 1 and ch == ","):
+                args.append(body[start:at].strip())
+                start = at + 1
+            if depth == 0:
+                break
+        else:
+            continue
+        yield found[1], args
+
+
+def literal_args(body: str, roles: dict[str, tuple[int, ...]]) -> int:
+    """Return the bare integer literals that ``body`` passes at the enum positions in ``roles``."""
+    return sum(
+        bool(BARE_INT.fullmatch(args[pos]))
+        for callee, args in call_args(body)
+        for pos in roles.get(callee, ())
+        if pos < len(args)
+    )
+
+
+def enum_roles(files: dict[str, str]) -> dict[str, tuple[int, ...]]:
+    """Return ``ENUM_ARGS`` plus the callees that ``files`` declare with an enum-typed parameter."""
+    enums = {
+        m[1]
+        for text in files.values()
+        for m in re.finditer(r"typedef\s+enum\b[^{;]*\{[^}]*\}\s*(\w+)\s*;", text)
+    }
+    roles = {name: set(pos) for name, pos in ENUM_ARGS.items()}
+    for text in files.values():
+        for proto in PROTOTYPE.finditer(mask(text)):
+            for at, param in enumerate(proto[2].split(",")):
+                words = param.replace("const", " ").split()
+                if len(words) >= 2 and words[0] in enums and "*" not in param:
+                    roles.setdefault(proto[1], set()).add(at)
+    return {name: tuple(sorted(pos)) for name, pos in roles.items()}
 
 
 def bodies(text: str) -> Iterator[tuple[str, str]]:
@@ -177,6 +269,33 @@ def macro_body(body: str) -> bool:
     return len(rest) == 1 and bool(MACRO_CALL.fullmatch(rest[0]))
 
 
+SCALAR_ARRAY = re.compile(
+    r"\b(u8|s8|u16|s16|u32|s32)\s+(\w+)\s*\[[^\]]*\]\s*=\s*\{([^{}]*)\}", re.S
+)
+NUMBER = re.compile(r"-?\b(?:0[xX][0-9A-Fa-f]+|\d+)\b")
+WIDTH_BYTES = {"u8": 1, "s8": 1, "u16": 2, "s16": 2, "u32": 4, "s32": 4}
+RAM_LOW, RAM_HIGH = 0x80000000, 0x80200000
+
+
+def packed_arrays(text: str) -> int:
+    """Return the scalar arrays that hold four or more retail addresses read as aligned words."""
+    found = 0
+    for kind, name, items in SCALAR_ARRAY.findall(text):
+        width = WIDTH_BYTES[kind]
+        data = b"".join(
+            (int(v, 0) & (256**width - 1)).to_bytes(width, "little")
+            for v in NUMBER.findall(items)
+        )
+        named = re.fullmatch(r"D_([0-9A-F]{8})", name)
+        start = (-int(named.group(1), 16)) % 4 if named else 0
+        words = (
+            int.from_bytes(data[i : i + 4], "little")
+            for i in range(start, len(data) - 3, 4)
+        )
+        found += sum(RAM_LOW <= w < RAM_HIGH for w in words) >= 4
+    return found
+
+
 ADDR_TOKEN = re.compile(r"\b(?:D|func|jtbl)_[0-9A-F]{8}\b")
 
 
@@ -191,7 +310,10 @@ def image_of(path: str) -> str:
 
 
 def _file_row(
-    path: str, text: str, seen: dict[str, list[tuple[str, str]]]
+    path: str,
+    text: str,
+    seen: dict[str, list[tuple[str, str]]],
+    roles: dict[str, tuple[int, ...]],
 ) -> dict[str, int]:
     """Return the metrics of one file; its function shapes are added to ``seen``."""
     clean = mask(text)
@@ -199,6 +321,7 @@ def _file_row(
     row["funcs"] = 0
     row["lines"] = 0
     row["notes"] = len(NOTE.findall(text))
+    row["packed"] = packed_arrays(clean)
     for name, body in bodies(clean):
         row["funcs"] += 1
         row["lines"] += body.count("\n")
@@ -206,6 +329,7 @@ def _file_row(
         row["names"] += len(PLACEHOLDER.findall(body))
         row["casts"] += sum(bool(RAW_CAST.search(line)) for line in body.split("\n"))
         row["harmful"] += len(HARMFUL.findall(body))
+        row["literal_args"] += literal_args(body, roles)
         row["blocks"] += len(ORDER_LOCK.findall(body)) + sum(block_depths(body))
         if path.endswith(".c") and body.count(";") >= 2 and not macro_body(body):
             seen[shape(name, body)].append((path, name))
@@ -215,7 +339,8 @@ def _file_row(
 def scan(files: dict[str, str]) -> dict[str, dict[str, int]]:
     """Return the metrics of each file in ``files`` (path to text)."""
     seen: dict[str, list[tuple[str, str]]] = collections.defaultdict(list)
-    rows = {path: _file_row(path, text, seen) for path, text in files.items()}
+    roles = enum_roles({p: t for p, t in files.items() if p.endswith(".h")})
+    rows = {path: _file_row(path, text, seen, roles) for path, text in files.items()}
     for members in seen.values():
         if len({image_of(p) for p, _ in members}) < 2:
             continue

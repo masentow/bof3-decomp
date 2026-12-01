@@ -167,7 +167,7 @@ MATCH static void Scene_SmallSparkleRingTighten(void) {
     SELF(Actor)->sort_key    = count;
     SELF(Actor)->frame_cells = timer;
     if (timer == 0) {
-        func_80196070();
+        Actor_Clear();
     }
 }
 
@@ -386,7 +386,7 @@ MATCH static s32 Scene_BillboardsRun(void) {
     s32               drawn;
     u8                i;
 
-    GFX_ADD_DRAW_MODE(GetTPage(TPAGE_DEPTH_4BIT, TPAGE_ABR_ADD, 0x2C0, 0x100) & 0xFFFF);
+    GFX_ADD_DRAW_MODE(GetTPage(TPAGE_DEPTH_4BIT, TPAGE_ABR_ADD, 0x2C0, 0x100) & HALF_MASK);
     Camera_SetMatrix(&camera);
     drawn     = 1;
     billboard = SCENE_BILLBOARDS;
@@ -891,7 +891,7 @@ MATCH static void func_801F9B68(void) {
     SELF(Actor)->vel.z -= 1048576;
     func_801F9F8C(&SELF(Actor)->pos, 0x20, 8, 0);
     if (SELF(Actor)->pos.y.fixed == 0x360000) {
-        func_80196070();
+        Actor_Clear();
     }
 }
 
@@ -914,7 +914,7 @@ MATCH static void func_801F9C58(void) {
     SELF(Actor)->vel.z -= 2097152;
     func_801F9F8C(&SELF(Actor)->pos, 0x20, 8, 0);
     if (SELF(Actor)->pos.x.fixed == 0xF0000) {
-        func_80196070();
+        Actor_Clear();
     }
 }
 
@@ -936,7 +936,7 @@ MATCH static void func_801F9D30(void) {
     SELF(Actor)->vel.z -= 2097152;
     func_801F9F8C(&SELF(Actor)->pos, 0x20, 8, 4);
     if (SELF(Actor)->pos.y.fixed > 0x18FFFF) {
-        func_80196070();
+        Actor_Clear();
     }
 }
 
@@ -1003,7 +1003,7 @@ MATCH static void func_801F9F8C(WorldPos* pos, s32 unused, s16 jitter, s32 layer
     s32      depth;
     s32      root;
 
-    SetDrawMode(GFX_CURSOR(DR_MODE), 0, 0, GetTPage(TPAGE_DEPTH_4BIT, TPAGE_ABR_HALF, 0x3C0, 0x100) & 0xFFFF, NULL);
+    SetDrawMode(GFX_CURSOR(DR_MODE), 0, 0, GetTPage(TPAGE_DEPTH_4BIT, TPAGE_ABR_HALF, 0x3C0, 0x100) & HALF_MASK, NULL);
     {
         Coord cell_x = {pos->x.fixed};
         Coord cell_y = {pos->y.fixed};
@@ -1063,7 +1063,7 @@ MATCH static void Scene_RunFrame(void) {
 }
 
 /* func_801FA2D0 */
-MATCH static void Scene_ModeStart(void) {
+MATCH void Scene_ModeStart(void) {
     D_80144EC8[0]    = 0;
     g_ScriptVarsWord = 0;
     D_80146872       = 1;
@@ -1087,7 +1087,7 @@ MATCH static void Party_RebuildAllStats(void) {
 
 /* starts the scene events of the area and cell the party enters */
 /* func_801FA3E4 */
-MATCH static void Scene_ModeEnterArea(void) {
+MATCH void Scene_ModeEnterArea(void) {
     u8  i;
     u8  slot;
     u8* flags;
@@ -1116,7 +1116,7 @@ MATCH static void Scene_ModeEnterArea(void) {
         g_ScratchPad.cells.bytes[0] = slot;
         g_AreaCameraAngle.vx        = -0x23C;
         if (slot != GAME_NONE) {
-            g_SpawnedActors[slot].header.flags                          = 1;
+            g_SpawnedActors[slot].header.flags                          = ACTOR_FLAG_IN_USE;
             g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type           = 0x13;
             g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.x = -0x302;
             g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.y = g_AreaCameraAngle.vy;
@@ -1214,7 +1214,7 @@ MATCH static void Scene_ModeEnterArea(void) {
 }
 
 /* func_801FAB5C */
-MATCH static void Scene_ModeRun(void) {
+MATCH void Scene_ModeRun(void) {
     SYS_DISPATCH_BYTE(g_SceneStateHandlers, g_ScenarioState.state_04);
 }
 
@@ -1303,11 +1303,11 @@ MATCH static void Scene_Mode1Run(void) {
             }
             SND_SeqStop(g_SelectionSepSlots[g_SndBGMId * 4], g_SelectionSequences[g_SndBGMId * 4]);
             character                                     = &D_80181B17;
-            g_Characters[*character].character_id         = 7;
+            g_Characters[*character].character_id         = CHAR_ID_RYU_ADULT;
             g_Characters[*character].base.surprise_chance = 0x37;
             g_Characters[*character].base.evasion         = 8;
             g_Characters[*character].base.accuracy        = 0x64;
-            g_Characters[D_80181B18].character_id         = 8;
+            g_Characters[D_80181B18].character_id         = CHAR_ID_NINA_ADULT;
             g_Characters[D_80181B18].base.evasion         = 0xC;
             Scene_RunScenario(0);
             Game_RequestAreaChange(AREA_ID_DAUNA_MINE_GARR, TO_COORD(101), TO_COORD(8), FACING_UP);
@@ -1396,3 +1396,5 @@ MATCH static void Scene_Mode2Run(void) {
             break;
     }
 }
+
+Callback g_SceneFrameHandlers[3] = {Scene_ModeStart, Scene_ModeEnterArea, Scene_ModeRun};

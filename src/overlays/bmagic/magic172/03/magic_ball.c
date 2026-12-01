@@ -31,14 +31,14 @@ MATCH static void BMagic_MagicBallInit(void) {
     SELF(PartyMember)->pos.z      = g_BattleEffectBattler->pos.z;
     SELF(PartyMember)->param.tick = 0;
     SELF(PartyMember)->header.mode += 1;
-    first_slot                               = Battle_AllocEffect(1, BMAGIC_EFFECT_MAGIC_BALL) & BYTE_MASK;
+    first_slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, BMAGIC_EFFECT_MAGIC_BALL) & BYTE_MASK;
     work                                     = SELF(PartyMember);
     g_BattleEffects[first_slot].header.mode  = 0;
     g_BattleEffects[first_slot].target.party = work;
     SELF(PartyMember)->param.tick += 1;
     i = 0;
     do {
-        slot                               = Battle_AllocEffect(1, BMAGIC_EFFECT_MAGIC_BALL);
+        slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, BMAGIC_EFFECT_MAGIC_BALL);
         target                             = SELF(PartyMember);
         g_BattleEffects[slot].header.mode  = 1;
         g_BattleEffects[slot].pick.variant = first_slot;
@@ -444,3 +444,6 @@ MATCH static void BMagic_MagicBallDrawTrail(void) {
         GFX_AddPrim(BMAGIC_LAYER_OVER_BATTLERS, sizeof(POLY_G3));
     }
 }
+
+Callback g_BMagicMagicBallCoreStepHandlers[5]  = {BMagic_MagicBallCorePlace, BMagic_MagicBallCoreFly, BMagic_MagicBallCoreBurst, BMagic_MagicBallCoreFade, Effect_TickOnTimerZero};
+Callback g_BMagicMagicBallTrailStepHandlers[3] = {BMagic_MagicBallTrailPlace, BMagic_MagicBallTrailFly, Effect_TickOnTimerNegative};

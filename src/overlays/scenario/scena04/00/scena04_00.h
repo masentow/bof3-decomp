@@ -105,7 +105,6 @@ extern u8  D_80144F5F;
 /* kept: the four script-variable bytes as one word; the byte view makes a store reload the area id, and the g_ScriptVarsWord global of game/script.h shifts the image. */
 #define g_ScriptVarsWord (*(s32*)&g_ScriptVars)
 
-extern u8  D_80143F1D;
 /* The spawned-actor row fields Scene_MomoTowerHandOver stamps: the flag byte, the type byte, the camera angle and the layer, one record each 0x74 bytes apart. */
 extern u8  D_80143FC8[];
 extern u8  D_80143FCD[];
@@ -125,7 +124,6 @@ extern s16 D_801492DC;
 /* D_801FA180 */
 extern s32      D_801FA1A4[];
 extern s32      D_801FA1C4[];
-void            func_80196070(void);
 /* func_801F75BC */
 void            Scene_BoxDrawLines(u8 weight, u8 shade);
 extern Callback D_801FA1E4[];
@@ -143,5 +141,24 @@ extern ScenePathPoint D_801FA240[];
 
 /* func_801F7CF0 */
 void Scene_ParticleDraw(SceneParticle* particle);
+
+void Scene_ModeRun(void);
+void Scene_MomoTowerHandOver(void);
+void func_801F8160(void);
+
+void Scene_ClearActor_801F7A64(void);
+void Scene_PathSpawnParticles(void);
+void func_801F77EC(void);
+s32  Scene_CheckNever(void);
+void Scene_DispatchActor(Actor* entity);
+s32  Scene_DispatchByPosition(s32 x, s32 y);
+void Scene_RunFrame(void);
+s8   Scene_Scenario4TestStepTrigger(s32 x, s32 y);
+void func_801F7AC8(void);
+void func_801F7B00(void);
+void func_801F7BC0(void);
+void Scene_Mode1Run(void);
+void Scene_Mode2Run(void);
+void Scene_ModeIdle(void);
 
 #endif

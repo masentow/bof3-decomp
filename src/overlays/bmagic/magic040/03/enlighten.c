@@ -25,12 +25,12 @@ MATCH static void BMagic_EnlightenStart(void) {
     WorldPos_Copy(&work->pos, &battler->pos);
     work->param.tick = 0;
     SELF(PartyMember)->header.mode++;
-    slot                               = Battle_AllocEffect(1, 60);
+    slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 60);
     task                               = SELF(PartyMember);
     g_BattleEffects[slot].header.mode  = 0;
     g_BattleEffects[slot].target.party = task;
     SELF(PartyMember)->param.tick++;
-    slot                               = Battle_AllocEffect(1, 60);
+    slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 60);
     owner                              = SELF(PartyMember);
     g_BattleEffects[slot].header.mode  = 1;
     g_BattleEffects[slot].target.party = owner;
@@ -54,7 +54,7 @@ MATCH static void BMagic_EnlightenApply(void) {
         return;
     }
     if ((Battle_CanTarget(3, g_Battle.target_selector) & BYTE_MASK) != 0) {
-        slot                               = Battle_AllocEffect(1, 72);
+        slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 72);
         work                               = SELF(PartyMember);
         g_BattleEffects[slot].pick.work    = 3;
         g_BattleEffects[slot].arg.count    = 1;
@@ -62,7 +62,7 @@ MATCH static void BMagic_EnlightenApply(void) {
         g_BattleEffects[slot].target.party = work;
         SELF(PartyMember)->param.tick += 1;
     } else {
-        slot                               = Battle_AllocEffect(1, 72);
+        slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 72);
         work                               = SELF(PartyMember);
         g_BattleEffects[slot].pick.work    = 8;
         g_BattleEffects[slot].arg.count    = 1;
@@ -94,7 +94,7 @@ MATCH static void BMagic_EnlightenRaysRun(void) {
 }
 
 /* func_801EF074 */
-MATCH static void BMagic_EnlightenRaysPlace(void) {
+MATCH void BMagic_EnlightenRaysPlace(void) {
     SELF(PartyMember)->facing      = BATTLE_ACTIVE_WORK->facing;
     SELF(PartyMember)->pos.x.fixed = BATTLE_ACTIVE_WORK->pos.x.fixed;
     SELF(PartyMember)->pos.y.fixed = BATTLE_ACTIVE_WORK->pos.y.fixed;
@@ -110,7 +110,7 @@ MATCH static void BMagic_EnlightenRaysPlace(void) {
 #include "overlays/bmagic/shared/Effect_CountUpAndStepAt32.h"
 
 /* func_801EF1D0 */
-MATCH static void Effect_CountDownTimer(void) {
+MATCH void Effect_CountDownTimer(void) {
     BMagic_CountDownEffectTimer(1);
 }
 
@@ -227,3 +227,5 @@ MATCH static void BMagic_DrawShrinkingRing(void) {
     tpage = getTPage(TPAGE_DEPTH_4BIT, TPAGE_ABR_HALF, 320, 256);
     GFX_AddDitheredDrawMode(BMAGIC_LAYER_OVER_BATTLERS, tpage);
 }
+
+StepHandlers4 D_801EEC10 = {{BMagic_EnlightenRaysPlace, Effect_CountUpTimersAndStep, Effect_CountUpAndStepAt32, Effect_CountDownTimer}};

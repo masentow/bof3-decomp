@@ -67,7 +67,7 @@ extern u8            g_SaveCardPortLabelSecond[];
 /* The overlay's step and sub-step handler pools; the tables are views into one callback run, selected by the shared menu step bytes. */
 /* D_801D86E0 */
 extern Callback      g_MenuBateStepHandlers[MENU_BATE_STEP_COUNT];
-extern s8            D_801D86F0;
+extern s8            D_801D86F0[];
 extern u8            g_MenuLabelAgility[];
 extern u8            D_801D8B18[];
 extern u8            D_801D8B20[];
@@ -146,7 +146,6 @@ void UI_ListDrawAbilityRow(s16 x, s16 y, u8 shade, u8 element, volatile Ability*
 void Menu_DrawPanelFrame(s16 x, s16 y, s32 width, s32 height);
 
 void func_801D2304(s32 x, s32 y);
-void func_801AE3F0(u16 x, u16 y, u16 width, u16 height, s32 frame_flags, u8 palette);
 
 /* The stat, empty and blank cell formats. */
 extern char D_801D0C04[];
@@ -158,5 +157,17 @@ extern char D_801D0C24[];
 extern char D_801D0C2C[];
 extern u8   D_801D8780[];
 extern u8   D_801D8EE0[];
+
+void Menu_BateEquipChooseItem(void);
+void Menu_RunBateStep2Sub0(void);
+void Menu_RunBateStep2Sub1(void);
+void Menu_RunBateStep2Sub2(void);
+void Menu_StartFadeIn(void);
+void func_801D0EE4(void);
+void func_801D0F70(void);
+void func_801D1044(void);
+void Menu_BateStatsCount(void);
+void Menu_BateStatsEnd(void);
+void Menu_RunBateStep3Sub0(void);
 
 #endif

@@ -49,4 +49,16 @@ void Area_LiftBeamDraw(s32 mode, s32 value);
 
 extern SceneTrigger D_801F615C[];
 
+void Area_LiftBeamArm(void);
+void Area_LiftBeamHold(void);
+void Area_LiftBeamOpen(void);
+void Area_LiftBeamWaitFlag(void);
+void Area_LiftBeamPause(void);
+void Area_LiftBeamStart(void);
+void Area_LiftBeamSweep(void);
+
+extern u8* D_801F52BC[];
+extern u8  D_801F52D4[];
+extern u8* D_801F54B4[];
+extern u8  D_801F5504[];
 #endif

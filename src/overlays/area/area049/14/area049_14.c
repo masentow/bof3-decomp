@@ -60,7 +60,7 @@ MATCH void func_801F2DCC(void) {
     if (g_PartySize != 0) {
         do {
             one         = 1;
-            index       = i & 0xFF;
+            index       = i & BYTE_MASK;
             record      = &g_Game.members[index];
             g_GameState = record;
             SELF_SET(record);
@@ -96,9 +96,9 @@ MATCH void func_801F2DCC(void) {
                 goto next_record;
             }
             if (SELF(PartyMember)->arg.count == 0) {
-                func_801C2538();
+                Area_SetWalkVelocity();
                 if (index == 0) {
-                    func_801C2710();
+                    Area_ScrollUpdateWalk();
                 }
             } else {
                 type = D_801F5C08[bounds * 6 + 4];
@@ -113,13 +113,13 @@ MATCH void func_801F2DCC(void) {
                     SELF(PartyMember)->arg.count = 8 - SELF(PartyMember)->arg.count;
                 }
             }
-            func_801B0DFC();
+            Actor_MovementUpdate();
             SELF(PartyMember)->arg.count--;
             Script_AnimStepLoop();
             g_GameFlags |= 0x2000;
         next_record:
             i++;
-        } while ((u32)(i & 0xFF) < g_PartySize);
+        } while ((u32)(i & BYTE_MASK) < g_PartySize);
     }
 
     if (g_GameStateIndex == GAME_REQUEST_AREA_CHANGE) {
@@ -182,13 +182,13 @@ MATCH static void Area_SetCellCodes(void) {
 }
 
 MATCH static void func_801F33A0(void) {
-    if (g_PartyFieldOrder[1] == 4) {
+    if (g_PartyFieldOrder[1] == CHAR_ID_REI) {
         g_ScriptVars[1] = 1;
     }
 }
 
 MATCH static void func_801F33C4(void) {
-    if (g_PartyFieldOrder[2] == 4) {
+    if (g_PartyFieldOrder[2] == CHAR_ID_REI) {
         g_ScriptVars[2] = 1;
     }
 }
@@ -199,25 +199,25 @@ MATCH static void func_801F33C4(void) {
 
 #include "overlays/area/shared/Area_ResetCameraOffsetY.h"
 
-/* Area_ProbePartySlot0Type4 */
-/* Area_ProbePartySlot0Type4 */
+/* Area_ClaimPartySlot0Type4 */
+/* Area_ClaimPartySlot0Type4 */
 /* func_801F3454 */
-MATCH static void Area_ProbePartySlot0Type4(void) {
-    Area_ProbeParty(0, D_801F398C, 4);
+MATCH static void Area_ClaimPartySlot0Type4(void) {
+    Area_ClaimPartyActor(0, D_801F398C, 4);
 }
 
-/* Area_ProbePartySlot1Type4 */
-/* Area_ProbePartySlot1Type4 */
+/* Area_ClaimPartySlot1Type4 */
+/* Area_ClaimPartySlot1Type4 */
 /* func_801F34D4 */
-MATCH static void Area_ProbePartySlot1Type4(void) {
-    Area_ProbeParty(1, D_801F398C, 4);
+MATCH static void Area_ClaimPartySlot1Type4(void) {
+    Area_ClaimPartyActor(1, D_801F398C, 4);
 }
 
-/* Area_ProbePartySlot2Type4 */
-/* Area_ProbePartySlot2Type4 */
+/* Area_ClaimPartySlot2Type4 */
+/* Area_ClaimPartySlot2Type4 */
 /* func_801F3554 */
-MATCH static void Area_ProbePartySlot2Type4(void) {
-    Area_ProbeParty(2, D_801F398C, 4);
+MATCH static void Area_ClaimPartySlot2Type4(void) {
+    Area_ClaimPartyActor(2, D_801F398C, 4);
 }
 
 /* func_801F35D4 */
@@ -232,7 +232,7 @@ MATCH static void Area_SpawnSparksForMomo(void) {
     s32           actor_index;
 
     if (g_Game.members[0].chr.character_id == CHAR_ID_MOMO) {
-        actor_index = func_8019601C() & BYTE_MASK;
+        actor_index = Actor_FindFreeSpawned() & BYTE_MASK;
         if (actor_index != GAME_NONE) {
             actor_slot               = &g_SpawnedActors[actor_index];
             actor_slot->header.flags = ACTOR_FLAG_IN_USE;
@@ -265,11 +265,11 @@ MATCH static void Area_ResetCameraOffsetY_801F3750(void) {
     AREA_RESET_CAMERA_OFFSET_Y();
 }
 
-/* Area_ProbePartySlot2Type3 */
-/* Area_ProbePartySlot2Type3 */
+/* Area_ClaimPartySlot2Type3 */
+/* Area_ClaimPartySlot2Type3 */
 /* func_801F376C */
-MATCH static void Area_ProbePartySlot2Type3(void) {
-    Area_ProbeParty(2, D_801F398C, 3);
+MATCH static void Area_ClaimPartySlot2Type3(void) {
+    Area_ClaimPartyActor(2, D_801F398C, 3);
 }
 
 /* func_801F37EC */

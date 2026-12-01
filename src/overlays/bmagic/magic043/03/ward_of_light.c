@@ -17,7 +17,7 @@ MATCH void BMagic_WardOfLightTask(void) {
     BMAGIC_RUN_EFFECT_SLOTS(BMAGIC_EFFECT_SLOTS, BMagic_DispatchEffectMode);
 }
 
-MATCH static void func_801EED30(void) {
+MATCH void func_801EED30(void) {
     PartyMember* actor;
     PartyMember* work;
     u16*         src;
@@ -53,7 +53,7 @@ MATCH static void func_801EED30(void) {
     SND_SEQueueSelection(EMI_SE_ID(SND_BANK_COMMON, 0x00));
 }
 
-MATCH static void func_801EEEF0(void) {
+MATCH void func_801EEEF0(void) {
     PartyMember* battler;
     u8           frames_left;
 
@@ -69,7 +69,7 @@ MATCH static void func_801EEEF0(void) {
 }
 
 /* func_801EEF98 */
-MATCH static void BMagic_WardOfLightBrighten(void) {
+MATCH void BMagic_WardOfLightBrighten(void) {
     u8 count;
 
     g_PaletteFades[SELF(PartyMember)->timer].offset.r += 2;
@@ -84,7 +84,7 @@ MATCH static void BMagic_WardOfLightBrighten(void) {
 }
 
 /* func_801EF0B4 */
-MATCH static void BMagic_WardOfLightFade(void) {
+MATCH void BMagic_WardOfLightFade(void) {
     u8*          selector;
     u8           slot;
     PartyMember* work;
@@ -104,7 +104,7 @@ MATCH static void BMagic_WardOfLightFade(void) {
         Battle_FadePoisonedBattler(*selector);
         if (g_Battle.action_id == ABILITY_WARDOFLIGHT) {
             if (Battle_CanTarget(1, *selector) & BYTE_MASK) {
-                slot                               = Battle_AllocEffect(1, 72);
+                slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 72);
                 work                               = SELF(PartyMember);
                 g_BattleEffects[slot].pick.work    = 0;
                 g_BattleEffects[slot].arg.count    = 1;
@@ -112,7 +112,7 @@ MATCH static void BMagic_WardOfLightFade(void) {
                 g_BattleEffects[slot].target.party = work;
                 SELF(PartyMember)->param.tick += 1;
             } else {
-                slot                               = Battle_AllocEffect(1, 72);
+                slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 72);
                 work                               = SELF(PartyMember);
                 g_BattleEffects[slot].pick.work    = 8;
                 g_BattleEffects[slot].arg.count    = 1;
@@ -135,12 +135,12 @@ MATCH static void BMagic_WardOfLightFade(void) {
 #include "overlays/bmagic/shared/BMagic_DispatchEffectMode.h"
 
 /* func_801EF3A4 */
-MATCH static void BMagic_WardOfLightMoteRun(void) {
+MATCH void BMagic_WardOfLightMoteRun(void) {
     BMAGIC_DISPATCH_AND_DRAW_IN_OWN_MATRIX(D_801EFC8C, BMagic_WardOfLightMotePushMatrix, BMagic_WardOfLightMoteDraw);
 }
 
 /* func_801EF42C */
-MATCH static void BMagic_WardOfLightMoteLaunch(void) {
+MATCH void BMagic_WardOfLightMoteLaunch(void) {
     u8 count;
 
     count                        = SELF(PartyMember)->arg.count - 1;
@@ -164,7 +164,7 @@ MATCH static void BMagic_WardOfLightMoteLaunch(void) {
 }
 
 /* func_801EF55C */
-MATCH static void BMagic_WardOfLightMoteGrow(void) {
+MATCH void BMagic_WardOfLightMoteGrow(void) {
     SELF(PartyMember)->pos.x.fixed += SELF(PartyMember)->work[0];
     SELF(PartyMember)->pos.y.fixed += SELF(PartyMember)->work[1];
     SELF(PartyMember)->arg.count += 1;
@@ -175,7 +175,7 @@ MATCH static void BMagic_WardOfLightMoteGrow(void) {
 }
 
 /* func_801EF5E0 */
-MATCH static void BMagic_WardOfLightMoteFly(void) {
+MATCH void BMagic_WardOfLightMoteFly(void) {
     PartyMember* member;
     u8           count;
 
@@ -189,7 +189,7 @@ MATCH static void BMagic_WardOfLightMoteFly(void) {
     }
 }
 
-MATCH static void func_801EF64C(void) {
+MATCH void func_801EF64C(void) {
     SELF(PartyMember)->pos.x.fixed += SELF(PartyMember)->work[0];
     SELF(PartyMember)->pos.y.fixed += SELF(PartyMember)->work[1];
     SELF(PartyMember)->arg.count += 1;
@@ -224,7 +224,7 @@ MATCH static void BMagic_WardOfLightMoteDraw(void) {
     Area_CellAddPrim(SELF(PartyMember)->pos.x.fixed, SELF(PartyMember)->pos.y.fixed, 0, sizeof(DR_MODE));
     g_ScratchPad.cells.halves[0] = SELF(PartyMember)->arg.count * 8;
     g_ScratchPad.cells.halves[1] = SELF(PartyMember)->arg.count * 12;
-    if (g_Battle.action_id == 0x2B) {
+    if (g_Battle.action_id == ABILITY_WARDOFLIGHT) {
         g_ScratchPad.cells.halves[3] = (RANDOM_MASK(7) + 4) * SELF(PartyMember)->timer;
         g_ScratchPad.cells.halves[4] = (RANDOM_MASK(7) + 4) * SELF(PartyMember)->timer;
         g_ScratchPad.cells.halves[5] = (RANDOM_MASK(7) + 4) * SELF(PartyMember)->timer;
@@ -267,3 +267,5 @@ MATCH static void BMagic_WardOfLightMoteDraw(void) {
 /* func_801EFC24 */
 
 #include "overlays/bmagic/shared/BMagic_AllocEffect.h"
+
+StepHandlers5 g_BMagicWardOfLightStepHandlers = {{func_801EED30, func_801EEEF0, BMagic_WardOfLightBrighten, BMagic_WardOfLightFade, Effect_MarkDamagedOnZeroTick}};

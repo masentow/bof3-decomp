@@ -280,7 +280,7 @@ extern StepHandlers3   g_BattleCommandGridIconStepHandlers;
 /* D_800969E4 */
 extern ModeHandlers5   g_BattleChoicePanelModeHandlers;
 /* D_800969F8 */
-extern StepHandlers3   g_BattleApPanelStepHandlers;
+extern StepHandlers3   g_BattleAPPanelStepHandlers;
 extern volatile u8     D_80096A04[4];
 /* D_80096A08 */
 extern StepHandlers3   g_BattleChoiceBoxesStepHandlers;
@@ -294,7 +294,8 @@ extern StepHandlers3   g_BattleCommandListStepHandlers;
 /* D_80096A40 */
 extern StepHandlers3   g_BattleCommandGridStepHandlers;
 extern char            D_80096A54[];
-extern Callback        func_800B43B8[];
+/* D_800B43B8 */
+extern Callback        g_BattleAttackCommandStepHandlers[7];
 /* D_800B43D4 */
 extern Callback        g_BattleAbilityCommandStepHandlers[17];
 extern Callback        g_BattleExamineStepHandlers[4];
@@ -308,13 +309,16 @@ extern Callback        g_BattleItemTargetSideModeHandlers[4];
 extern Callback        g_BattleEquipChoiceModeHandlers[4];
 /* D_800B448C */
 extern Callback        g_BattleEquipItemModeHandlers[5];
-extern Callback        D_800B44A0[];
+/* D_800B44A0 */
+void                   Effect_ShakeScreen(void);
+extern Callback        g_BattleEquipCommandModeHandlers[4];
 extern u8              D_800B44B0[];
 extern u8              D_800B44B8[];
 /* D_800B44C8 */
 extern Callback        g_BattleEscapeCommandStepHandlers[3];
 extern Callback        D_800B44D4[4];
-extern Callback        D_800B44E4[];
+/* D_800B44E4 */
+extern Callback        g_BattleEscapeScrollModeHandlers[3];
 /* D_800B46E4 */
 extern u8*             D_800B470C[4];
 /* D_800B471C */
@@ -349,7 +353,7 @@ extern Callback        g_BattleGeneGridStepHandlers[5];
 /* D_800B4D14 */
 extern Callback        g_BattleGeneRightListStepHandlers[7];
 /* D_800B4D30 */
-extern Callback        g_BattleGeneStep6Handlers[];
+extern Callback        g_BattleGeneStep6Handlers[7];
 extern u8              D_800B4D7C[18][14];
 extern u8              D_800B4E78[5][5];
 /* D_800B4E94 */
@@ -357,8 +361,10 @@ extern u8              s_BattleAffinityLevelBonus[5];
 extern u8              D_800B4E99[5];
 extern u8              D_800B4E9E[5];
 extern DragonFormStats g_DragonFormStats[21];
-extern u8              D_800B5008[21][8];
-extern u16             D_800B51E8[4][2];
+/* D_800B5008 */
+extern u8              g_BattleFormAbilityIds[21][8];
+/* D_800B51E8 */
+extern u16             g_BattleEnemyPanelOrigins[4][2];
 
 extern u8          D_800B70AC[];
 extern PartyMember s_BattleBattlerTemplates[BATTLE_PARTY_CHARACTERS_COUNT];
@@ -366,7 +372,7 @@ extern PartyMember s_BattleBattlerTemplates[BATTLE_PARTY_CHARACTERS_COUNT];
 extern Callback    g_BattleJumpAttackStepHandlers[7];
 extern Callback    D_800B50CC[2];
 /* D_800B50D4 */
-extern Callback    g_BattleUpdateAfterimageHandlers[];
+extern Callback    g_BattleUpdateAfterimageHandlers[2];
 extern u8          D_800B50DC[];
 extern u8          D_800B50E4[];
 extern u16         D_800B50EC[][7];
@@ -381,7 +387,8 @@ extern u8 g_BattleBossModule[];
 extern BattleSelection       g_BattleSelections[];
 extern BattleSelectionAction D_800B65FC[];
 extern u8                    D_800B6BF0[4];
-extern Callback              D_800B6BF4[];
+/* D_800B6BF4 */
+extern Callback              g_BattleEffectActorModeHandlers[4];
 /* D_800B6C04 */
 extern u8                    g_BattlePanelUV[];
 /* D_800B6C28 */
@@ -431,7 +438,7 @@ extern Callback              g_BattleAbilityListPanelStepHandlers[3];
 /* D_800B6E40 */
 extern Callback              g_BattleEquipComparePanelStepHandlers[4];
 /* D_800B6E50 */
-extern Callback              g_BattleEquipChoicePanelHandlers[];
+extern Callback              g_BattleEquipChoicePanelHandlers[4];
 extern char*                 D_800B6EC4[];
 extern char*                 D_800B6ED4;
 
@@ -1032,13 +1039,13 @@ void        Battle_CommandGridIconUpdate(void);
 void        Battle_EndEffect_800ADF9C(void);
 void        func_800AE9C4(u8 texture_index);
 /* func_800B01F0 */
-void        Battle_RunApPanelStep(void);
+void        Battle_RunAPPanelStep(void);
 /* func_800B0250 */
-void        Battle_ApPanelOpen(void);
+void        Battle_APPanelOpen(void);
 /* func_800B0398 */
-void        Battle_ApPanelSlideIn(void);
+void        Battle_APPanelSlideIn(void);
 /* func_800B0410 */
-void        Battle_ApPanelSlideOut(void);
+void        Battle_APPanelSlideOut(void);
 /* func_800B09CC */
 void        Battle_RunChoiceBoxesStep(void);
 /* func_800B0A2C */
@@ -1140,7 +1147,7 @@ extern u8   g_BattleUIStep_nv;
 extern u8   D_80145F20[];
 
 /* Store half the calculated damage and queue its animation. */
-static inline void BattleApplyHalfDamage(s32 anim) {
+static inline void Battle_ApplyHalfDamageAnim(s32 anim) {
     s32 half;
 
     half                              = Battle_CalcDamage(g_Battle.active_battler, g_Battle.target, BATTLE_ELEMENT_FROM_WEAPON) / 2;
@@ -1153,14 +1160,14 @@ static inline void BattleApplyHalfDamage(s32 anim) {
 /* Fill the 3x3 slot grid from the queued-slot allocator, then raise the panel.
  * The trailing values differ per member, so each member writes them; the loop
  * is the shared helper. */
-static inline void BattleFillEffectGrid(s32 type) {
+static inline void Battle_FillEffectGrid(s32 type) {
     s32 offset;
     s32 slot;
     s32 row;
 
     for (row = 0; (u32)(row & BYTE_MASK) < 3U; row++) {
         for (slot = 0; (u32)(slot & BYTE_MASK) < 3U; slot++) {
-            offset                          = Battle_AllocEffect(0, type) & BYTE_MASK;
+            offset                          = Battle_AllocEffect(BATTLE_EFFECT_MODE_BATTLER, type) & BYTE_MASK;
             g_BattleEffects[offset].timer   = slot;
             g_BattleEffects[offset].arg.row = row;
         }
@@ -1169,7 +1176,7 @@ static inline void BattleFillEffectGrid(s32 type) {
 
 /* Report whether the status byte at offset differs from the masked compare
  * value, for the first three battlers. */
-static inline s32 BattleCompareStatusByte(s32 battler_index, s32 compare_value, s32 offset) {
+static inline s32 Battle_CompareStatusByte(s32 battler_index, s32 compare_value, s32 offset) {
     volatile u8* entry;
     s32          result;
 
@@ -1195,7 +1202,7 @@ static inline void Battle_DispatchEffect(StepHandlers3* table) {
 
 /* Reset the three selection bytes once the lock at -0x7A8D is clear, then run
  * the selection update. */
-static inline void BattleResetSelectionState(void) {
+static inline void Battle_ResetSelectionState(void) {
     volatile u8* battle_selection_state;
     volatile u8* battle_selection_lock;
 
@@ -1217,15 +1224,15 @@ static inline void BattleResetSelectionState(void) {
  * u16 load widened to the signed /5 dividend emits a redundant `andi 0xFFFF`
  * zero-extend the original bytes do not have.
  */
-static inline u8 BattleRollHitChance(u8 selection_type, s16 (*hit_rate)(s32, s32)) {
+static inline u8 Battle_RollHitForSelection(u8 selection_type, s16 (*hit_rate)(s32, s32)) {
     s32 rate;
     s32 threshold;
-    s32 rollSeed;
+    s32 roll_seed;
     s16 temp;
     u8  ret;
 
-    rollSeed  = *(u16*)&D_801EC312;
-    threshold = (rollSeed / 5) + BATTLE_HIT_THRESHOLD_BASE;
+    roll_seed = *(u16*)&D_801EC312;
+    threshold = (roll_seed / 5) + BATTLE_HIT_THRESHOLD_BASE;
     if (threshold >= BATTLE_HIT_THRESHOLD_MAX + 1) {
         threshold = BATTLE_HIT_THRESHOLD_MAX;
     }
@@ -1243,7 +1250,7 @@ static inline u8 BattleRollHitChance(u8 selection_type, s16 (*hit_rate)(s32, s32
 
 /* Write the selected battler's action result from the selection value that the
  * mode selects, clamped at zero. */
-static inline void BattleSelectionDelta(s32 mode) {
+static inline void Battle_SelectionDelta(s32 mode) {
     /* FAKE: retail keeps the cell address in $s0 across both selection calls;
      * without the pin GCC rematerialises it after each call and the function
      * measured 0xC short. */
@@ -1266,7 +1273,7 @@ static inline void BattleSelectionDelta(s32 mode) {
 
 /* Set the selection flag on the chosen battler or mark the pending record,
  * then run the panel update. */
-static inline void BattleSetSelectionFlag(u32 flag) {
+static inline void Battle_SetSelectionFlag(u32 flag) {
     u32         mode;
     BattleTurn* record;
     u8          one;

@@ -13,7 +13,7 @@ MATCH void BMagic_UpdateRottenBreath(void) {
 }
 
 /* func_801EED44 */
-MATCH static void BMagic_RottenBreathStart(void) {
+MATCH void BMagic_RottenBreathStart(void) {
     PartyMember*  actor;
     PartyMember*  work;
     BattleEffect* effect;
@@ -49,7 +49,7 @@ MATCH static void BMagic_RottenBreathStart(void) {
 }
 
 /* func_801EEE74 */
-MATCH static void BMagic_RottenBreathWaitScript(void) {
+MATCH void BMagic_RottenBreathWaitScript(void) {
     PartyMember* saved;
 
     saved  = SELF(PartyMember);
@@ -61,12 +61,12 @@ MATCH static void BMagic_RottenBreathWaitScript(void) {
 }
 
 /* func_801EEEDC */
-MATCH static void BMagic_RottenBreathCloudSpawn(void) {
+MATCH void BMagic_RottenBreathCloudSpawn(void) {
     PartyMember* published;
     PartyMember* saved;
     u8           index;
 
-    index                               = Battle_AllocEffect(1, 66);
+    index                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 66);
     published                           = SELF(PartyMember);
     g_BattleEffects[index].header.mode  = 0;
     saved                               = SELF(PartyMember);
@@ -79,7 +79,7 @@ MATCH static void BMagic_RottenBreathCloudSpawn(void) {
 }
 
 /* func_801EEF88 */
-MATCH static void BMagic_RottenBreathEnd(void) {
+MATCH void BMagic_RottenBreathEnd(void) {
     PartyMember* saved_work;
 
     saved_work = SELF(PartyMember);
@@ -106,7 +106,7 @@ MATCH static void BMagic_RottenBreathCloudRun(void) {
 }
 
 /* func_801EF0B8 */
-MATCH static void BMagic_RottenBreathCloudStart(void) {
+MATCH void BMagic_RottenBreathCloudStart(void) {
     u32          slot;
     u8           effect_index;
     PartyMember* task;
@@ -114,7 +114,7 @@ MATCH static void BMagic_RottenBreathCloudStart(void) {
     SELF(PartyMember)->pos.x.fixed             = g_BattleEffectBattler->pos.x.fixed + TO_COORD(2);
     SELF(PartyMember)->pos.y.fixed             = g_BattleEffectBattler->pos.y.fixed;
     COORD_INT(SELF(PartyMember)->pos.z)        = COORD_INT(g_BattleEffectBattler->pos.z);
-    slot                                       = Battle_AllocEffect(1, 66);
+    slot                                       = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 66);
     effect_index                               = slot & BYTE_MASK;
     task                                       = SELF(PartyMember);
     g_BattleEffects[effect_index].header.mode  = 1;
@@ -127,7 +127,7 @@ MATCH static void BMagic_RottenBreathCloudStart(void) {
 }
 
 /* func_801EF18C */
-MATCH static void BMagic_RottenBreathCloudSpawnMotes(void) {
+MATCH void BMagic_RottenBreathCloudSpawnMotes(void) {
     u8 slot;
     u8 tick;
 
@@ -172,7 +172,7 @@ MATCH void BMagic_RottenBreathMoteRun(void) {
 }
 
 /* func_801EF39C */
-MATCH static void BMagic_RottenBreathMoteStart(void) {
+MATCH void BMagic_RottenBreathMoteStart(void) {
     u8 effect_slot;
 
     SELF(PartyMember)->pos.x.fixed      = g_BattleEffectBattler->pos.x.fixed + TO_COORD(1) / 8;
@@ -185,7 +185,7 @@ MATCH static void BMagic_RottenBreathMoteStart(void) {
 }
 
 /* func_801EF44C */
-MATCH static void BMagic_RottenBreathMoteSwirl(void) {
+MATCH void BMagic_RottenBreathMoteSwirl(void) {
     s32 angle;
     s32 phase;
     u8  count;
@@ -207,7 +207,7 @@ MATCH static void BMagic_RottenBreathMoteSwirl(void) {
 }
 
 /* func_801EF57C */
-MATCH static void BMagic_RottenBreathMoteFly(void) {
+MATCH void BMagic_RottenBreathMoteFly(void) {
     u8 timer;
     func_800AF2B4((BattleRange*)&g_BattleEffects[g_BattleEffectBattler->timer], 3);
     Battle_ProjectRange();
@@ -220,7 +220,7 @@ MATCH static void BMagic_RottenBreathMoteFly(void) {
 }
 
 /* func_801EF614 */
-MATCH static void BMagic_RottenBreathMoteEnd(void) {
+MATCH void BMagic_RottenBreathMoteEnd(void) {
     Battle_ProjectRange();
     BMagic_RottenBreathMoteDraw();
     BATTLE_ACTIVE_WORK->param.tick -= 1;
@@ -267,3 +267,8 @@ MATCH static void BMagic_RottenBreathMoteDraw(void) {
 /* func_801EFA20 */
 
 #include "overlays/bmagic/shared/BMagic_AllocEffect.h"
+
+StepHandlers4 g_BMagicRottenBreathStepHandlers = {{BMagic_RottenBreathStart, BMagic_RottenBreathWaitScript, BMagic_RottenBreathCloudSpawn, BMagic_RottenBreathEnd}};
+StepHandlers3 D_801EEC14                       = {{BMagic_RottenBreathCloudStart, BMagic_RottenBreathCloudSpawnMotes, Effect_TickOnZeroTick}};
+
+StepHandlers4 g_BMagicRottenBreathMoteStepHandlers = {{BMagic_RottenBreathMoteStart, BMagic_RottenBreathMoteSwirl, BMagic_RottenBreathMoteFly, BMagic_RottenBreathMoteEnd}};

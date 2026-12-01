@@ -15,7 +15,7 @@ MATCH static void Scene_ManorCourtyardPart1Run(void) {
             break;
         case 2:
             if (g_ScriptVars[0] == 8) {
-                D_80146258 |= 6;
+                g_GameFlags |= 6;
                 Game_ClearScriptActive();
                 g_ScriptVars[1] = 0;
                 g_ScriptVars[2] = 0;
@@ -35,7 +35,7 @@ MATCH static void Scene_ManorCourtyardPart1Run(void) {
                 SCENARIO_RETURN_TO_START();
                 SYS_SetFlag(g_SceneFlags, 5);
                 SYS_SetFlag(g_SceneFlags, 6);
-                D_80146258 ^= 0xB0;
+                g_GameFlags ^= 0xB0;
                 Game_RequestAreaChange(AREA_ID_MCNEIL_MANOR_COURTYARD, TO_COORD(0x31), TO_COORD(0x4B), AREA_ENTRY_MAP_LOADING | FACING_DOWN);
             }
             break;
@@ -52,7 +52,7 @@ MATCH static void Scene_ManorCourtyardPart1Run(void) {
                 g_ScenarioState.step     = 0;
                 SYS_SetFlag(g_SceneFlags, 5);
                 SYS_SetFlag(g_SceneFlags, 6);
-                D_80146258 ^= 0xB0;
+                g_GameFlags ^= 0xB0;
                 Game_RequestAreaChange(AREA_ID_MCNEIL_MANOR_COURTYARD, TO_COORD(0x31), TO_COORD(0x4B), AREA_ENTRY_MAP_LOADING | FACING_DOWN);
             }
             break;
@@ -61,10 +61,10 @@ MATCH static void Scene_ManorCourtyardPart1Run(void) {
                 g_ScriptVars[2] = 0;
                 SCENARIO_RETURN_TO_START();
                 if (g_Game.party_size == 3) {
-                    D_80146258 ^= 0x80;
+                    g_GameFlags ^= 0x80;
                     Game_RequestAreaChange(AREA_ID_MCNEIL_MANOR_COURTYARD, TO_COORD(0x31), TO_COORD(0x4B), AREA_ENTRY_MAP_LOADING | FACING_DOWN);
                 } else {
-                    D_80146258 ^= 0x80;
+                    g_GameFlags ^= 0x80;
                     Game_RequestAreaChange(AREA_ID_MCNEIL_MANOR_COURTYARD, TO_COORD(0x31), TO_COORD(0x4B), 0x8B);
                 }
             }
@@ -123,7 +123,7 @@ MATCH static void Scene_ManorCourtyardPart1Run(void) {
     }
 }
 
-#include "overlays/area/shared/Actor_SeedPartySlot.h"
+#include "shared/Actor_SeedPartySlot.h"
 
 /* func_801F8068 */
 MATCH static void Scene_ModeIdle_801F8068(void) {
@@ -184,7 +184,7 @@ MATCH static void Scene_ManorCourtyardPart3Run(void) {
     }
 }
 
-#include "overlays/area/shared/Actor_SeedPartySlot.h"
+#include "shared/Actor_SeedPartySlot.h"
 
 /* func_801F8264 */
 MATCH static void Scene_ManorCourtyardPart4Run(void) {

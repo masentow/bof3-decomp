@@ -17,11 +17,11 @@ MATCH static void BMagic_MyollnirStart(void) {
     SELF(PartyMember)->pos.z.fixed = actor->pos.z.fixed;
     GFX_PaletteFreeFadeTarget(actor);
     SELF(PartyMember)->timer           = GFX_PaletteAllocFade(actor, 0, 0, 0, 1);
-    slot                               = Battle_AllocEffect(1, 12) & BYTE_MASK;
+    slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 12) & BYTE_MASK;
     g_BattleEffects[slot].target.party = SELF(PartyMember);
     g_BattleEffects[slot].header.mode  = 0;
     for (i = 0; i < 4; i++) {
-        slot                               = Battle_AllocEffect(1, 12) & BYTE_MASK;
+        slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 12) & BYTE_MASK;
         work                               = SELF(PartyMember);
         g_BattleEffects[slot].sub.work     = i;
         g_BattleEffects[slot].header.mode  = 1;
@@ -29,7 +29,7 @@ MATCH static void BMagic_MyollnirStart(void) {
         g_BattleEffects[slot].target.party = work;
     }
     for (i = 0; i < 4; i++) {
-        slot                               = Battle_AllocEffect(1, 12) & BYTE_MASK;
+        slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 12) & BYTE_MASK;
         g_BattleEffects[slot].target.party = SELF(PartyMember);
         g_BattleEffects[slot].sub.work     = i;
         g_BattleEffects[slot].header.mode  = 2;
@@ -106,7 +106,7 @@ MATCH static void BMagic_MyollnirBoltStart(void) {
 
 /* func_801EF374 */
 MATCH static void BMagic_MyollnirGrowHold(void) {
-    BattleEffectTimerStep();
+    BMagic_EffectTimerStep();
 }
 
 #include "overlays/bmagic/shared/Effect_Wait.h"
@@ -177,12 +177,12 @@ MATCH static void BMagic_MyollnirOrbStart(void) {
 
 /* func_801EF654 */
 MATCH static void BMagic_MyollnirOrbWait(void) {
-    BattleEffectTimerStep();
+    BMagic_EffectTimerStep();
 }
 
 /* func_801EF6C4 */
 MATCH static void BMagic_MyollnirOrbCircle(void) {
-    MagicOrbitProjectionStep(0x28);
+    BMagic_OrbitProjectionStep(0x28);
 }
 
 MATCH static void func_801EF7D8(void) {
@@ -387,7 +387,7 @@ MATCH static void BMagic_MyollnirRingGrow(void) {
 
 /* func_801F0200 */
 MATCH static void BMagic_MyollnirRingCircle(void) {
-    MagicOrbitProjectionStep(0x10);
+    BMagic_OrbitProjectionStep(0x10);
 }
 
 MATCH static void func_801F0314(void) {
@@ -456,3 +456,7 @@ MATCH static void BMagic_MyollnirDrawFlash(void) {
         Area_CellAddPrim(SELF(PartyMember)->pos.x.fixed, SELF(PartyMember)->pos.y.fixed, 2, sizeof(POLY_G3));
     } while (i < 8);
 }
+
+Callback g_BMagicMyollnirBoltHandlers[4] = {BMagic_MyollnirBoltStart, BMagic_MyollnirGrowHold, Effect_Wait, func_801EF44C};
+Callback g_BMagicMyollnirOrbHandlers[4]  = {BMagic_MyollnirOrbStart, BMagic_MyollnirOrbWait, BMagic_MyollnirOrbCircle, func_801EF7D8};
+Callback g_BMagicMyollnirRingHandlers[4] = {BMagic_MyollnirRingStart, BMagic_MyollnirRingGrow, BMagic_MyollnirRingCircle, func_801F0314};

@@ -14,7 +14,7 @@ MATCH static void BMagic_FocusStart(void) {
     SELF(PartyMember)->pick.variant = BMagic_FocusPickVariant();
     SELF(PartyMember)->param.tick   = 0;
     SELF(PartyMember)->header.mode += 1;
-    slot = Battle_AllocEffect(1, 59);
+    slot = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 59);
     {
         PartyMember* work;
 
@@ -27,7 +27,7 @@ MATCH static void BMagic_FocusStart(void) {
     for (i = 0; i < 8; i++) {
         PartyMember* work;
 
-        slot                               = Battle_AllocEffect(1, 59);
+        slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 59);
         work                               = SELF(PartyMember);
         g_BattleEffects[slot].header.mode  = 1;
         g_BattleEffects[slot].target.party = work;
@@ -80,7 +80,7 @@ MATCH void BMagic_FocusAuraRun(void) {
     }
 }
 
-MATCH static void func_801EF070(void) {
+MATCH void func_801EF070(void) {
     PartyMember* src;
 
     src                            = (PartyMember*)g_BattleEffectBattler;
@@ -93,7 +93,7 @@ MATCH static void func_801EF070(void) {
 }
 
 /* func_801EF0D4 */
-MATCH static void BMagic_FocusAuraGrow(void) {
+MATCH void BMagic_FocusAuraGrow(void) {
     u8 timer;
 
     timer                        = SELF(PartyMember)->arg.count + 2;
@@ -105,7 +105,7 @@ MATCH static void BMagic_FocusAuraGrow(void) {
 }
 
 /* func_801EF134 */
-MATCH static void BMagic_FocusAuraSwell(void) {
+MATCH void BMagic_FocusAuraSwell(void) {
     u8            timer_next;
     PartyMember** selected;
 
@@ -121,7 +121,7 @@ MATCH static void BMagic_FocusAuraSwell(void) {
 }
 
 /* func_801EF1F4 */
-MATCH static void BMagic_FocusAuraBrighten(void) {
+MATCH void BMagic_FocusAuraBrighten(void) {
     SELF(PartyMember)->arg.count += 1;
     g_PaletteFades[SELF(PartyMember)->param.tick].offset.r += 2;
     g_PaletteFades[SELF(PartyMember)->param.tick].offset.g += 2;
@@ -132,7 +132,7 @@ MATCH static void BMagic_FocusAuraBrighten(void) {
 }
 
 /* Counts the effect counter up and fades the palette row the effect claimed down to zero, then steps. */
-MATCH static void func_801EF320(void) {
+MATCH void func_801EF320(void) {
     SELF(PartyMember)->arg.count += 1;
     g_PaletteFades[SELF(PartyMember)->param.tick].offset.r -= 2;
     g_PaletteFades[SELF(PartyMember)->param.tick].offset.g -= 2;
@@ -143,7 +143,7 @@ MATCH static void func_801EF320(void) {
 }
 
 /* func_801EF44C */
-MATCH static void BMagic_FocusAuraEnd(void) {
+MATCH void BMagic_FocusAuraEnd(void) {
     u8 timer_next;
 
     SELF(PartyMember)->arg.count += 1;
@@ -170,7 +170,7 @@ MATCH void BMagic_FocusMoteRun(void) {
 }
 
 /* func_801EF584 */
-MATCH static void BMagic_FocusMoteStart(void) {
+MATCH void BMagic_FocusMoteStart(void) {
     PartyMember* work;
     s16*         angle_cell;
     u8           count;
@@ -192,13 +192,13 @@ MATCH static void BMagic_FocusMoteStart(void) {
 }
 
 /* func_801EF690 */
-MATCH static void BMagic_FocusMoteGrow(void) {
+MATCH void BMagic_FocusMoteGrow(void) {
     u8 timer;
 
     BMAGIC_STEP_TIMER(arg.count, 16, 128);
 }
 
-MATCH static void Effect_CountDownTimer(void) {
+MATCH void Effect_CountDownTimer(void) {
     BMagic_CountDownEffectTimer(8);
 }
 
@@ -334,3 +334,6 @@ MATCH static void BMagic_FocusAuraDrawDisc(void) {
     tpage = getTPage(TPAGE_DEPTH_4BIT, TPAGE_ABR_HALF, 320, 256);
     GFX_ADD_DITHERED_DRAW_MODE(BMAGIC_LAYER_BEHIND_BATTLERS, tpage);
 }
+
+StepHandlers6 g_BMagicFocusAuraStepHandlers = {{func_801EF070, BMagic_FocusAuraGrow, BMagic_FocusAuraSwell, BMagic_FocusAuraBrighten, func_801EF320, BMagic_FocusAuraEnd}};
+StepHandlers3 g_BMagicFocusMoteStepHandlers = {{BMagic_FocusMoteStart, BMagic_FocusMoteGrow, Effect_CountDownTimer}};

@@ -239,7 +239,7 @@ MATCH static void Scene_RunActorMode(void) {
     SYS_DISPATCH_TASK(g_SceneActorModeHandlers, 1, g_Self);
 }
 
-MATCH static void func_801F77EC(void) {
+MATCH void func_801F77EC(void) {
     ScenePath* work;
     u8         i;
 
@@ -264,7 +264,7 @@ MATCH static void func_801F77EC(void) {
 
 /* Every 16 ticks, spawn a particle from the path origin toward each path point; then follow the focus and leave on the last tick. */
 /* func_801F78F4 */
-MATCH static void Scene_PathSpawnParticles(void) {
+MATCH void Scene_PathSpawnParticles(void) {
     /* FAKE: retail reserves 16 bytes of unused stack. */
     FAKE_STACK_PADS(u8, 16);
     ScenePath*     work;
@@ -297,7 +297,7 @@ MATCH static void Scene_PathSpawnParticles(void) {
 }
 
 /* func_801F7A64 */
-MATCH static void Scene_ClearActor_801F7A64(void) {
+MATCH void Scene_ClearActor_801F7A64(void) {
     Actor_Clear();
 }
 
@@ -306,7 +306,7 @@ MATCH static void Scene_RunActorMode_801F7A84(void) {
     SYS_DISPATCH_TASK(D_801FA1E4, 1, g_Self);
 }
 
-MATCH static void func_801F7AC8(void) {
+MATCH void func_801F7AC8(void) {
     Actor* work;
 
     Scene_ParticlesClear();
@@ -314,7 +314,7 @@ MATCH static void func_801F7AC8(void) {
     work->header.mode += 1;
 }
 
-MATCH static void func_801F7B00(void) {
+MATCH void func_801F7B00(void) {
     /* FAKE: unused frame, 16 bytes; `particle` and `shade` also stay uninitialized when the frame count skips the spawn, as in retail. */
     FAKE_STACK_PADS(u8, 16);
     SceneParticle* particle;
@@ -343,7 +343,7 @@ MATCH static void func_801F7B00(void) {
     }
 }
 
-MATCH static void func_801F7BC0(void) {
+MATCH void func_801F7BC0(void) {
     SceneParticle* particle;
     u8             i;
     s32            angle;
@@ -374,7 +374,7 @@ MATCH static void func_801F7CA8(void) {
     Scene_ParticlesDrawAll();
     SELF(Actor)->vel.x = SELF(Actor)->vel.x - 1;
     if (SELF(Actor)->vel.x == 0) {
-        func_80196070();
+        Actor_Clear();
     }
 }
 
@@ -522,18 +522,18 @@ MATCH static void func_801F8034(s32 x, s32 y, s32 depth, s32 size, u32 tag) {
 }
 
 /* func_801F8124 */
-MATCH static void Scene_RunFrame(void) {
+MATCH void Scene_RunFrame(void) {
     SYS_DISPATCH_BYTE(g_SceneFrameHandlers, D_80146872);
 }
 
-MATCH static void func_801F8160(void) {
+MATCH void func_801F8160(void) {
     D_80146872 = 1;
     D_80144EA8 = 0;
 }
 
 /* Momo Tower First Floor: run the scene hand-over for area 0x28, then the area 0x2A, 0x30, 0x36 and 0x41 tail. */
 /* func_801F817C */
-MATCH static void Scene_MomoTowerHandOver(void) {
+MATCH void Scene_MomoTowerHandOver(void) {
     u8  index;
     u8* slot;
     u8* pad_flag;
@@ -587,7 +587,7 @@ MATCH static void Scene_MomoTowerHandOver(void) {
             g_ScriptVarsWord = 0;
             if (SYS_TestFlag(g_SceneFlags, 6) == 0) {
                 SYS_SetFlag(g_SceneFlags, 6);
-                D_80143F1D = 5;
+                g_GameRequestType = 5;
                 Scene_SetupParty(3);
             }
             if (SYS_TestFlag(g_SceneFlags, 7) == 0) {
@@ -633,17 +633,17 @@ MATCH static void Scene_MomoTowerHandOver(void) {
 }
 
 /* func_801F863C */
-MATCH static void Scene_ModeRun(void) {
+MATCH void Scene_ModeRun(void) {
     SYS_DISPATCH_BYTE(g_SceneStateHandlers, g_ScenarioState.state_04);
 }
 
 /* func_801F8678 */
-MATCH static void Scene_ModeIdle(void) {
+MATCH void Scene_ModeIdle(void) {
 }
 
 /* Runs one step of the scena04 scenario script, picked by g_ScenarioState.step. */
 /* func_801F8680 */
-MATCH static void Scene_Mode1Run(void) {
+MATCH void Scene_Mode1Run(void) {
     u8 slot;
 
     switch (g_ScenarioState.step) {
@@ -760,7 +760,7 @@ MATCH static void Scene_Mode1Run(void) {
             }
             break;
         case 11:
-            if (g_SysThreads[2].state != 0) {
+            if (WINDOW_EFFECT_BUSY()) {
                 break;
             }
             g_ScenarioState.timer_06 = 0x3C;
@@ -797,10 +797,10 @@ MATCH static void Scene_Mode1Run(void) {
             }
             break;
         case 15:
-            if (g_SysThreads[2].state != 0) {
+            if (WINDOW_EFFECT_BUSY()) {
                 break;
             }
-            func_801C16B8();
+            Char_RebuildPartyStats();
             SND_StartDecrescendo(0, 1, BGM_CUE_LEVEL_DEFAULT, 0x10);
             SND_XAStartStream(0, 1);
             g_AreaScrollTargetX = TO_COORD(0xAC);
@@ -945,3 +945,17 @@ MATCH static void Scene_Mode1Run(void) {
             break;
     }
 }
+
+Callback g_SceneEntityDispatch[6] = {func_801F6D44, func_801F6DD4, func_801F6EA4, func_801F6F2C, func_801F6FF8, Scene_ClearActor};
+
+Callback g_SceneActorModeHandlers[3] = {func_801F77EC, Scene_PathSpawnParticles, Scene_ClearActor_801F7A64};
+
+s32 D_801FA1A4[16] = {65536, -65536, 0, 0, 65536, -65536, 65536, -65536, 0, 0, 65536, -65536, 65536, 65536, -65536, -65536};
+
+Callback D_801FA1E4[8] = {func_801F7AC8, func_801F7B00, func_801F7BC0, Scene_RunFrame, Scene_DispatchActor, Scene_Scenario4TestStepTrigger, Scene_CheckNever, Scene_DispatchByPosition};
+
+Callback g_SceneFrameHandlers[3] = {func_801F8160, Scene_MomoTowerHandOver, Scene_ModeRun};
+
+Callback g_SceneStateHandlers[3] = {Scene_ModeIdle, Scene_Mode1Run, Scene_Mode2Run};
+
+s8 D_801FA21C[8] = {0, 1, 0, -1, 0, 1, 0, -1};

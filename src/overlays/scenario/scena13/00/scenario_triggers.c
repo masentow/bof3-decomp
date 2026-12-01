@@ -4,7 +4,7 @@
 static void GFX_PaletteCopyCapped(u32);
 
 /* func_801FA844 */
-MATCH static void Scene_Mode7Run(void) {
+MATCH void Scene_Mode7Run(void) {
     u8 slot;
 
     switch (g_ScenarioState.step) {
@@ -226,7 +226,7 @@ MATCH static void Scene_ShowCaption(s32 message, u8 frames) {
         limit   = g_ScratchPad.cells.halves[0];
         elapsed = limit;
         if (elapsed < 0x20) {
-            GFX_PaletteCopyCapped(limit & 0xFF);
+            GFX_PaletteCopyCapped(limit & BYTE_MASK);
         } else if (elapsed == 0x20) {
             Scene_RestorePalette();
         } else if (*cell - 0x20 < elapsed) {
@@ -252,7 +252,7 @@ MATCH static void Scene_RestorePalette(void) {
 }
 
 /* func_801FB1B4 */
-MATCH static void Scene_Mode8Run(void) {
+MATCH void Scene_Mode8Run(void) {
     u8* progress;
 
     switch (g_ScenarioState.step) {
@@ -337,7 +337,7 @@ MATCH static void func_801FB414(void) {
 }
 
 /* func_801FB464 */
-MATCH static s8 Scene_Scenario13TestStepTrigger(s32 x, s32 y) {
+MATCH s8 Scene_Scenario13TestStepTrigger(s32 x, s32 y) {
     if (g_GameAreaId == AREA_ID_STEEL_BEACH_FREIGHTER && g_GameCellType == 1 && SYS_TestFlag(g_SceneFlags, 14) == 0 && x == TO_COORD(66) + COORD_HALF && (u32)(FIX_INT(y) - 58) < 2U) {
         Game_SetScriptActive();
         g_ScenarioState.state_04 = 4;
@@ -345,7 +345,7 @@ MATCH static s8 Scene_Scenario13TestStepTrigger(s32 x, s32 y) {
         return 1;
     }
     if (g_GameAreaId == AREA_ID_RELAY_POINT_A_PORTAL && g_GameCellType == 4 && SYS_TestFlag(g_SceneFlags, 15) == 0 && (u32)(FIX_INT(x) - 54) < 3U && (u32)(FIX_INT(y) - 50) < 4U &&
-        g_Game.members[0].facing != 0 && (u32)(g_Game.members[0].facing - 6) >= 2U) {
+        g_Game.members[0].facing != FACING_UP_LEFT && (u32)(g_Game.members[0].facing - 6) >= 2U) {
         Game_SetScriptActive();
         g_ScenarioState.state_04 = 4;
         g_ScenarioState.step     = 0;
@@ -410,7 +410,7 @@ MATCH static s8 Scene_Scenario13TestStepTrigger(s32 x, s32 y) {
         }
     }
     if (g_GameAreaId == AREA_ID_COLONY_OUTSIDE && SYS_TestFlag(g_SceneEventFlags, 45) != 0 && SYS_TestFlag(g_SceneFlags, 11) == 0 && (u32)(FIX_INT(x) - 10) < 2U && (u32)(FIX_INT(y) - 98) < 3U &&
-        (g_Game.members[0].facing == 0 || (u32)(g_Game.members[0].facing - 6) < 2U)) {
+        (g_Game.members[0].facing == FACING_UP_LEFT || (u32)(g_Game.members[0].facing - 6) < 2U)) {
         g_ScriptVars[0] = 0;
         Scene_SetupParty(9);
         g_ScenarioState.state_04 = 3;
@@ -433,7 +433,7 @@ MATCH static s8 Scene_Scenario13TestStepTrigger(s32 x, s32 y) {
 }
 
 /* func_801FBA34 */
-MATCH static s8 Scene_Scenario13TestArriveTrigger(s32 x, s32 y) {
+MATCH s8 Scene_Scenario13TestArriveTrigger(s32 x, s32 y) {
     if (g_GameAreaId == AREA_ID_DRAGNIER_SURFACE && g_GameCellType == 0 && SYS_TestFlag(g_SceneFlags, 0x1C) != 0 && SYS_TestFlag(g_SceneFlags, 0x1D) == 0 && FIX_INT(x) == 0x2E &&
         (u32)(FIX_INT(y) - 0x1F) < 4U) {
         Game_SetScriptActive();
@@ -462,7 +462,7 @@ MATCH static s8 Scene_Scenario13TestArriveTrigger(s32 x, s32 y) {
 }
 
 MATCH static void Scene_JoinPartyRyuAdultPecoMomo(void) {
-    EMI_PartyLoadArchives(CHAR_ID_RYU_ADULT, CHAR_ID_MOMO, CHAR_ID_PECO, 0);
+    EMI_PartyLoadArchives(CHAR_ID_RYU_ADULT, CHAR_ID_MOMO, CHAR_ID_PECO, EMI_FAMILY_PL);
     g_Game.party_size = 0;
     Party_MemberJoin(CHAR_ID_RYU_ADULT);
     Party_MemberJoin(CHAR_ID_PECO);
@@ -473,14 +473,14 @@ MATCH static void Scene_JoinPartyRyuAdultPecoMomo(void) {
 MATCH static void Party_SaveAndReplaceWithRyuReiNina(void) {
     u8 slot;
 
-    for (slot = 0; slot < 3; slot++) {
+    for (slot = 0; slot < PARTY_SLOT_COUNT; slot++) {
         D_80144908[slot] = g_PartyFieldOrder[slot];
         D_8014490B[slot] = g_PartyBattleOrder[slot];
     }
     for (slot = 0; slot < 3; slot++) {
         Party_MemberRemove(D_80144908[slot]);
     }
-    EMI_PartyLoadArchives(CHAR_ID_RYU_ADULT, CHAR_ID_REI, CHAR_ID_NINA_ADULT, 0);
+    EMI_PartyLoadArchives(CHAR_ID_RYU_ADULT, CHAR_ID_REI, CHAR_ID_NINA_ADULT, EMI_FAMILY_PL);
     g_Game.party_size = 0;
     Party_MemberJoin(CHAR_ID_RYU_ADULT);
     Party_LoadPalettes();
@@ -488,7 +488,7 @@ MATCH static void Party_SaveAndReplaceWithRyuReiNina(void) {
 
 /* func_801FBC88 */
 MATCH static void Scene_LoadPartyRyuAdult(void) {
-    EMI_PartyLoadArchives(CHAR_ID_RYU_ADULT, CHAR_ID_MOMO, CHAR_ID_NINA_ADULT, 0U);
+    EMI_PartyLoadArchives(CHAR_ID_RYU_ADULT, CHAR_ID_MOMO, CHAR_ID_NINA_ADULT, EMI_FAMILY_PL);
     g_Game.party_size = 0;
     Party_MemberJoin(CHAR_ID_RYU_ADULT);
 }
@@ -501,7 +501,7 @@ MATCH static void Party_RestoreSavedParty(void) {
     for (slot = 0; slot < 3; slot++) {
         ids[slot] = D_80144908[slot];
     }
-    EMI_PartyLoadArchives(ids[0], ids[1], ids[2], 0);
+    EMI_PartyLoadArchives(ids[0], ids[1], ids[2], EMI_FAMILY_PL);
     g_Game.party_size = 0;
     Party_MemberJoin(ids[0]);
     Party_MemberJoin(ids[1]);
@@ -520,13 +520,13 @@ MATCH static void Party_ReplaceWithRyuReiGarr(void) {
     u8 ids[3];
     u8 slot;
 
-    for (slot = 0; slot < 3; slot++) {
+    for (slot = 0; slot < PARTY_SLOT_COUNT; slot++) {
         ids[slot] = g_Game.members[slot].chr.character_id;
     }
     for (slot = 0; slot < 3; slot++) {
         Party_MemberRemove(ids[slot]);
     }
-    EMI_PartyLoadArchives(CHAR_ID_RYU_ADULT, CHAR_ID_REI, CHAR_ID_GARR, 0);
+    EMI_PartyLoadArchives(CHAR_ID_RYU_ADULT, CHAR_ID_REI, CHAR_ID_GARR, EMI_FAMILY_PL);
     g_Game.party_size = 0;
     Party_MemberJoin(CHAR_ID_RYU_ADULT);
     Party_LoadPalettes();

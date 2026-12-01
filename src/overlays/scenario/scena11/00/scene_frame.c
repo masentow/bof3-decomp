@@ -9,7 +9,7 @@ MATCH static void func_801F70BC(void) {
     g_AreaCameraRefreshCount = 2;
 }
 
-MATCH static s32 func_801F7104(void) {
+MATCH s32 func_801F7104(void) {
     s32 mode;
 
     D_801481F8.x             = 0;
@@ -24,7 +24,7 @@ MATCH static s32 func_801F7104(void) {
     return mode;
 }
 
-MATCH static void func_801F7178(void) {
+MATCH void func_801F7178(void) {
     u16 angle;
     s16 scroll;
 
@@ -40,7 +40,7 @@ MATCH static void func_801F7178(void) {
     }
 }
 
-MATCH static void func_801F7200(void) {
+MATCH void func_801F7200(void) {
     u16 angle;
     s16 scroll;
 
@@ -62,13 +62,13 @@ MATCH static void Scene_RunFrame(void) {
 }
 
 /* func_801F72C4 */
-MATCH static void Scene_ModeStart(void) {
+MATCH void Scene_ModeStart(void) {
     g_AreaDrawFlags = AREA_DRAW_ALL_FLAGS;
     D_80146872      = 1;
 }
 
 /* func_801F72E4 */
-MATCH static void Scene_ModeEnterArea(void) {
+MATCH void Scene_ModeEnterArea(void) {
     u8*           sub;
     u8            index;
     SpawnedActor* record;
@@ -91,44 +91,44 @@ MATCH static void Scene_ModeEnterArea(void) {
                 g_AreaDrawFlags          = 0;
                 g_ScenarioState.step     = 0;
                 g_ScenarioState.state_04 = 8;
-                switch (g_EmiLoadedCharacterIndex & 0x7F) {
+                switch (g_EmiLoadedCharacterIndex & EMI_LOADED_INDEX_MASK) {
                     case 7:
-                        func_801C1E3C(1);
-                        func_801C1E3C(0);
+                        Game_ScenarioDispatch(1);
+                        Game_ScenarioDispatch(0);
                         Scene_RunScenario(0);
                         break;
                     case 8:
-                        func_801C1E3C(1);
+                        Game_ScenarioDispatch(1);
                         Scene_RunScenario(1);
                         break;
                     case 9:
-                        func_801C1E3C(1);
-                        func_801C1E3C(2);
+                        Game_ScenarioDispatch(1);
+                        Game_ScenarioDispatch(2);
                         Scene_RunScenario(0);
                         break;
                     case 10:
-                        func_801C1E3C(1);
+                        Game_ScenarioDispatch(1);
                         Scene_RunScenario(2);
                         break;
                     case 13:
-                        func_801C1E3C(0);
+                        Game_ScenarioDispatch(0);
                         Scene_RunScenario(1);
                         break;
                     case 14:
-                        func_801C1E3C(0);
-                        func_801C1E3C(2);
+                        Game_ScenarioDispatch(0);
+                        Game_ScenarioDispatch(2);
                         Scene_RunScenario(0);
                         break;
                     case 15:
-                        func_801C1E3C(0);
+                        Game_ScenarioDispatch(0);
                         Scene_RunScenario(2);
                         break;
                     case 16:
-                        func_801C1E3C(2);
+                        Game_ScenarioDispatch(2);
                         Scene_RunScenario(1);
                         break;
                     case 18:
-                        func_801C1E3C(2);
+                        Game_ScenarioDispatch(2);
                         Scene_RunScenario(2);
                         break;
                 }
@@ -194,7 +194,7 @@ MATCH static void Scene_ModeEnterArea(void) {
             case 0:
                 break;
             case 1:
-                func_801C1E3C(3);
+                Game_ScenarioDispatch(3);
                 break;
             case 2:
                 Area_ScrollAdvance(0x200);
@@ -220,7 +220,7 @@ MATCH static void Scene_ModeEnterArea(void) {
                     break;
                 }
                 record               = g_SpawnedActors + index;
-                record->header.flags = 1;
+                record->header.flags = ACTOR_FLAG_IN_USE;
                 record->type         = 0x77;
                 record->header.mode  = 1;
                 break;
@@ -239,10 +239,20 @@ MATCH static void Scene_ModeEnterArea(void) {
 }
 
 /* func_801F7748 */
-MATCH static void Scene_ModeRun(void) {
+MATCH void Scene_ModeRun(void) {
     SYS_DISPATCH_BYTE(g_SceneStateHandlers, g_ScenarioState.state_04);
 }
 
 /* func_801F7784 */
-MATCH static void Scene_ModeIdle(void) {
+MATCH void Scene_ModeIdle(void) {
 }
+
+Callback g_SceneEntityTypeHandlers[3] = {func_801F7104, func_801F7178, func_801F7200};
+
+u8 D_801FAECC[16] = {0x00, 0x00, 0x02, 0x02, 0x02, 0x04, 0x04, 0x04, 0x05, 0x05, 0x05, 0x05, 0x05, 0x05, 0x05, 0x05};
+
+Callback g_Scenario11Handlers[5] = {Scene_RunFrame, Scene_DispatchActor, Scene_CheckNever, Scene_Scenario11TestArriveTrigger, Scene_Scenario11TestCellTrigger};
+
+Callback g_SceneFrameHandlers[3]  = {Scene_ModeStart, Scene_ModeEnterArea, Scene_ModeRun};
+Callback g_SceneStateHandlers[10] = {Scene_ModeIdle,          Scene_ZigBoatPart1Run, Scene_ZigBoatPart2Run, Scene_ShisuIngredientsRun, Scene_IngredientHuntRun, Scene_CafeRun, Scene_ParchPart1Run,
+                                     Scene_ModeIdle_801F917C, func_801F9184,         func_801FA3A4};

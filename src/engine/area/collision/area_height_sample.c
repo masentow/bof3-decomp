@@ -135,8 +135,8 @@ NON_MATCHING s32 Area_HeightGet(s32 x, s32 y, u8 mode) {
 
     bundle  = (u8*)MAP_BUNDLE_BASE;
     width   = *bundle;
-    whole_x = x >> 16;
-    whole_y = y >> 16;
+    whole_x = FIX_INT(x);
+    whole_y = FIX_INT(y);
     outside = (u32)whole_x >> 31;
     outside |= whole_x >= width;
     outside |= (u32)whole_y >> 31;
@@ -146,9 +146,9 @@ NON_MATCHING s32 Area_HeightGet(s32 x, s32 y, u8 mode) {
         return 0;
     }
     y &= ~0x7FFF;
-    row_start = (y >> 16) * width;
+    row_start = FIX_INT(y) * width;
     x &= ~0x7FFF;
-    column        = x >> 16;
+    column        = FIX_INT(x);
     column_offset = column * 4;
     row_cells     = row_start * 4 + (MAP_BUNDLE_BASE + 0x30);
     cell          = (u32*)(column_offset + row_cells);
@@ -198,17 +198,22 @@ NON_MATCHING s32 Area_HeightGet(s32 x, s32 y, u8 mode) {
     g_ScratchPad.cells.bytes[0] = 1;
     turn                        = mode;
     if (mode & 1) {
+        s32 drop;
+
         side = turn >> 1;
         top  = corner[side];
         if (corner[side] < corner[(side + 1) & 3]) {
             top = corner[(side + 1) & 3];
         }
-        diff = (s8)top - corner[(side + 2) & 3];
+        drop = (s8)top - corner[(side + 2) & 3];
+        return (s16)(ABS(drop) * 32);
     } else {
+        s32 drop;
+
         facing = turn >> 1;
-        diff   = corner[facing] - corner[(facing + 2) & 3];
+        drop   = corner[facing] - corner[(facing + 2) & 3];
+        return (s16)(ABS(drop) * 32);
     }
-    return (s16)(ABS(diff) * 32);
 }
 #else
 INCLUDE_ASM(Area_HeightGet);

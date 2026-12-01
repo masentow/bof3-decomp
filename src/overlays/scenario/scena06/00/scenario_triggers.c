@@ -2,25 +2,25 @@
 #include "scena06_00.h"
 
 MATCH void func_801FCD38(void) {
-    switch (g_EmiLoadedCharacterIndex & 0x7F) {
+    switch (g_EmiLoadedCharacterIndex & EMI_LOADED_INDEX_MASK) {
         case 0:
-            func_801C1E3C(3);
+            Game_ScenarioDispatch(3);
             Scene_RunScenario(1);
             break;
         case 2:
-            func_801C1E3C(4);
+            Game_ScenarioDispatch(4);
             Scene_RunScenario(1);
             break;
         case 3:
-            func_801C1E3C(3);
+            Game_ScenarioDispatch(3);
             Scene_RunScenario(2);
             break;
         case 4:
-            func_801C1E3C(5);
+            Game_ScenarioDispatch(5);
             Scene_RunScenario(3);
             break;
         case 6:
-            func_801C1E3C(4);
+            Game_ScenarioDispatch(4);
             Scene_RunScenario(2);
             break;
     }
@@ -203,20 +203,20 @@ MATCH s8 func_801FD34C(s32 entry, s8 dir_x, s8 dir_y, s16 vz_start, s16 vz_delta
 
 MATCH static s8 func_801FD3BC(Actor* entry, s8 dir_x, s8 dir_y, s16 vz_start, s16 vz_delta, u8 landing_script, u8 flags) {
     u8  size;
-    s32 absX;
-    s32 absY;
+    s32 abs_x;
+    s32 abs_y;
     u8  span;
 
     size = g_RouteSpeedScale[entry->work[1]];
     if (size == 0) {
         return 0;
     }
-    absY               = abs(dir_y);
+    abs_y              = abs(dir_y);
     SELF(Actor)->timer = 0;
-    span               = absY;
-    absX               = abs(dir_x);
-    if (absX >= absY) {
-        span = absX;
+    span               = abs_y;
+    abs_x              = abs(dir_x);
+    if (abs_x >= abs_y) {
+        span = abs_x;
     }
     if (span != 0) {
         SELF(Actor)->param.value = span - 1;
@@ -452,7 +452,7 @@ MATCH static s32 func_801FDEA4(void) {
 
 /* func_801FDFFC */
 MATCH static void Party_LoadAndJoinRyuYoungMomo(void) {
-    EMI_PartyLoadArchives(CHAR_ID_RYU_YOUNG, CHAR_ID_NINA_YOUNG, CHAR_ID_MOMO, 0U);
+    EMI_PartyLoadArchives(CHAR_ID_RYU_YOUNG, CHAR_ID_NINA_YOUNG, CHAR_ID_MOMO, EMI_FAMILY_PL);
     Party_BattlersBuild(PARTY_ORDER_FIELD);
     Party_MemberJoin(CHAR_ID_RYU_YOUNG);
     Party_MemberJoin(CHAR_ID_MOMO);
@@ -461,7 +461,7 @@ MATCH static void Party_LoadAndJoinRyuYoungMomo(void) {
 
 /* func_801FE048 */
 MATCH static void Party_LoadAndJoinMomo(void) {
-    EMI_PartyLoadArchives(CHAR_ID_RYU_YOUNG, CHAR_ID_NINA_YOUNG, CHAR_ID_MOMO, 0U);
+    EMI_PartyLoadArchives(CHAR_ID_RYU_YOUNG, CHAR_ID_NINA_YOUNG, CHAR_ID_MOMO, EMI_FAMILY_PL);
     Party_BattlersBuild(PARTY_ORDER_FIELD);
     Party_MemberJoin(CHAR_ID_MOMO);
     Party_LoadPalettes();
@@ -469,7 +469,7 @@ MATCH static void Party_LoadAndJoinMomo(void) {
 
 /* func_801FE08C */
 MATCH static void Party_LoadAndJoinNinaYoung(void) {
-    EMI_PartyLoadArchives(CHAR_ID_RYU_YOUNG, CHAR_ID_NINA_YOUNG, CHAR_ID_MOMO, 0U);
+    EMI_PartyLoadArchives(CHAR_ID_RYU_YOUNG, CHAR_ID_NINA_YOUNG, CHAR_ID_MOMO, EMI_FAMILY_PL);
     Party_BattlersBuild(PARTY_ORDER_FIELD);
     Party_MemberJoin(CHAR_ID_NINA_YOUNG);
     Party_LoadPalettes();
@@ -477,7 +477,7 @@ MATCH static void Party_LoadAndJoinNinaYoung(void) {
 
 /* func_801FE0D0 */
 MATCH static void Party_LoadAndJoinNinaYoungMomo(void) {
-    EMI_PartyLoadArchives(CHAR_ID_RYU_YOUNG, CHAR_ID_NINA_YOUNG, CHAR_ID_MOMO, 0U);
+    EMI_PartyLoadArchives(CHAR_ID_RYU_YOUNG, CHAR_ID_NINA_YOUNG, CHAR_ID_MOMO, EMI_FAMILY_PL);
     Party_BattlersBuild(PARTY_ORDER_FIELD);
     Party_MemberJoin(CHAR_ID_NINA_YOUNG);
     Party_MemberJoin(CHAR_ID_MOMO);
@@ -498,7 +498,7 @@ MATCH static void Party_JoinPeco(void) {
 
 /* func_801FE198 */
 MATCH static void Party_LoadAndJoinGarr(void) {
-    EMI_PartyLoadArchives(CHAR_ID_RYU_YOUNG, CHAR_ID_NINA_YOUNG, CHAR_ID_GARR, 0U);
+    EMI_PartyLoadArchives(CHAR_ID_RYU_YOUNG, CHAR_ID_NINA_YOUNG, CHAR_ID_GARR, EMI_FAMILY_PL);
     Party_BattlersBuild(PARTY_ORDER_FIELD);
     Party_MemberJoin(CHAR_ID_GARR);
 }
@@ -509,7 +509,7 @@ MATCH static void Scene_JoinNina_801FE1D4(void) {
 
 /* func_801FE210 */
 MATCH static void Party_LoadAndJoinNinaYoungGarr(void) {
-    EMI_PartyLoadArchives(CHAR_ID_RYU_YOUNG, CHAR_ID_NINA_YOUNG, CHAR_ID_GARR, 0U);
+    EMI_PartyLoadArchives(CHAR_ID_RYU_YOUNG, CHAR_ID_NINA_YOUNG, CHAR_ID_GARR, EMI_FAMILY_PL);
     Party_BattlersBuild(PARTY_ORDER_FIELD);
     Party_MemberJoin(CHAR_ID_NINA_YOUNG);
     Party_MemberJoin(CHAR_ID_GARR);

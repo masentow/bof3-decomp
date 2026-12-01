@@ -328,7 +328,6 @@ extern u16                 D_80146918[][ACTOR_SIZE / 2];
 extern u8                  D_8014691C[ENTITY_MAX][ACTOR_SIZE]; /* 0x8014691C */
 /* D_80147A58 */
 extern u16                 D_801481D8;
-extern u16                 D_801481E0;
 extern Vec3S32             D_801481E8; /* scene angle, 16.16 fixed point */
 extern Vec3S32             D_801481F8; /* per-frame step of D_801481E8 */
 extern s16                 D_8014820C; /* 0x8014820C */
@@ -1158,27 +1157,6 @@ void  func_801F8D70(void);
 void  func_801F95D4(void);
 void  func_801F986C(void);
 void  func_801F9DBC(void);
-
-static inline void GameRunMapLoadHandshake(void) {
-    SYS_ThreadWait(1U);
-    SYS_ThreadWait(1U);
-    g_EmiStreamFlags = 0x20;
-    EMI_ArchiveLoadFamily(g_EmiLoadedCharacterIndex & EMI_LOADED_INDEX_MASK, EMI_FAMILY_PL);
-    while (EMI_IsReady() == 0) {
-        SYS_ThreadWait(1U);
-    }
-    UI_ModeSet(UI_MODE_FAST_FADE_IN);
-    if (WINDOW_EFFECT_BUSY()) {
-        do {
-            Area_RunLoadingFrame();
-            SYS_ThreadWait(1U);
-        } while (WINDOW_EFFECT_BUSY());
-    }
-    g_GameEntryState    = GAME_MODE_FIELD;
-    g_GameEntrySubstate = 0;
-    g_GameStateIndex    = GAME_REQUEST_IDLE;
-    Area_RunFrame();
-}
 
 /* Adds step moves to the actor's move counter when bit 0 of g_EncounterSteps changed since the last actor update. */
 static inline s32 Game_AddStepByFlag(s32 step, Actor* actor, s32 value_b, u8 flag_bits) {

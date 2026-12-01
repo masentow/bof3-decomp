@@ -114,7 +114,7 @@ MATCH void func_801999F8(MenuPanelTask* task) {
             }
             flip8 = flip;
             shade = 1;
-            if (task->v.items.group != 4) {
+            if (task->v.items.group != ITEM_CATEGORY_VITAL) {
                 shade = *dest;
             }
             if (slot == task->flags || slot == task->v.items.cursor) {
@@ -137,7 +137,7 @@ MATCH void func_801999F8(MenuPanelTask* task) {
     value  = Game_ReadCommand(*slotp) & BYTE_MASK;
     offset = (value * 4) - 0x4E;
     UI_TextDraw((task->pos.vx - offset), (task->pos.vy + 0x7), -(task->v.items.dimmed != 0) & 7, MENU_LABEL_LENGTH, *slotp);
-    TEXT_Format(g_UITextFormatBuffer, D_80195858, Item_CountHeld(task->v.items.group) & BYTE_MASK, (task->v.items.group != 4) ? 0x80 : 0x20);
+    TEXT_Format(g_UITextFormatBuffer, D_80195858, Item_CountHeld(task->v.items.group) & BYTE_MASK, (task->v.items.group != ITEM_CATEGORY_VITAL) ? 0x80 : 0x20);
     UI_TextDrawGlyphString((task->pos.vx + 85), (task->pos.vy + 146), -(task->v.items.dimmed != 0) & 0x7, g_UITextFormatBuffer);
     UI_SpriteDrawRun(task->pos.vx, task->pos.vy, (task->u.list.tabs & 0x2) != 0 ? s_MenuLine1FlagRun : s_MenuLine1Run, UI_SPRITE_ALT_PAGE);
     UI_SpriteDrawRun(task->pos.vx, task->pos.vy, (task->u.list.tabs & 0x1) != 0 ? s_MenuLine2FlagRun : s_MenuLine2Run, UI_SPRITE_ALT_PAGE);
@@ -148,10 +148,10 @@ MATCH void func_801999F8(MenuPanelTask* task) {
         task->u.list.tabs = field - 0x10;
     }
     for (i = 0; i < 10; i++) {
-        UI_SpriteDraw((task->pos.vx + (i + 5) * 8), task->pos.vy, 1, UI_SPRITE_ALT_PAGE);
+        UI_SpriteDraw((task->pos.vx + (i + 5) * 8), task->pos.vy, UI_SPRITE_FRAME_TOP_EDGE, UI_SPRITE_ALT_PAGE);
     }
     for (i = 0; i < 15; i++) {
-        UI_SpriteDraw(task->pos.vx, (task->pos.vy + (i + 3) * 8), 4, UI_SPRITE_ALT_PAGE);
+        UI_SpriteDraw(task->pos.vx, (task->pos.vy + (i + 3) * 8), UI_SPRITE_FRAME_LEFT_EDGE, UI_SPRITE_ALT_PAGE);
     }
     UI_SpriteDraw((task->pos.vx + 144), (task->pos.vy + 24), 0x16, UI_SPRITE_ALT_PAGE);
     for (i = 0; i < 12; i++) {
@@ -167,5 +167,6 @@ MATCH void func_801999F8(MenuPanelTask* task) {
         UI_SpriteDraw((task->pos.vx + (i + 11) * 8), (task->pos.vy + 144), 0x1C, UI_SPRITE_ALT_PAGE);
     }
     UI_SpriteDraw((task->pos.vx + 136), (task->pos.vy + 144), 0x1D, UI_SPRITE_ALT_PAGE);
-    UI_ListDrawScrollbar(g_ItemCategoryIds[task->v.items.group], task->v.items.first, (task->pos.vx + 0x90), (task->pos.vy + 0x18), 9, (task->v.items.group != 4) ? 0x80 : 0x20, 0x74);
+    UI_ListDrawScrollbar(g_ItemCategoryIds[task->v.items.group], task->v.items.first, (task->pos.vx + 0x90), (task->pos.vy + 0x18), 9, (task->v.items.group != ITEM_CATEGORY_VITAL) ? 0x80 : 0x20,
+                         0x74);
 }

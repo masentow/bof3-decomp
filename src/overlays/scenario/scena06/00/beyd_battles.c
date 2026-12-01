@@ -2,7 +2,7 @@
 #include "scena06_00.h"
 
 /* func_801F9DF4 */
-MATCH static void Scene_BeydBattlesPart1Run(void) {
+MATCH void Scene_BeydBattlesPart1Run(void) {
     PartyMember member;
     u8          i;
     u8          j;
@@ -31,7 +31,7 @@ MATCH static void Scene_BeydBattlesPart1Run(void) {
             g_ScenarioState.step  = 1;
             break;
         case 1:
-            func_801BFE34(TO_COORD(25), TO_COORD(65), 25);
+            Game_BattleStartEncounter(TO_COORD(25), TO_COORD(65), 25);
             g_ScenarioState.step = 2;
             break;
         case 2:
@@ -63,7 +63,7 @@ MATCH static void Scene_BeydBattlesPart1Run(void) {
             if (g_ScriptVars[0] != 2) {
                 break;
             }
-            func_801BFE34(TO_COORD(25), TO_COORD(65), 26);
+            Game_BattleStartEncounter(TO_COORD(25), TO_COORD(65), 26);
             g_ScenarioState.step = 12;
             break;
         case 12:
@@ -194,7 +194,7 @@ MATCH static void Scene_BeydBattlesPart1Run(void) {
 }
 
 /* func_801FA3D0 */
-MATCH static void Scene_BeydBattlesPart2Run(void) {
+MATCH void Scene_BeydBattlesPart2Run(void) {
     switch (g_ScenarioState.step) {
         case 0:
             if (g_GameStateIndex != GAME_REQUEST_MESSAGE) {
@@ -306,7 +306,7 @@ MATCH static void Scene_BeydBattlesPart2Run(void) {
 }
 
 /* func_801FA760 */
-MATCH static void Scene_BeydBattlesPart3Run(void) {
+MATCH void Scene_BeydBattlesPart3Run(void) {
     switch (g_ScenarioState.step) {
         case 0:
             if (g_GameStateIndex != GAME_REQUEST_MESSAGE) {

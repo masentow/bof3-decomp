@@ -21,7 +21,7 @@ MATCH static void BMagic_DisembowelStart(void) {
     SELF(PartyMember)->header.mode += 1;
     Battle_SelectActiveBattlerScript(0xC, 2);
     for (i = 0; (u32)(i & BYTE_MASK) < 4; i++) {
-        index = Battle_AllocEffect(1, 46);
+        index = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 46);
         Effect_CopyActiveBattlerToSlot(index);
         g_BattleEffects[index & BYTE_MASK].target.party = SELF(PartyMember);
         g_BattleEffects[index & BYTE_MASK].header.mode  = 1;
@@ -31,7 +31,7 @@ MATCH static void BMagic_DisembowelStart(void) {
         g_BattleEffects[index & BYTE_MASK].arg.count    = (i ^ 3) + 1;
         g_BattleEffects[index & BYTE_MASK].param.tick   = i ^ 3;
     }
-    index = Battle_AllocEffect(1, 46);
+    index = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 46);
     Effect_CopyActiveBattlerToSlot(index);
     g_BattleEffects[index & BYTE_MASK].target.party = SELF(PartyMember);
     g_BattleEffects[index & BYTE_MASK].slot_mode    = 1;
@@ -64,7 +64,7 @@ MATCH static void BMagic_DisembowelDarken(void) {
             SELF(PartyMember)->param.tick = 0;
             SELF(PartyMember)->header.mode += 1;
             for (i = 0; i < 8; i++) {
-                slot                               = Battle_AllocEffect(1, 46) & BYTE_MASK;
+                slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 46) & BYTE_MASK;
                 work                               = SELF(PartyMember);
                 g_BattleEffects[slot].header.mode  = 2;
                 g_BattleEffects[slot].header.step  = 0;
@@ -119,7 +119,7 @@ MATCH void BMagic_DisembowelLeadRun(void) {
 }
 
 /* func_801EF498 */
-MATCH static void BMagic_DisembowelLeadStart(void) {
+MATCH void BMagic_DisembowelLeadStart(void) {
     PartyMember* work;
     s32          z;
 
@@ -135,7 +135,7 @@ MATCH static void BMagic_DisembowelLeadStart(void) {
 }
 
 /* func_801EF518 */
-MATCH static void BMagic_DisembowelLeadApproach(void) {
+MATCH void BMagic_DisembowelLeadApproach(void) {
     PartyMember** selected;
 
     selected = &g_Battle.selected_actor;
@@ -147,7 +147,7 @@ MATCH static void BMagic_DisembowelLeadApproach(void) {
     }
 }
 
-MATCH static void func_801EF5A4(void) {
+MATCH void func_801EF5A4(void) {
     u8 timer;
 
     Script_AnimStepOnce();
@@ -159,14 +159,14 @@ MATCH static void func_801EF5A4(void) {
 }
 
 /* func_801EF608 */
-MATCH static void BMagic_DisembowelLeadWaitSlashes(void) {
+MATCH void BMagic_DisembowelLeadWaitSlashes(void) {
     if ((BATTLE_ACTIVE_WORK->param.tick == 0) && (Script_AnimStepOnce() & BYTE_MASK)) {
         SELF(PartyMember)->arg.count = 0x10;
         SELF(PartyMember)->header.step += 1;
     }
 }
 
-MATCH static void func_801EF678(void) {
+MATCH void func_801EF678(void) {
     u8 timer;
 
     timer                        = SELF(PartyMember)->arg.count - 1;
@@ -184,7 +184,7 @@ MATCH static void func_801EF678(void) {
     }
 }
 
-MATCH static void func_801EF720(void) {
+MATCH void func_801EF720(void) {
     PartyMember* work;
     PartyMember* source;
 
@@ -200,7 +200,7 @@ MATCH static void func_801EF720(void) {
 }
 
 /* func_801EF7D0 */
-MATCH static void BMagic_DisembowelLeadBrighten(void) {
+MATCH void BMagic_DisembowelLeadBrighten(void) {
     SELF(PartyMember)->unk_5D += 0x10;
     SELF(PartyMember)->unk_5E += 0x10;
     SELF(PartyMember)->unk_5F += 0x10;
@@ -211,7 +211,7 @@ MATCH static void BMagic_DisembowelLeadBrighten(void) {
 }
 
 /* func_801EF874 */
-MATCH static void Effect_End(void) {
+MATCH void Effect_End(void) {
     Effect_Reset();
 }
 
@@ -227,7 +227,7 @@ MATCH void BMagic_DisembowelShadowRun(void) {
 }
 
 /* func_801EF928 */
-MATCH static void BMagic_DisembowelShadowStart(void) {
+MATCH void BMagic_DisembowelShadowStart(void) {
     PartyMember* work;
     PartyMember* source;
     u8           count;
@@ -250,7 +250,7 @@ MATCH static void BMagic_DisembowelShadowStart(void) {
 }
 
 /* func_801EFA70 */
-MATCH static void BMagic_DisembowelShadowApproach(void) {
+MATCH void BMagic_DisembowelShadowApproach(void) {
     PartyMember** selected;
 
     selected = &g_Battle.selected_actor;
@@ -261,7 +261,7 @@ MATCH static void BMagic_DisembowelShadowApproach(void) {
 }
 
 /* func_801EFAD4 */
-MATCH static void Effect_End_801EFAD4(void) {
+MATCH void Effect_End_801EFAD4(void) {
     Effect_Reset();
 }
 
@@ -296,7 +296,7 @@ MATCH static void BMagic_DisembowelSlashStart(void) {
         work->unk_2C.value        = 0;
         SELF(PartyMember)->unk_28 = 0;
         SELF(PartyMember)->unk_27 = D_801EFEC4[SELF(PartyMember)->param.tick] + 0xB0;
-        if (SELF(PartyMember)->facing == 1 || SELF(PartyMember)->facing == 2) {
+        if (SELF(PartyMember)->facing == FACING_UP || SELF(PartyMember)->facing == FACING_UP_RIGHT) {
             SELF(PartyMember)->unk_2A = 1;
         } else {
             SELF(PartyMember)->unk_2A = 0;
@@ -336,3 +336,7 @@ MATCH static void func_801EFD88(void) {
     GFX_AddPrim(BMAGIC_LAYER_FOREGROUND, sizeof(TILE));
     GFX_AddDitheredDrawMode(BMAGIC_LAYER_FOREGROUND, getTPage(TPAGE_DEPTH_4BIT, TPAGE_ABR_HALF, 320, 256));
 }
+
+StepHandlers8 g_BMagicDisembowelLeadStepHandlers = {
+    {BMagic_DisembowelLeadStart, BMagic_DisembowelLeadApproach, func_801EF5A4, BMagic_DisembowelLeadWaitSlashes, func_801EF678, func_801EF720, BMagic_DisembowelLeadBrighten, Effect_End}};
+StepHandlers3 g_BMagicDisembowelShadowStepHandlers = {{BMagic_DisembowelShadowStart, BMagic_DisembowelShadowApproach, Effect_End_801EFAD4}};

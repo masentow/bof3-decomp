@@ -13,14 +13,11 @@ MATCH void Menu_RunPartyScreen(void) {
 }
 
 /* func_801D9748 */
-#ifdef NON_MATCHING
-NON_MATCHING void Menu_OpenPartyScreen(void) {
+MATCH void Menu_OpenPartyScreen(void) {
     MenuPanelTask* record;
-    MenuPanelTask* panels;
     u8             i;
 
     record               = &g_UIPanelTasks[MENU_START_PANEL_DESCRIPTION];
-    panels               = &g_UIPanelTasks[19];
     record->panel        = 6;
     record->mode         = MENU_START_MODE_MESSAGE;
     record->state        = 2;
@@ -29,10 +26,11 @@ NON_MATCHING void Menu_OpenPartyScreen(void) {
     record->pos.vy       = -0x14;
     record->u.message.id = 0;
     for (i = 0; i < 2; i++) {
-        panels[i].panel        = 6;
-        panels[i].mode         = MENU_START_MODE_CURSOR_FRAME;
-        panels[i].active       = 0;
-        panels[i].v.frame.size = 0;
+        record               = &g_UIPanelTasks[19] + i;
+        record->panel        = 6;
+        record->mode         = MENU_START_MODE_CURSOR_FRAME;
+        record->active       = 0;
+        record->v.frame.size = 0;
     }
     g_UIPanelTasks[18].panel                       = 6;
     g_UIPanelTasks[18].mode                        = MENU_START_MODE_COMMANDS;
@@ -52,9 +50,6 @@ NON_MATCHING void Menu_OpenPartyScreen(void) {
     g_MenuStep.state = 0;
     g_MenuStep.sub_step += 1;
 }
-#else
-INCLUDE_ASM(Menu_OpenPartyScreen);
-#endif
 
 /* func_801D98BC */
 MATCH void Menu_ChoosePartyCommand(void) {
@@ -73,7 +68,7 @@ MATCH void Menu_ChoosePartyCommand(void) {
         g_UIPanelTasks[MENU_START_PANEL_CURSOR].active = 0;
     }
     pad                                    = &g_PadStates[0].pressed;
-    g_UIPanelTasks[18].v.commands.selected = 0xFF;
+    g_UIPanelTasks[18].v.commands.selected = GAME_NONE;
     if (INPUT_REPEATED(*pad, (PADLright | PADLleft)) & (PADLright | PADLleft)) {
         SND_SEPlay(EMI_SE_ID(SND_BANK_COMMON, 1));
         g_MenuPartyCommand ^= 1;
@@ -231,7 +226,7 @@ MATCH void Menu_UpdateFormation(void) {
             SND_SEPlay(EMI_SE_ID(SND_BANK_COMMON, 2));
             /* The six party cards sit seven slots before the cursor frame. */
             for (i = 0, cards = closed - 7; i < 6; i++) {
-                if (cards[i].active != 0 && cards[i].mode == 0xB) {
+                if (cards[i].active != 0 && cards[i].mode == MENU_START_MODE_FORMATION) {
                     cards[i].state = 1;
                 }
             }
@@ -311,7 +306,7 @@ MATCH void Menu_RunPartyChange(void) {
     SYS_DISPATCH_BYTE(g_MenuPartyChangeHandlers, g_MenuStep.state);
 }
 
-MATCH static void func_801DA35C(void) {
+MATCH void func_801DA35C(void) {
     u8             index;
     u8*            panel_data;
     u8             remaining;
@@ -343,7 +338,7 @@ MATCH static void func_801DA35C(void) {
 }
 
 /* func_801DA474 */
-MATCH static void Menu_UpdatePartyChange(void) {
+MATCH void Menu_UpdatePartyChange(void) {
     u8*            clut;
     MenuPanelTask* frame;
     u8*            side;
@@ -383,7 +378,7 @@ MATCH static void Menu_UpdatePartyChange(void) {
         s32 offset;
         u8* name;
 
-        offset = g_CharSlot[D_801ED69C] * 0xA4;
+        offset = g_CharSlot[D_801ED69C] * PARTY_RECORD_STRIDE;
         name   = clut + 0x15;
         UI_MessageSetVariable(0, 5, name + offset);
         D_801484CC = 0x61;
@@ -454,7 +449,7 @@ MATCH static void Menu_UpdatePartyChange(void) {
     }
 }
 
-MATCH static void func_801DA8E0(void) {
+MATCH void func_801DA8E0(void) {
     u8* timer;
     u8  i;
 
@@ -605,7 +600,7 @@ MATCH static void Menu_OpenFormation(void) {
                     table[col]               = 1;
                     panel                    = &g_UIPanelTasks[MENU_PANEL_CARD_FIRST] + panel_index;
                     panel->panel             = 6;
-                    panel->mode              = 0xB;
+                    panel->mode              = MENU_START_MODE_FORMATION;
                     panel->state             = 2;
                     panel->pos.vx            = (col - 1) * 0x4B + 0x140;
                     panel->v.formation.index = group_base + panel_index;
@@ -773,19 +768,19 @@ MATCH void Menu_StartStep8(void) {
 }
 
 /* func_801DB58C */
-MATCH static void Menu_DoNothing(void) {
+MATCH void Menu_DoNothing(void) {
 }
 
 /* func_801DB594 */
-MATCH static void Menu_DoNothing_801DB594(void) {
+MATCH void Menu_DoNothing_801DB594(void) {
 }
 
 /* func_801DB59C */
-MATCH static void Menu_DoNothing_801DB59C(void) {
+MATCH void Menu_DoNothing_801DB59C(void) {
 }
 
 /* func_801DB5A4 */
-MATCH static void Menu_DoNothing_801DB5A4(void) {
+MATCH void Menu_DoNothing_801DB5A4(void) {
 }
 
 /* func_801DB5AC */
@@ -793,7 +788,7 @@ MATCH void Menu_RunConfig(void) {
     SYS_DISPATCH_BYTE(g_MenuConfigScreenStepHandlers, g_MenuStep.sub_step);
 }
 
-MATCH static void func_801DB5E8(void) {
+MATCH void func_801DB5E8(void) {
     u8 state;
     u8 pending;
 
@@ -808,11 +803,11 @@ MATCH static void func_801DB5E8(void) {
     D_801ED6A0 = pending;
 }
 
-MATCH static void func_801DB65C(void) {
+MATCH void func_801DB65C(void) {
     Menu_RunConfigStep();
 }
 
-MATCH static void func_801DB67C(void) {
+MATCH void func_801DB67C(void) {
     u8  i;
     u8  value;
     s16 offset;

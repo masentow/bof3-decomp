@@ -107,7 +107,7 @@ MATCH void Battle_SelectEquipSlot(void) {
     if ((held & g_InputMasks[BATTLE_INPUT_CONFIRM]) != 0u) {
         SND_SEPlay(EMI_SE_ID(SND_BANK_COMMON, 3));
         cursor_value                            = g_UIPanelTasks[17].v.equip.first;
-        g_UIPanelTasks[17].v.equip.category     = 0;
+        g_UIPanelTasks[17].v.equip.category     = ITEM_CATEGORY_ITEM;
         g_UIPanelTasks[17].flags                = 0;
         D_80148654                              = 0;
         counter                                 = (u8*)&g_Battle.ui_mode;
@@ -200,7 +200,7 @@ MATCH void Battle_SelectEquipChoice(void) {
         SND_SEPlay(EMI_SE_ID(SND_BANK_COMMON, 0));
     }
     item_id                                         = g_UIPanelTasks[17].flags;
-    g_BattleMessages[((D_801EC328 - 1) & 0xF)].text = UI_MessageGetText(Item_GetDescription(g_UIPanelTasks[17].v.equip.category, item_id) & 0xFFFF);
+    g_BattleMessages[((D_801EC328 - 1) & 0xF)].text = UI_MessageGetText(Item_GetDescription(g_UIPanelTasks[17].v.equip.category, item_id) & HALF_MASK);
     pad_state                                       = &g_PadStates[0].pressed;
     if (*pad_state & g_InputMasks[BATTLE_INPUT_CANCEL]) {
         SND_SEPlay(EMI_SE_ID(SND_BANK_COMMON, 6));
@@ -213,7 +213,7 @@ MATCH void Battle_SelectEquipChoice(void) {
             Battle_ApplyEquipment();
         equip_exit:
             g_UIPanelTasks[17].v.equip.cursor       = 0xFF;
-            g_UIPanelTasks[18].v.selection.selected = 0xFF;
+            g_UIPanelTasks[18].v.selection.selected = GAME_NONE;
             g_UIPanelTasks[18].flags                = 1;
             g_Battle.ui_mode -= 1;
             return;
@@ -468,7 +468,7 @@ MATCH void Battle_CancelEquipItem(void) {
 }
 
 MATCH void Battle_RunEquipCommandMode(void) {
-    D_800B44A0[g_Battle.ui_mode]();
+    g_BattleEquipCommandModeHandlers[g_Battle.ui_mode]();
 }
 
 MATCH static void Battle_SetItemCommandTarget(void) {
@@ -572,7 +572,7 @@ MATCH static void Battle_ApplyEquipment(void) {
                 memcpy((u8*)(member_offset + (u32)dest_base), (u8*)(member_offset + (u32)src_base), 0x20);
             }
             i++;
-        } while ((u8)i < 3);
+        } while ((u8)i < PARTY_SLOT_COUNT);
     }
     i = 0;
     Battle_ResetPartyStats();
@@ -586,28 +586,28 @@ MATCH static void Battle_ApplyEquipment(void) {
 
 /* func_8009AAE8 */
 MATCH static void Battle_PreviewEquipment(void) {
-    s32 bitIndex;
+    s32 bit_index;
     s32 record;
-    u8  saveBuf;
-    u32 selectBit;
+    u8  save_buffer;
+    u32 select_bit;
 
-    saveBuf   = g_UIPanelTasks[17].flags;
-    selectBit = g_CharSlot[g_PartyBattleOrder[g_UIPanelTasks[18].v.selection.member]];
-    if (((Item_GetEquipability(g_UIPanelTasks[17].v.equip.category, saveBuf) & BYTE_MASK) >> selectBit) & 0x1) {
+    save_buffer = g_UIPanelTasks[17].flags;
+    select_bit  = g_CharSlot[g_PartyBattleOrder[g_UIPanelTasks[18].v.selection.member]];
+    if (((Item_GetEquipability(g_UIPanelTasks[17].v.equip.category, save_buffer) & BYTE_MASK) >> select_bit) & 0x1) {
         g_UIPanelTasks[18].flags = 0;
-        bitIndex                 = selectBit & BYTE_MASK;
+        bit_index                = select_bit & BYTE_MASK;
     } else {
         g_UIPanelTasks[18].flags = 1;
-        bitIndex                 = selectBit & BYTE_MASK;
+        bit_index                = select_bit & BYTE_MASK;
     }
-    record                               = bitIndex;
+    record                               = bit_index;
     s_BattleEquipment[0]                 = g_Characters[record].equip.weapon;
     s_BattleEquipment[1]                 = g_Characters[record].equip.shield;
     s_BattleEquipment[2]                 = g_Characters[record].equip.helmet;
     s_BattleEquipment[3]                 = g_Characters[record].equip.armor;
     s_BattleEquipment[4]                 = g_Characters[record].equip.accessories[0];
     s_BattleEquipment[5]                 = g_Characters[record].equip.accessories[1];
-    s_BattleEquipment[g_BattleEquipSlot] = saveBuf;
+    s_BattleEquipment[g_BattleEquipSlot] = save_buffer;
 }
 
 /* Ends the battle selection: hands the chosen slot to the sound request, clears it, then copies the battler
@@ -670,7 +670,7 @@ MATCH static bool Battle_Unequip(void) {
                 memcpy((u8*)(member_offset + (u32)dest_base), (u8*)(member_offset + (u32)src_base), 0x20);
             }
             i++;
-        } while ((u8)i < 3);
+        } while ((u8)i < PARTY_SLOT_COUNT);
     }
     i = 0;
     Battle_ResetPartyStats();
@@ -698,7 +698,7 @@ MATCH void Battle_InitItemPanel(void) {
     panel->state        = 2;
     panel->mode         = 1;
     panel->unk_09       = 0;
-    panel->drawn_cursor = 0xFF;
+    panel->drawn_cursor = GAME_NONE;
     panel->type         = 2;
     panel->pos.vx       = -0xAA;
     panel->group        = D_801454FD;
@@ -727,7 +727,7 @@ MATCH static void Battle_InitEquipChangePanel(void) {
     panel->mode                 = 3;
     panel->state                = 2;
     panel->v.selection.cursor   = 0;
-    panel->v.selection.selected = 0xFF;
+    panel->v.selection.selected = GAME_NONE;
     panel->v.selection.member   = slot[5];
     D_801485D8                  = &s_BattleEquipment[0];
     panel->pos.vx               = -0xAA;
@@ -775,7 +775,7 @@ MATCH static void Battle_InitEquipUsePanel(void) {
     g_UIPanelTasks[18].mode                 = three;
     g_BattlePanelMode                       = three;
     g_BattleEquipSlot                       = 0;
-    g_UIPanelTasks[18].v.selection.selected = 0xFF;
+    g_UIPanelTasks[18].v.selection.selected = GAME_NONE;
     entry_index                             = slot[5];
     D_801485D8                              = &s_BattleEquipment[0];
     g_UIPanelTasks[18].pos.vx               = -0xAA;
@@ -803,3 +803,9 @@ MATCH void Battle_ClearMenuPanels(void) {
         UI_PanelClear();
     } while (i < 20);
 }
+
+Callback  g_BattleEquipItemModeHandlers[5]    = {Battle_SetEquipTarget, func_8009A0A4, func_8009A254, Battle_ConfirmEquipItem, Battle_CancelEquipItem};
+Callback  g_BattleEquipCommandModeHandlers[4] = {Battle_SetItemCommandTarget, func_8009A664, Battle_ConfirmEquipItem, Battle_CancelEquipItem};
+static u8 s_gap_800B44B0[16]                  = {
+    0x01, 0x02, 0x02, 0x02, 0x03, 0x03, 0x00, 0x00, 0x01, 0x02, 0x02, 0x02, 0x03, 0x03, 0x00, 0x00,
+};

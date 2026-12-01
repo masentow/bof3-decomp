@@ -16,7 +16,7 @@ MATCH void Scene_DaunaMineAdultPart1Run(void) {
 
         case 1:
             if (g_ScriptVarsReq.byte == 0xD) {
-                func_801BFE34(g_Game.members[0].pos.x.fixed, g_Game.members[0].pos.y.fixed, 7);
+                Game_BattleStartEncounter(g_Game.members[0].pos.x.fixed, g_Game.members[0].pos.y.fixed, 7);
                 Game_BattleStartScripted(7);
                 g_ScenarioState.step = 2;
             }
@@ -62,7 +62,7 @@ MATCH void Scene_DaunaMineAdultPart1Run(void) {
                     slot                        = Actor_FindFreeSpawned();
                     g_ScratchPad.cells.bytes[0] = slot;
                     if ((slot & BYTE_MASK) != GAME_NONE) {
-                        g_SpawnedActors[slot].header.flags                          = 1;
+                        g_SpawnedActors[slot].header.flags                          = ACTOR_FLAG_IN_USE;
                         g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type           = 0x13;
                         g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.x = -682;
                         g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.y = g_AreaCameraAngle.vy;

@@ -1,6 +1,27 @@
 /* The update, overlay load and return of the shop, fishing, ability menu and shisu modes. */
 #include "engine/game/00/game_00.h"
 
+static inline void Game_RunMapLoadHandshake(void) {
+    SYS_ThreadWait(1U);
+    SYS_ThreadWait(1U);
+    g_EmiStreamFlags = 0x20;
+    EMI_ArchiveLoadFamily(g_EmiLoadedCharacterIndex & EMI_LOADED_INDEX_MASK, EMI_FAMILY_PL);
+    while (EMI_IsReady() == 0) {
+        SYS_ThreadWait(1U);
+    }
+    UI_ModeSet(UI_MODE_FAST_FADE_IN);
+    if (WINDOW_EFFECT_BUSY()) {
+        do {
+            Area_RunLoadingFrame();
+            SYS_ThreadWait(1U);
+        } while (WINDOW_EFFECT_BUSY());
+    }
+    g_GameEntryState    = GAME_MODE_FIELD;
+    g_GameEntrySubstate = 0;
+    g_GameStateIndex    = GAME_REQUEST_IDLE;
+    Area_RunFrame();
+}
+
 MATCH void Game_ShopUpdate(void) {
     Callback* handlers;
     u16       state;
@@ -82,7 +103,7 @@ MATCH void Game_FishingEnd(void) {
 
     *ptr_503C = *ptr_503C + 1;
     func_801DE1C0();
-    UI_ModeSet(1u);
+    UI_ModeSet(UI_MODE_FADE_IN);
     Camera_Update();
     Area_SceneDraw();
     rect.w = 64;
@@ -117,9 +138,9 @@ MATCH void Game_FishingReturn(void) {
     }
     selection = g_SndBGMId;
     if (selection != GAME_NONE && g_GamePrevSelection != selection) {
-        SND_StartDecrescendo(g_BGMTracks[selection].sep_slot, g_BGMTracks[selection].sequence, 100, 16);
+        SND_StartDecrescendo(g_BGMTracks[selection].sep_slot, g_BGMTracks[selection].sequence, BGM_CUE_LEVEL_DEFAULT, 16);
     }
-    UI_ModeSet(0);
+    UI_ModeSet(UI_MODE_FADE_OUT);
     while (WINDOW_EFFECT_BUSY()) {
         Fishing_RunSceneFrame();
         SYS_ThreadWait(1);
@@ -150,7 +171,7 @@ MATCH void Game_AbilityMenuLoad(void) {
 }
 
 MATCH void Game_AbilityMenuReturn(void) {
-    GameRunMapLoadHandshake();
+    Game_RunMapLoadHandshake();
 }
 
 MATCH void Game_ShisuUpdate(void) {
@@ -170,5 +191,5 @@ MATCH void Game_ShisuLoad(void) {
 }
 
 MATCH void Game_ShisuReturn(void) {
-    GameRunMapLoadHandshake();
+    Game_RunMapLoadHandshake();
 }

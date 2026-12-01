@@ -140,7 +140,7 @@ MATCH static void Scene_BurstSpawn(void) {
         if (slot != GAME_NONE) {
             spawned                    = &g_SpawnedActors[slot];
             effects[i]                 = spawned;
-            spawned->header.flags      = 1;
+            spawned->header.flags      = ACTOR_FLAG_IN_USE;
             spawned->unk_06            = 0;
             spawned->type              = 0x21;
             actor                      = SELF(Actor);
@@ -264,10 +264,10 @@ MATCH static void func_801F8370(void) {
     u8            remaining;
 
     if (SELF(Actor)->timer & 0x4) {
-        actor_index = func_8019601C() & BYTE_MASK;
+        actor_index = Actor_FindFreeSpawned() & BYTE_MASK;
         if (actor_index != 0xFF) {
             actor               = &g_SpawnedActors[actor_index];
-            actor->header.flags = 1;
+            actor->header.flags = ACTOR_FLAG_IN_USE;
             actor->type         = 0x24;
         }
     }
@@ -386,7 +386,7 @@ MATCH static void Scene_ClearActor_801F88DC(void) {
 /* func_801F88FC */
 MATCH static void Scene_RayDrawLine(Scena03Line* line) {
     VECTOR   point;
-    VECTOR   rot;
+    VECTOR   direction;
     VECTOR   prev;
     MATRIX   camera;
     LINE_G2* prim;
@@ -395,7 +395,7 @@ MATCH static void Scene_RayDrawLine(Scena03Line* line) {
 
     GFX_AddDitheredDrawMode(GFX_LAYER_UI, GetTPage(TPAGE_DEPTH_4BIT, TPAGE_ABR_ADD, FONT_TPAGE_X, FONT_TPAGE_Y));
     i = 0;
-    setVector(&rot, (rsin(line->yaw) * rcos(line->pitch)) >> 8, (rsin(line->yaw) * rsin(line->pitch)) >> 8, rcos(line->yaw) << 4);
+    setVector(&direction, (rsin(line->yaw) * rcos(line->pitch)) >> 8, (rsin(line->yaw) * rsin(line->pitch)) >> 8, rcos(line->yaw) << 4);
     Camera_SetMatrix(&camera);
     do {
         prim = GFX_CURSOR(LINE_G2);
@@ -403,20 +403,22 @@ MATCH static void Scene_RayDrawLine(Scena03Line* line) {
         PSX_SET_SEMI_TRANSPARENT(prim);
 
         scale = (line->radius * line->start_scale) >> 8;
-        setVector(&point, g_Game.members[0].pos.x.fixed + ((scale * rot.vx) >> 8), g_Game.members[0].pos.y.fixed + ((scale * rot.vy) >> 8), g_Game.members[0].pos.z.fixed + (scale * rot.vz));
+        setVector(&point, g_Game.members[0].pos.x.fixed + ((scale * direction.vx) >> 8), g_Game.members[0].pos.y.fixed + ((scale * direction.vy) >> 8),
+                  g_Game.members[0].pos.z.fixed + (scale * direction.vz));
         Camera_ProjectPoint(&point.vx, (DVECTOR*)&prim->x0);
         setRGB0(prim, (line->start_scale * line->color.r) >> 8, (line->start_scale * line->color.g) >> 8, (line->start_scale * line->color.b) >> 8);
 
         scale = (line->radius * line->end_scale) >> 8;
-        setVector(&point, g_Game.members[0].pos.x.fixed + ((scale * rot.vx) >> 8), g_Game.members[0].pos.y.fixed + ((scale * rot.vy) >> 8), g_Game.members[0].pos.z.fixed + (scale * rot.vz));
+        setVector(&point, g_Game.members[0].pos.x.fixed + ((scale * direction.vx) >> 8), g_Game.members[0].pos.y.fixed + ((scale * direction.vy) >> 8),
+                  g_Game.members[0].pos.z.fixed + (scale * direction.vz));
         Camera_ProjectPoint(&point.vx, (DVECTOR*)&prim->x1);
         setRGB1(prim, (line->end_scale * line->color.r) >> 8, (line->end_scale * line->color.g) >> 8, (line->end_scale * line->color.b) >> 8);
         GFX_AddPrim(GFX_LAYER_UI, sizeof(LINE_G2));
 
         i++;
-        prev   = rot;
-        rot.vx = -prev.vy;
-        rot.vy = prev.vx;
+        prev         = direction;
+        direction.vx = -prev.vy;
+        direction.vy = prev.vx;
     } while (i < 4);
 }
 
@@ -427,13 +429,13 @@ MATCH static void Scene_RunFrame(void) {
     SYS_DISPATCH_BYTE(g_SceneFrameHandlers, D_80146872);
 }
 
-MATCH static void func_801F8DE4(void) {
+MATCH void func_801F8DE4(void) {
     D_80146872 = 1;
     D_80144EA0 = 0;
 }
 
 /* func_801F8E00 */
-MATCH static void Scene_ModeEnterArea(void) {
+MATCH void Scene_ModeEnterArea(void) {
     if (g_GameAreaId == AREA_ID_WYNDIA_LOWER && !SYS_TestFlag(g_SceneFlags, 0x15)) {
         g_AreaDrawFlags = AREA_DRAW_ALL_FLAGS;
     }
@@ -487,7 +489,7 @@ MATCH static void Scene_ModeEnterArea(void) {
                 Game_SetScriptActive();
                 SND_BGMFadeOut(g_SndBGMId, BGM_CUE_LEVEL_DEFAULT, BGM_CUE_SHAPE_DEFAULT);
                 SND_BGMPlay(20, 0, BGM_CUE_SHAPE_DEFAULT);
-                D_80146258 |= 0x80;
+                g_GameFlags |= 0x80;
                 Scene_SetupParty(5);
                 SYS_SetFlag(g_SceneFlags, 0x18);
                 g_ScenarioState.state_04 = 5;
@@ -495,7 +497,7 @@ MATCH static void Scene_ModeEnterArea(void) {
             }
         }
         if (g_GameCellType == 1 && !SYS_TestFlag(g_SceneFlags, 0x17)) {
-            func_801C1E3C(0);
+            Game_ScenarioDispatch(0);
             Scene_SetupParty(4);
             SND_SEPlay(EMI_SE_ID(SND_BANK_AREA, 1));
             SYS_SetFlag(g_SceneFlags, 0x17);
@@ -527,7 +529,7 @@ MATCH static void Scene_ModeEnterArea(void) {
 }
 
 /* func_801F92F4 */
-MATCH static void Scene_ModeRun(void) {
+MATCH void Scene_ModeRun(void) {
     SYS_DISPATCH_BYTE(g_SceneStateHandlers, g_ScenarioState.state_04);
 }
 
@@ -551,7 +553,7 @@ MATCH static void Scene_Mode1Run(void) {
                 slot                        = Actor_FindFreeSpawned();
                 g_ScratchPad.cells.bytes[0] = slot;
                 if (slot != GAME_NONE) {
-                    g_SpawnedActors[slot].header.flags                = 1;
+                    g_SpawnedActors[slot].header.flags                = ACTOR_FLAG_IN_USE;
                     g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type = 0x14;
                     SND_SEPlay(EMI_SE_ID(SND_BANK_AREA, 3));
                 }
@@ -567,7 +569,7 @@ MATCH static void Scene_Mode1Run(void) {
                 slot                        = Actor_FindFreeSpawned();
                 g_ScratchPad.cells.bytes[0] = slot;
                 if (slot != GAME_NONE) {
-                    g_SpawnedActors[slot].header.flags                = 1;
+                    g_SpawnedActors[slot].header.flags                = ACTOR_FLAG_IN_USE;
                     g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type = 0x14;
                     SND_SEPlay(EMI_SE_ID(SND_BANK_AREA, 3));
                 }
@@ -583,7 +585,7 @@ MATCH static void Scene_Mode1Run(void) {
                 slot                        = Actor_FindFreeSpawned();
                 g_ScratchPad.cells.bytes[0] = slot;
                 if (slot != GAME_NONE) {
-                    g_SpawnedActors[slot].header.flags                = 1;
+                    g_SpawnedActors[slot].header.flags                = ACTOR_FLAG_IN_USE;
                     g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type = 0x14;
                     SND_SEPlay(EMI_SE_ID(SND_BANK_AREA, 3));
                 }
@@ -594,7 +596,7 @@ MATCH static void Scene_Mode1Run(void) {
 
         case 4:
             if (g_ScriptVars[0] == 0x32) {
-                Char_AbilityAdd(0x97, g_CharSlot[0], 0, 0);
+                Char_AbilityAdd(ABILITY_ACCESSION, g_CharSlot[0], 0, 0);
                 SYS_SetFlag(&g_SaveData.found_genes, 0);
                 SYS_SetFlag(g_SceneFlags, 1);
                 Game_RequestAreaChange(AREA_ID_WYNDIA_WORLD_MAP, TO_COORD(0x28), TO_COORD(0x35), AREA_ENTRY_MAP_LOADING | FACING_DOWN_LEFT);
@@ -610,7 +612,7 @@ MATCH static void Scene_Mode1Run(void) {
             slot                        = Actor_FindFreeSpawned();
             g_ScratchPad.cells.bytes[0] = slot;
             if (slot != GAME_NONE) {
-                g_SpawnedActors[slot].header.flags                          = 1;
+                g_SpawnedActors[slot].header.flags                          = ACTOR_FLAG_IN_USE;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type           = 0x13;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.x = -0x31A;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.y = D_801492DA;
@@ -636,7 +638,7 @@ MATCH static void Scene_Mode1Run(void) {
                 g_GameFlags |= 0x80;
                 Game_RequestAreaChange(AREA_ID_WYNDIA_CASTLE, TO_COORD(0x29), TO_COORD(0x27), FACING_DOWN);
                 g_GameRequestType        = GAME_NONE;
-                g_GameEntryMode          = 0;
+                g_GameEntryMode          = UI_MODE_FADE_OUT;
                 g_ScenarioState.state_04 = 3;
                 g_ScenarioState.step     = 0;
             }
@@ -721,7 +723,7 @@ MATCH static void Scene_Mode3Run(void) {
             slot                        = Actor_FindFreeSpawned();
             g_ScratchPad.cells.bytes[0] = slot;
             if ((slot & BYTE_MASK) != GAME_NONE) {
-                g_SpawnedActors[slot].header.flags                          = 1;
+                g_SpawnedActors[slot].header.flags                          = ACTOR_FLAG_IN_USE;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type           = 0x13;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.x = -0x2AA;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.y = g_AreaCameraAngle.vy;
@@ -780,7 +782,7 @@ MATCH static void Scene_Mode3Run(void) {
             if (g_ScriptVars[0] != 0xF) {
                 break;
             }
-            func_801BFE34(g_Game.members[0].pos.x.fixed, g_Game.members[0].pos.y.fixed, 0x10);
+            Game_BattleStartEncounter(g_Game.members[0].pos.x.fixed, g_Game.members[0].pos.y.fixed, 0x10);
             Game_BattleStartScripted(0x10);
             g_ScenarioState.step = 12;
             break;

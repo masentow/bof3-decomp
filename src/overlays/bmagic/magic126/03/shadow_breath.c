@@ -49,7 +49,7 @@ MATCH static void BMagic_ShadowBreathInit(void) {
     SELF(PartyMember)->arg.count  = 0;
     SELF(PartyMember)->header.mode += 1;
     for (i = 0; i < BMAGIC_SHADOW_BREATH_ORB_COUNT; i++) {
-        slot                               = Battle_AllocEffect(1, BMAGIC_EFFECT_SHADOW_BREATH);
+        slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, BMAGIC_EFFECT_SHADOW_BREATH);
         g_BattleEffects[slot].target.party = SELF(PartyMember);
         g_BattleEffects[slot].header.mode  = BMAGIC_SHADOW_BREATH_EFFECT_ORB;
         g_BattleEffects[slot].param.tick   = i;
@@ -84,7 +84,7 @@ MATCH static void BMagic_ShadowBreathGlowUpdate(void) {
 #include "overlays/bmagic/shared/Effect_CopyBattlerCoords.h"
 
 /* func_801EF00C */
-MATCH static void BMagic_ShadowBreathGlowGrow(void) {
+MATCH void BMagic_ShadowBreathGlowGrow(void) {
     SELF(PartyMember)->arg.count += 2;
     SELF(PartyMember)->timer += 24;
     if (SELF(PartyMember)->arg.count == 0x10) {
@@ -223,7 +223,7 @@ MATCH static void BMagic_ShadowBreathPillarUpdate(void) {
 }
 
 /* func_801EFB74 */
-MATCH static void BMagic_ShadowBreathPillarStart(void) {
+MATCH void BMagic_ShadowBreathPillarStart(void) {
     u8           timer = SELF(PartyMember)->arg.count - 1;
     PartyMember* work;
     PartyMember* actor;
@@ -248,14 +248,14 @@ MATCH static void BMagic_ShadowBreathPillarStart(void) {
 #include "overlays/bmagic/shared/Effect_CountUpTimersAndStep.h"
 
 /* func_801EFC94 */
-MATCH static void BMagic_ShadowBreathPillarRise(void) {
+MATCH void BMagic_ShadowBreathPillarRise(void) {
     u8 timer;
 
     BMAGIC_STEP_TIMER(arg.count, 2, 150);
 }
 
 /* func_801EFCE4 */
-MATCH static void BMagic_ShadowBreathPillarEnd(void) {
+MATCH void BMagic_ShadowBreathPillarEnd(void) {
     BMagic_CountDownEffectTimer(1);
 }
 
@@ -310,7 +310,7 @@ MATCH static void BMagic_ShadowBreathOrbUpdate(void) {
 }
 
 /* func_801F0240 */
-MATCH static void BMagic_ShadowBreathOrbStart(void) {
+MATCH void BMagic_ShadowBreathOrbStart(void) {
     PartyMember* member;
     u8           timer;
 
@@ -339,7 +339,7 @@ MATCH static void BMagic_ShadowBreathOrbStart(void) {
 }
 
 /* func_801F037C */
-MATCH static void BMagic_ShadowBreathOrbSeek(void) {
+MATCH void BMagic_ShadowBreathOrbSeek(void) {
     s32 diff;
     u8  brightness;
     u8  scratch[16]; /* FAKE: unreferenced local pads the frame to 0x28. */
@@ -369,17 +369,17 @@ MATCH static void BMagic_ShadowBreathOrbSeek(void) {
 }
 
 /* func_801F0494 */
-MATCH static void BMagic_ShadowBreathOrbBurst(void) {
+MATCH void BMagic_ShadowBreathOrbBurst(void) {
     u8 slot;
     u8 i;
 
     if (SELF(PartyMember)->param.tick == 0) {
         SND_SEQueueSelection(EMI_SE_ID(SND_BANK_COMMON, 0x01));
-        slot                               = Battle_AllocEffect(1, BMAGIC_EFFECT_SHADOW_BREATH);
+        slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, BMAGIC_EFFECT_SHADOW_BREATH);
         g_BattleEffects[slot].target.party = g_BattleEffectBattler;
         g_BattleEffects[slot].header.mode  = BMAGIC_SHADOW_BREATH_EFFECT_GLOW;
         g_BattleEffectBattler->param.tick += 1;
-        slot                               = Battle_AllocEffect(1, BMAGIC_EFFECT_SHADOW_BREATH);
+        slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, BMAGIC_EFFECT_SHADOW_BREATH);
         g_BattleEffects[slot].target.party = g_BattleEffectBattler;
         g_BattleEffects[slot].header.mode  = BMAGIC_SHADOW_BREATH_EFFECT_PILLAR;
         g_BattleEffects[slot].arg.count    = 46;
@@ -445,10 +445,10 @@ MATCH static void BMagic_ShadowBreathMoteUpdate(void) {
 }
 
 /* func_801F09E0 */
-MATCH static void BMagic_ShadowBreathMoteStart(void) {
+MATCH void BMagic_ShadowBreathMoteStart(void) {
     s16* angle_cell;
     u8   timer;
-    s32  angle;
+    s32  angle_step;
 
     timer                          = g_BMagicShadowBreathMote->slot - 1;
     g_BMagicShadowBreathMote->slot = timer;
@@ -456,8 +456,8 @@ MATCH static void BMagic_ShadowBreathMoteStart(void) {
         return;
     }
     angle_cell                        = &D_1F800004;
-    angle                             = g_BMagicShadowBreathMote->pick.work & 0xF;
-    *angle_cell                       = angle << 8;
+    angle_step                        = g_BMagicShadowBreathMote->pick.work & 0xF;
+    *angle_cell                       = angle_step << 8;
     g_ScratchPadHalves                = ((g_BMagicShadowBreathMote->pick.work >> 4) + 1) << 3;
     g_BMagicShadowBreathMote->work[1] = g_BattleEffectBattler->pos.x.fixed + rsin(*angle_cell) * g_ScratchPadHalves;
     g_BMagicShadowBreathMote->work[2] = g_BattleEffectBattler->pos.y.fixed + rcos(*angle_cell) * g_ScratchPadHalves;
@@ -469,7 +469,7 @@ MATCH static void BMagic_ShadowBreathMoteStart(void) {
 }
 
 /* func_801F0B34 */
-MATCH static void BMagic_ShadowBreathMoteRise(void) {
+MATCH void BMagic_ShadowBreathMoteRise(void) {
     s16* angle_cell;
     s32  angle;
     u8   frames;
@@ -492,7 +492,7 @@ MATCH static void BMagic_ShadowBreathMoteRise(void) {
 }
 
 /* func_801F0C7C */
-MATCH static void BMagic_ShadowBreathMoteAccelerate(void) {
+MATCH void BMagic_ShadowBreathMoteAccelerate(void) {
     s16* angle_cell;
     s32  angle;
 
@@ -512,7 +512,7 @@ MATCH static void BMagic_ShadowBreathMoteAccelerate(void) {
 }
 
 /* func_801F0DA4 */
-MATCH static void BMagic_ShadowBreathMoteEnd(void) {
+MATCH void BMagic_ShadowBreathMoteEnd(void) {
     s16* angle_cell;
     s32  angle;
     u8   frames;
@@ -586,3 +586,17 @@ MATCH static void BMagic_ShadowBreathMoteProject(void) {
     ((s16*)&g_BMagicShadowBreathMote->work[0])[0] = prim->x0;
     ((s16*)&g_BMagicShadowBreathMote->work[0])[1] = prim->y0;
 }
+
+Callback g_BMagicEffectModeHandlers[3] = {BMagic_ShadowBreathGlowUpdate, BMagic_ShadowBreathPillarUpdate, BMagic_ShadowBreathOrbUpdate};
+
+Callback g_BMagicShadowBreathGlowStepHandlers[4] = {Effect_CopyBattlerCoords, BMagic_ShadowBreathGlowGrow, Effect_StepWhileTickUnderTwo, Effect_TickOnTimerZero};
+
+Callback g_BMagicShadowBreathPillarStepHandlers[4] = {BMagic_ShadowBreathPillarStart, Effect_CountUpTimersAndStep, BMagic_ShadowBreathPillarRise, BMagic_ShadowBreathPillarEnd};
+
+Callback g_BMagicShadowBreathOrbStepHandlers[4] = {BMagic_ShadowBreathOrbStart, BMagic_ShadowBreathOrbSeek, BMagic_ShadowBreathOrbBurst, Effect_TickOnTimerNegative};
+
+BMagicTint g_BMagicShadowBreathOrbTints[8] = {{0x0C, 0x0E}, {0x0A, 0x0C}, {0x08, 0x0A}, {0x06, 0x08}, {0x04, 0x06}, {0x03, 0x04}, {0x01, 0x02}, {0x01, 0x01}};
+
+Callback g_BMagicShadowBreathMoteModeHandlers[1] = {BMagic_ShadowBreathMoteUpdate};
+
+Callback g_BMagicShadowBreathMoteStepHandlers[4] = {BMagic_ShadowBreathMoteStart, BMagic_ShadowBreathMoteRise, BMagic_ShadowBreathMoteAccelerate, BMagic_ShadowBreathMoteEnd};

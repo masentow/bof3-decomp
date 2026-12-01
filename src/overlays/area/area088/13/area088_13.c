@@ -203,7 +203,7 @@ MATCH void func_801F3A50(void) {
     AREA_RUN_CELL_TYPE_STEP(D_801F61A0);
 }
 
-MATCH static void func_801F3BC4(void) {
+MATCH void func_801F3BC4(void) {
     SELF(Actor)->active_flags = 0x80;
     Area_SceneSelectRecord(0x157);
     SELF(Actor)->draw_layer = 5;
@@ -219,7 +219,7 @@ static void Area_RunStep(void);
 static void Area_RunSubStep(void);
 static void Area_DrawGradientDiamond(s16 x, s16 y);
 
-MATCH static void func_801F3C50(void) {
+MATCH void func_801F3C50(void) {
     Actor* scratch;
     s32    i;
     u32    key;
@@ -249,7 +249,7 @@ MATCH static void Area_RunMode_801F3F80(void) {
 /* Area_RunStepAndSubStep_801F4004 */
 /* Area_RunStepAndSubStep_801F4004 */
 /* func_801F4004 */
-MATCH static void Area_RunStepAndSubStep_801F4004(void) {
+MATCH void Area_RunStepAndSubStep_801F4004(void) {
     Area_RunStep();
     Area_RunSubStep();
 }
@@ -287,3 +287,10 @@ MATCH static void Area_RunSubStep(void) {
 #include "overlays/area/shared/Area_DrawHUD.h"
 
 #include "overlays/area/shared/Area_DrawGradientDiamond.h"
+
+Callback g_AreaModeHandlers[9] = {
+    Area_TrailStart, (Callback)Area_TrailRise, Area_TrailHold, Area_TrailFade, Area_AdvanceMode, Area_AdvanceMode_801F2EA8, Area_AdvanceMode_801F2EC8, Area_AdvanceMode_801F2EE8, Area_ClearActor,
+};
+
+/* The world-map entry keys: g_GameEntryAreaId and the script mode it selects. */
+WorldMapKey D_801F5900[7] = {{0x0067, 0x04, 0x00}, {0x004A, 0x05, 0x00}, {0x0052, 0x0A, 0x00}, {0x003A, 0x08, 0x00}, {0x0080, 0x07, 0x00}, {0x004B, 0x09, 0x00}, {0x0072, 0x02, 0x00}};

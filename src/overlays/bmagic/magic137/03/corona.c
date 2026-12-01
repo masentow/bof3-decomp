@@ -20,13 +20,13 @@ MATCH static void BMagic_CoronaStart(void) {
     SELF(PartyMember)->param.tick = 0;
     SELF(PartyMember)->arg.count  = 0x18;
     SELF(PartyMember)->header.mode += 1;
-    slot                               = (u8)Battle_AllocEffect(1, 0x4B);
+    slot                               = (u8)Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 0x4B);
     g_BattleEffects[slot].target.party = g_Self;
     g_BattleEffects[slot].header.mode  = 0;
     g_BattleEffects[slot].facing       = g_BattleEffectBattler->facing;
 
     SELF(PartyMember)->param.tick += 1;
-    slot                               = (u8)Battle_AllocEffect(1, 0x4B);
+    slot                               = (u8)Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 0x4B);
     g_BattleEffects[slot].target.party = g_Self;
     g_BattleEffects[slot].header.mode  = 1;
 
@@ -38,7 +38,7 @@ MATCH static void BMagic_CoronaStart(void) {
     g_GfxPalettePending = 1;
     if (g_Battle.encounter != 0) {
         if (g_BattleEnemyBattlers[g_Battle.active_battler - BATTLE_PARTY_CHARACTERS_COUNT].unk_F0 == 0x29) {
-            slot          = (u8)Battle_AllocEffect(1, 0x4B);
+            slot          = (u8)Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 0x4B);
             effect_offset = slot * sizeof(g_BattleEffects[0]);
             enemy         = g_Battle.active_battler - BATTLE_PARTY_CHARACTERS_COUNT;
             effect_slots  = g_BattleEffects;
@@ -75,7 +75,7 @@ MATCH static void BMagic_CoronaEnd(void) {
 static void Effect_SetFacingMatrix(void);
 static void BMagic_CoronaFlashDraw(void);
 
-MATCH static void func_801EF018(void) {
+MATCH void func_801EF018(void) {
     SYS_DISPATCH_BYTE(D_801F0104, SELF(PartyMember)->header.step);
     if (SELF(PartyMember)->header.flags != 0) {
         Effect_SetFacingMatrix();
@@ -85,7 +85,7 @@ MATCH static void func_801EF018(void) {
 }
 
 /* func_801EF090 */
-MATCH static void BMagic_CoronaRayStart(void) {
+MATCH void BMagic_CoronaRayStart(void) {
     PartyMember* member;
 
     SELF(PartyMember)->work[0] = -TO_COORD_HALF(2);
@@ -104,7 +104,7 @@ MATCH static void BMagic_CoronaRayStart(void) {
 }
 
 /* func_801EF174 */
-MATCH static void BMagic_ChillRayGrow(void) {
+MATCH void BMagic_ChillRayGrow(void) {
     PartyMember* work = SELF(PartyMember);
     u8           count;
     u8           phase = work->param.tick;
@@ -122,7 +122,7 @@ MATCH static void BMagic_ChillRayGrow(void) {
     }
 }
 
-MATCH static void func_801EF21C(void) {
+MATCH void func_801EF21C(void) {
     PartyMember* work = SELF(PartyMember);
     u8           count;
     u8           phase = work->param.tick;
@@ -213,7 +213,7 @@ MATCH static void BMagic_CoronaRayDraw(void) {
     GFX_ADD_DITHERED_DRAW_MODE(BMAGIC_LAYER_FOREGROUND, tpage);
 }
 
-MATCH static void func_801EFC58(void) {
+MATCH void func_801EFC58(void) {
     SYS_DISPATCH_TASK((g_BMagicEffectModeHandlers + 7), 2, g_Self);
     if (SELF(PartyMember)->header.flags != 0) {
         BMagic_CoronaFlashDraw();
@@ -269,3 +269,6 @@ MATCH static void BMagic_CoronaEnemyStart(void) {
 MATCH static void Effect_End(void) {
     Effect_Reset();
 }
+
+Callback g_BMagicEffectModeHandlers[3] = {func_801EF018, func_801EFC58, Effect_DispatchStep};
+Callback D_801F0104[8] = {BMagic_CoronaRayStart, BMagic_ChillRayGrow, func_801EF21C, Effect_Drift, Effect_ArmCounterNextStep, Effect_CountUpAndStep, Effect_CountDownAndStep, Effect_TickOnTimerZero};

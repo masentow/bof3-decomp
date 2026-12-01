@@ -14,7 +14,7 @@ MATCH void Fairy_DrawMemberWindow(s32 x, s32 y, s32 character, s32 frame_mode) {
     u8* text;
 
     slot = character;
-    UI_WindowDraw((u16)(x + 3), (u16)(y + 3), 125, 45, 0, CHARACTER_BLOCK->window_style);
+    UI_WindowDraw((u16)(x + 3), (u16)(y + 3), 125, 45, UI_WINDOW_STYLE_PLAIN, CHARACTER_BLOCK->window_style);
     Menu_DrawPortrait((u16)(x + 6), (u16)(y + 2), g_Characters[slot].character_id, 0);
     frame_x = x;
     frame_y = y;
@@ -54,7 +54,7 @@ MATCH u8 Fairy_CountJoinedMembers(void) {
     return count;
 }
 
-MATCH u8 Party_GetJoinedCharacter(u8 arg) {
+MATCH u8 Party_FindJoinedCharacter(u8 arg) {
     s32 active_count;
     s32 i;
 
@@ -136,7 +136,7 @@ MATCH void Fairy_DrawNameGrid(s32 raw_page, s32 raw_left, s32 raw_top, s32 raw_c
     u16 col;
 
     memcpy(tags, D_801D0C3C, sizeof(tags));
-    UI_WindowDraw(left, top, 0x110, 123, 0, g_WindowStyle);
+    UI_WindowDraw(left, top, 0x110, 123, UI_WINDOW_STYLE_PLAIN, g_WindowStyle);
     cell = D_801DAAAC[page][0];
     y    = top + 6;
     for (row = 0; row < 8; row++) {
@@ -197,7 +197,7 @@ MATCH void Fairy_DrawStatLegend(s32 unused, s32 x, s32 y) {
 
     left = x;
     top  = y;
-    UI_WindowDraw((u16)(x + 3), (u16)(y + 3), 0x4D, 0x2F, 0, g_WindowStyle);
+    UI_WindowDraw((u16)(x + 3), (u16)(y + 3), 0x4D, 0x2F, UI_WINDOW_STYLE_PLAIN, g_WindowStyle);
     for (row = 0; row < 5; row++) {
         UI_TextDrawString((s16)(x + 0x2A), (s16)(top + (row * 8) + 6), 0, MENU_LABEL_LENGTH, D_801DB038[row]);
     }
@@ -208,7 +208,7 @@ MATCH void Fairy_DrawStatLegend(s32 unused, s32 x, s32 y) {
         }
     }
 
-    tpage = getTPage(0, 1, 960, 0);
+    tpage = getTPage(TPAGE_DEPTH_4BIT, TPAGE_ABR_ADD, 960, 0);
     GFX_ADD_DRAW_MODE(tpage);
 
     clut = GetClut(0x30, 0x1E0);
@@ -227,7 +227,7 @@ MATCH void Fairy_DrawStatLegend(s32 unused, s32 x, s32 y) {
 }
 
 MATCH static void Menu_DrawPanelIcon(u16 x, u16 y, s32 u, s32 v, u16 clut, u8 color) {
-    MenuDrawPanelIcon(x, y, u, v, clut, color);
+    UI_DrawPanelIcon(x, y, u, v, clut, color);
 }
 
 /* func_801D9B80 */
@@ -476,14 +476,14 @@ MATCH void Fairy_ApplyMemberName(void) {
     s32 i;
 
     for (i = 0; i < 5; i++) {
-        g_TextVariables[0][i] = g_Characters[Party_GetJoinedCharacter(g_Commu02Selection)].name[i];
+        g_TextVariables[0][i] = g_Characters[Party_FindJoinedCharacter(g_Commu02Selection)].name[i];
     }
     g_TextVariables[0][5] = 0;
     for (i = 0; i < 6; i++) {
         D_801490F8[i] = g_Commu02Scratch.bytes[i];
     }
     for (i = 0; i < 5; i++) {
-        g_Characters[Party_GetJoinedCharacter(g_Commu02Selection)].name[i] = g_Commu02Scratch.bytes[i];
+        g_Characters[Party_FindJoinedCharacter(g_Commu02Selection)].name[i] = g_Commu02Scratch.bytes[i];
     }
     MESSAGE_START_WAIT(MSG_AREA175_NICKNAME_REMINDER);
     D_801F294C = 3;

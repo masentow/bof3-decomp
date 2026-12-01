@@ -28,7 +28,7 @@ MATCH static void BMagic_ThundrStrikeStart(void) {
     SELF(PartyMember)->header.mode++;
     Battle_SelectActiveBattlerScript(12, 2);
     func_801EF490();
-    slot = Battle_AllocEffect(1, 70) & BYTE_MASK;
+    slot = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 70) & BYTE_MASK;
     Effect_CopyActiveBattlerToSlot(slot);
     owner                              = SELF(PartyMember);
     g_BattleEffects[slot].header.mode  = 0;
@@ -37,7 +37,7 @@ MATCH static void BMagic_ThundrStrikeStart(void) {
     g_BattleEffects[slot].effect_type  = 70;
     g_BattleEffects[slot].target.party = owner;
     SELF(PartyMember)->param.tick++;
-    slot                               = Battle_AllocEffect(1, 70) & BYTE_MASK;
+    slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 70) & BYTE_MASK;
     parent                             = SELF(PartyMember);
     g_BattleEffects[slot].header.mode  = 1;
     g_BattleEffects[slot].target.party = parent;
@@ -215,7 +215,7 @@ MATCH void BMagic_ThundrStrikeCopyRun(void) {
 #include "overlays/bmagic/shared/Effect_SetDuration.h"
 
 /* func_801EF9E8 */
-MATCH static void BMagic_ThundrStrikeCopyPlay(void) {
+MATCH void BMagic_ThundrStrikeCopyPlay(void) {
     u8 counter;
 
     Script_AnimStepOnce();
@@ -234,7 +234,7 @@ MATCH static void BMagic_ThundrStrikeCopyPlay(void) {
 #include "overlays/bmagic/shared/Effect_LowerTickerStepOnReady.h"
 
 /* func_801EFAD4 */
-MATCH static void Effect_End_801EFAD4(void) {
+MATCH void Effect_End_801EFAD4(void) {
     Effect_Reset();
 }
 
@@ -294,3 +294,5 @@ MATCH static void func_801EFD84(void) {
     }
     Area_AddGridActor();
 }
+
+StepHandlers4 g_BMagicThundrStrikeCopyStepHandlers = {{Effect_SetDuration, BMagic_ThundrStrikeCopyPlay, Effect_LowerTickerStepOnReady, Effect_End_801EFAD4}};

@@ -20,7 +20,7 @@ MATCH static void BMagic_PurifyStart(void) {
     SELF(PartyMember)->header.mode += 1;
     i = 0;
     do {
-        slot                               = Battle_AllocEffect(1, 37) & BYTE_MASK;
+        slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 37) & BYTE_MASK;
         work                               = SELF(PartyMember);
         g_BattleEffects[slot].param.tick   = i;
         g_BattleEffects[slot].arg.count    = i * 5 + 1;
@@ -173,3 +173,5 @@ MATCH static void BMagic_PurifyDrawRing(s32 outer, s32 inner) {
         Area_CellAddPrim(SELF(PartyMember)->pos.x.fixed, SELF(PartyMember)->pos.y.fixed, 0, sizeof(POLY_G4));
     }
 }
+
+Callback D_801EF7A0[3] = {BMagic_PurifyMoteTask, BMagic_PurifyMotePlace, BMagic_PurifyMoteEnd};

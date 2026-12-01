@@ -15,7 +15,7 @@ MATCH static void func_801EEC7C(void) {
     SELF(PartyMember)->param.tick = 0;
     SELF(PartyMember)->arg.count  = 0;
     SELF(PartyMember)->header.mode += 1;
-    index = Battle_AllocEffect(1, 87) & BYTE_MASK;
+    index = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 87) & BYTE_MASK;
     Effect_CopyActiveBattlerToSlot(index);
     work                                = SELF(PartyMember);
     g_BattleEffects[index].header.mode  = 0;
@@ -24,12 +24,12 @@ MATCH static void func_801EEC7C(void) {
     g_BattleEffects[index].effect_type  = 87;
     g_BattleEffects[index].target.party = work;
     SELF(PartyMember)->param.tick++;
-    index                               = Battle_AllocEffect(1, 87) & BYTE_MASK;
+    index                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 87) & BYTE_MASK;
     work                                = SELF(PartyMember);
     g_BattleEffects[index].header.mode  = 1;
     g_BattleEffects[index].target.party = work;
     SELF(PartyMember)->param.tick++;
-    index                               = Battle_AllocEffect(1, 87) & BYTE_MASK;
+    index                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 87) & BYTE_MASK;
     owner                               = SELF(PartyMember);
     g_BattleEffects[index].header.mode  = 2;
     g_BattleEffects[index].target.party = owner;
@@ -54,7 +54,7 @@ MATCH static void func_801EEF44(void) {
 
 #include "overlays/bmagic/shared/BMagic_DispatchEffectMode.h"
 
-MATCH static void func_801EF03C(void) {
+MATCH void func_801EF03C(void) {
     StepHandlers3 handlers;
 
     handlers = D_801EEC10;
@@ -73,7 +73,7 @@ MATCH void func_801EF0C0(void) {
     work->header.step = (work->header.step + 1);
 }
 
-MATCH static void func_801EF0F0(void) {
+MATCH void func_801EF0F0(void) {
     u8           step;
     PartyMember* work;
 
@@ -86,7 +86,7 @@ MATCH static void func_801EF0F0(void) {
 }
 
 /* func_801EF138 */
-MATCH static void Effect_End(void) {
+MATCH void Effect_End(void) {
     Effect_Reset();
 }
 
@@ -99,7 +99,7 @@ MATCH void func_801EF158(void) {
     }
 }
 
-MATCH static void func_801EF1D4(void) {
+MATCH void func_801EF1D4(void) {
     s32 start;
 
     start                        = RANDOM_MASK(0x3F);
@@ -161,14 +161,14 @@ MATCH void func_801EF330(void) {
     GFX_ADD_DITHERED_DRAW_MODE(BMAGIC_LAYER_OVER_BATTLERS, tpage);
 }
 
-MATCH static void func_801EF7F8(void) {
+MATCH void func_801EF7F8(void) {
     SYS_DISPATCH_BYTE(D_801EFAB8, SELF(PartyMember)->header.step);
     if (SELF(PartyMember)->header.flags != 0 && SELF(PartyMember)->header.step != 0) {
         func_801EF970();
     }
 }
 
-MATCH static void func_801EF870(void) {
+MATCH void func_801EF870(void) {
     if (g_BattleEffectBattler->param.tick < 3U) {
         SELF(PartyMember)->arg.count = 0;
         SELF(PartyMember)->header.step += 1;
@@ -177,7 +177,7 @@ MATCH static void func_801EF870(void) {
 
 #include "overlays/bmagic/shared/Effect_CountUpByTwoAndStep.h"
 
-MATCH static void Effect_TickOnTimerZero_801EF914(void) {
+MATCH void Effect_TickOnTimerZero_801EF914(void) {
     PartyMember* work;
 
     BMAGIC_TICK_ON_TIMER_ZERO(2);
@@ -192,3 +192,5 @@ MATCH static void func_801EF970(void) {
 
     EFFECT_DRAW_FULL_SCREEN_QUAD(BMAGIC_LAYER_OVER_BATTLERS);
 }
+
+StepHandlers3 D_801EEC10 = {{func_801EF0C0, func_801EF0F0, Effect_End}};

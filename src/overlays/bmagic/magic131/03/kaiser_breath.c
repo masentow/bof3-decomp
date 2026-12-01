@@ -36,7 +36,7 @@ MATCH static void BMagic_KaiserBreathUpdate(void) {
 }
 
 /* func_801EEDEC */
-MATCH static void BMagic_KaiserBreathInit(void) {
+MATCH void BMagic_KaiserBreathInit(void) {
     PartyMember* target;
     u16*         src;
     u16*         dest;
@@ -54,7 +54,7 @@ MATCH static void BMagic_KaiserBreathInit(void) {
     SELF(PartyMember)->arg.count  = 10;
     SELF(PartyMember)->timer      = 0;
     SELF(PartyMember)->header.mode += 1;
-    slot                               = Battle_AllocEffect(1, BMAGIC_EFFECT_KAISER_BREATH) & BYTE_MASK;
+    slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, BMAGIC_EFFECT_KAISER_BREATH) & BYTE_MASK;
     target                             = SELF(PartyMember);
     g_BattleEffects[slot].header.mode  = BMAGIC_KAISER_BREATH_EFFECT_FLASH;
     g_BattleEffects[slot].target.party = target;
@@ -66,7 +66,7 @@ MATCH static void BMagic_KaiserBreathInit(void) {
 
 /* Loads the archive of the current dragon form once the step timer runs out. */
 /* func_801EEF64 */
-MATCH static void BMagic_KaiserBreathLoadDragon(void) {
+MATCH void BMagic_KaiserBreathLoadDragon(void) {
     u32 archive;
     u8  timer;
 
@@ -91,7 +91,7 @@ MATCH static void BMagic_KaiserBreathLoadDragon(void) {
 }
 
 /* func_801EF000 */
-MATCH static void BMagic_KaiserBreathStartDragon(void) {
+MATCH void BMagic_KaiserBreathStartDragon(void) {
     u16          i;
     u32          slot;
     PartyMember* work;
@@ -102,7 +102,7 @@ MATCH static void BMagic_KaiserBreathStartDragon(void) {
     g_Game.members[0].header.flags     = 0;
     g_Game.members[1].header.flags     = 0;
     g_Game.members[2].header.flags     = 0;
-    slot                               = Battle_AllocEffect(1, BMAGIC_EFFECT_KAISER_BREATH) & BYTE_MASK;
+    slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, BMAGIC_EFFECT_KAISER_BREATH) & BYTE_MASK;
     work                               = SELF(PartyMember);
     g_BattleEffects[slot].pick.variant = 0x21;
     g_BattleEffects[slot].header.mode  = BMAGIC_KAISER_BREATH_EFFECT_DRAGON;
@@ -117,12 +117,12 @@ MATCH static void BMagic_KaiserBreathStartDragon(void) {
 }
 
 /* func_801EF110 */
-MATCH static void BMagic_KaiserBreathWaitDragon(void) {
+MATCH void BMagic_KaiserBreathWaitDragon(void) {
     PartyMember* work;
     u32          slot;
 
     if (SELF(PartyMember)->param.tick == 0) {
-        slot                               = Battle_AllocEffect(1, BMAGIC_EFFECT_KAISER_BREATH) & BYTE_MASK;
+        slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, BMAGIC_EFFECT_KAISER_BREATH) & BYTE_MASK;
         work                               = SELF(PartyMember);
         g_BattleEffects[slot].header.mode  = BMAGIC_KAISER_BREATH_EFFECT_FLASH;
         g_BattleEffects[slot].target.party = work;
@@ -133,7 +133,7 @@ MATCH static void BMagic_KaiserBreathWaitDragon(void) {
 }
 
 /* func_801EF1C0 */
-MATCH static void BMagic_KaiserBreathLoadCharacter(void) {
+MATCH void BMagic_KaiserBreathLoadCharacter(void) {
     u8 count;
     u8 found;
     u8 i;
@@ -168,16 +168,16 @@ MATCH static void BMagic_KaiserBreathLoadCharacter(void) {
         }
     } else {
         if (g_Battle.scroll_dir & 0x2) {
-            EMI_ArchiveLoadFamily(g_EmiLoadedCharacterIndex & 0x7F, 2);
+            EMI_ArchiveLoadFamily(g_EmiLoadedCharacterIndex & EMI_LOADED_INDEX_MASK, EMI_FAMILY_BPLU);
         } else {
-            EMI_ArchiveLoadFamily(g_EmiLoadedCharacterIndex & 0x7F, 1);
+            EMI_ArchiveLoadFamily(g_EmiLoadedCharacterIndex & EMI_LOADED_INDEX_MASK, EMI_FAMILY_BPLD);
         }
     }
     SELF(PartyMember)->header.mode += 1;
 }
 
 /* func_801EF3D0 */
-MATCH static void BMagic_KaiserBreathLoadCharacterForm(void) {
+MATCH void BMagic_KaiserBreathLoadCharacterForm(void) {
     if (!EMI_IsReady()) {
         return;
     }
@@ -190,7 +190,7 @@ MATCH static void BMagic_KaiserBreathLoadCharacterForm(void) {
 }
 
 /* func_801EF488 */
-MATCH static void BMagic_KaiserBreathShowParty(void) {
+MATCH void BMagic_KaiserBreathShowParty(void) {
     PartyMember* prev;
     PartyMember* battler;
     s32          i;
@@ -231,7 +231,7 @@ MATCH static void BMagic_KaiserBreathShowParty(void) {
 
 /* Runs the effect step with g_Scripts on the character sprites, then cycles nine colours of the battle magic palette row every fourth frame. */
 /* func_801EF6AC */
-MATCH static void BMagic_KaiserBreathRunDragon(void) {
+MATCH void BMagic_KaiserBreathRunDragon(void) {
     u16* dest;
     u16* src;
     u8   i;
@@ -258,7 +258,7 @@ MATCH static void BMagic_KaiserBreathRunDragon(void) {
 }
 
 /* func_801EF7FC */
-MATCH static void BMagic_KaiserBreathDragonStart(void) {
+MATCH void BMagic_KaiserBreathDragonStart(void) {
     PartyMember* member;
     PartyMember* task;
     PartyMember* actor;
@@ -321,7 +321,7 @@ MATCH static void BMagic_KaiserBreathDragonStart(void) {
 }
 
 /* func_801EFA68 */
-MATCH static void BMagic_KaiserBreathDragonFlyIn(void) {
+MATCH void BMagic_KaiserBreathDragonFlyIn(void) {
     u8 count;
 
     SELF(PartyMember)->screen_x.value += SELF(PartyMember)->work[0];
@@ -349,7 +349,7 @@ MATCH static void BMagic_KaiserBreathDragonFlyIn(void) {
 }
 
 /* func_801EFB64 */
-MATCH static void BMagic_KaiserBreathDragonSettle(void) {
+MATCH void BMagic_KaiserBreathDragonSettle(void) {
     PartyMember* member = SELF(PartyMember);
     u8           timer  = member->arg.count - 1;
     member->work[0] += member->work[3];
@@ -364,7 +364,7 @@ MATCH static void BMagic_KaiserBreathDragonSettle(void) {
 }
 
 /* func_801EFBF8 */
-MATCH static void BMagic_KaiserBreathDragonHover(void) {
+MATCH void BMagic_KaiserBreathDragonHover(void) {
     u8 count;
 
     Script_AnimStepLoop();
@@ -378,7 +378,7 @@ MATCH static void BMagic_KaiserBreathDragonHover(void) {
 }
 
 /* func_801EFC74 */
-MATCH static void BMagic_KaiserBreathDragonBreathe(void) {
+MATCH void BMagic_KaiserBreathDragonBreathe(void) {
     PartyMember* battler;
     PartyMember* ring_battler;
     PartyMember* spark_battler;
@@ -394,12 +394,12 @@ MATCH static void BMagic_KaiserBreathDragonBreathe(void) {
     }
     SND_SEQueueSelection(EMI_SE_ID(SND_BANK_COMMON, 0x00));
     func_800A9610(g_Battle.target_selector, 16);
-    slot                               = Battle_AllocEffect(1, BMAGIC_EFFECT_KAISER_BREATH) & BYTE_MASK;
+    slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, BMAGIC_EFFECT_KAISER_BREATH) & BYTE_MASK;
     battler                            = g_BattleEffectBattler;
     g_BattleEffects[slot].header.mode  = BMAGIC_KAISER_BREATH_EFFECT_RINGS;
     g_BattleEffects[slot].target.party = battler;
     g_BattleEffectBattler->param.tick += 1;
-    slot                               = Battle_AllocEffect(1, BMAGIC_EFFECT_KAISER_BREATH) & BYTE_MASK;
+    slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, BMAGIC_EFFECT_KAISER_BREATH) & BYTE_MASK;
     battler                            = g_BattleEffectBattler;
     g_BattleEffects[slot].header.mode  = BMAGIC_KAISER_BREATH_EFFECT_BEAM;
     g_BattleEffects[slot].target.party = battler;
@@ -433,7 +433,7 @@ MATCH static void BMagic_KaiserBreathDragonBreathe(void) {
 }
 
 /* func_801EFEF0 */
-MATCH static void BMagic_KaiserBreathDragonBreatheEnd(void) {
+MATCH void BMagic_KaiserBreathDragonBreatheEnd(void) {
     if (Script_AnimStepOnce() != 0u) {
         SELF(PartyMember)->arg.count   = 0xF;
         SELF(PartyMember)->header.step = SELF(PartyMember)->header.step + 1;
@@ -441,7 +441,7 @@ MATCH static void BMagic_KaiserBreathDragonBreatheEnd(void) {
 }
 
 /* func_801EFF48 */
-MATCH static void BMagic_KaiserBreathDragonLeave(void) {
+MATCH void BMagic_KaiserBreathDragonLeave(void) {
     u32 direction;
     u8  timer;
 
@@ -468,7 +468,7 @@ MATCH static void BMagic_KaiserBreathDragonLeave(void) {
 }
 
 /* func_801F0034 */
-MATCH static void BMagic_KaiserBreathDragonEnd(void) {
+MATCH void BMagic_KaiserBreathDragonEnd(void) {
     u8           timer;
     u8           count;
     PartyMember* member;
@@ -492,7 +492,7 @@ MATCH static void BMagic_KaiserBreathDragonEnd(void) {
 }
 
 /* func_801F0100 */
-MATCH static void BMagic_KaiserBreathRunFlash(void) {
+MATCH void BMagic_KaiserBreathRunFlash(void) {
     SYS_DISPATCH_BYTE(g_BMagicKaiserBreathFlashStepHandlers, SELF(PartyMember)->header.step);
     if (SELF(PartyMember)->header.flags != 0 && SELF(PartyMember)->header.step != 0) {
         BMagic_KaiserBreathDrawFlash();
@@ -504,7 +504,7 @@ MATCH static void BMagic_KaiserBreathRunFlash(void) {
 #include "overlays/bmagic/shared/Effect_CountUpByTwoAndStep.h"
 
 /* func_801F01F8 */
-MATCH static void BMagic_KaiserBreathFlashHold(void) {
+MATCH void BMagic_KaiserBreathFlashHold(void) {
     if ((BATTLE_ACTIVE_WORK->arg.count == 0) && (EMI_IsReady() != 0)) {
         SELF(PartyMember)->timer = 8;
         SELF(PartyMember)->header.step += 1;
@@ -527,12 +527,12 @@ MATCH static void BMagic_KaiserBreathDrawFlash(void) {
 }
 
 /* func_801F0438 */
-MATCH static void BMagic_KaiserBreathRunRings(void) {
+MATCH void BMagic_KaiserBreathRunRings(void) {
     BMAGIC_DISPATCH_AND_DRAW(g_BMagicKaiserBreathRingsStepHandlers, BMagic_KaiserBreathDrawRings);
 }
 
 /* func_801F04C0 */
-MATCH static void BMagic_KaiserBreathRingsStart(void) {
+MATCH void BMagic_KaiserBreathRingsStart(void) {
     PartyMember* work;
     PartyMember* active;
     s32          x;
@@ -552,7 +552,7 @@ MATCH static void BMagic_KaiserBreathRingsStart(void) {
 }
 
 /* func_801F053C */
-MATCH static void BMagic_KaiserBreathRingsGrow(void) {
+MATCH void BMagic_KaiserBreathRingsGrow(void) {
     EFFECT_ADVANCE_AT_COUNT(4, 0x40);
 }
 
@@ -587,7 +587,7 @@ MATCH static void BMagic_KaiserBreathDrawRings(void) {
     u8        i;
     s16       angle;
 
-    tpage = getTPage(0, 1, 320, 256);
+    tpage = getTPage(TPAGE_DEPTH_4BIT, TPAGE_ABR_ADD, 320, 256);
     GFX_ADD_DITHERED_DRAW_MODE(GFX_LAYER_EFFECT, tpage);
 
     g_ScratchPad.cells.halves[4] = (s8)SELF(PartyMember)->unk_5D * 8;
@@ -638,12 +638,12 @@ MATCH static void BMagic_KaiserBreathDrawRings(void) {
 }
 
 /* func_801F0B44 */
-MATCH static void BMagic_KaiserBreathRunBeam(void) {
+MATCH void BMagic_KaiserBreathRunBeam(void) {
     BMAGIC_DISPATCH_AND_DRAW_IN_OWN_MATRIX(g_BMagicKaiserBreathBeamStepHandlers, Effect_SetActorMatrix_801F0D44, BMagic_KaiserBreathDrawBeam);
 }
 
 /* func_801F0BCC */
-MATCH static void BMagic_KaiserBreathBeamStart(void) {
+MATCH void BMagic_KaiserBreathBeamStart(void) {
     PartyMember* member;
     PartyMember* source;
 
@@ -660,7 +660,7 @@ MATCH static void BMagic_KaiserBreathBeamStart(void) {
 }
 
 /* func_801F0C4C */
-MATCH static void BMagic_KaiserBreathBeamGrow(void) {
+MATCH void BMagic_KaiserBreathBeamGrow(void) {
     s32 radius;
 
     radius                     = SELF(PartyMember)->work[2] + 0x20;
@@ -676,7 +676,7 @@ MATCH static void BMagic_KaiserBreathBeamHold(void) {
 }
 
 /* func_801F0CE4 */
-MATCH static void BMagic_KaiserBreathBeamEnd(void) {
+MATCH void BMagic_KaiserBreathBeamEnd(void) {
     PartyMember* member = SELF(PartyMember);
     u8           timer;
 
@@ -751,7 +751,7 @@ MATCH static void BMagic_KaiserBreathRunParticle(void) {
 }
 
 /* func_801F1138 */
-MATCH static void BMagic_KaiserBreathRunOrb(void) {
+MATCH void BMagic_KaiserBreathRunOrb(void) {
     SYS_DISPATCH_BYTE(g_BMagicKaiserBreathOrbStepHandlers, g_BMagicKaiserBreathParticle->header.step);
     if (g_BMagicKaiserBreathParticle->header.flags != 0 && g_BMagicKaiserBreathParticle->header.step != 0) {
         BMagic_KaiserBreathProjectParticle();
@@ -760,7 +760,7 @@ MATCH static void BMagic_KaiserBreathRunOrb(void) {
 }
 
 /* func_801F11B8 */
-MATCH static void BMagic_KaiserBreathOrbStart(void) {
+MATCH void BMagic_KaiserBreathOrbStart(void) {
     s16* angle_cell;
     s32  z;
     u8   phase;
@@ -779,7 +779,7 @@ MATCH static void BMagic_KaiserBreathOrbStart(void) {
 }
 
 /* func_801F12A0 */
-MATCH static void BMagic_KaiserBreathOrbGrow(void) {
+MATCH void BMagic_KaiserBreathOrbGrow(void) {
     s16* angle_cell;
     u8   phase;
 
@@ -787,7 +787,7 @@ MATCH static void BMagic_KaiserBreathOrbGrow(void) {
 }
 
 /* func_801F13A4 */
-MATCH static void BMagic_KaiserBreathOrbEnd(void) {
+MATCH void BMagic_KaiserBreathOrbEnd(void) {
     s16* angle_cell;
     u8   phase;
     u8   timer;
@@ -796,7 +796,7 @@ MATCH static void BMagic_KaiserBreathOrbEnd(void) {
 }
 
 /* func_801F14A0 */
-MATCH static void BMagic_KaiserBreathRunSpark(void) {
+MATCH void BMagic_KaiserBreathRunSpark(void) {
     s16 timer;
 
     SYS_DISPATCH_BYTE(g_BMagicKaiserBreathSparkStepHandlers, g_BMagicKaiserBreathParticle->header.step);
@@ -812,7 +812,7 @@ MATCH static void BMagic_KaiserBreathRunSpark(void) {
 }
 
 /* func_801F153C */
-MATCH static void BMagic_KaiserBreathSparkStart(void) {
+MATCH void BMagic_KaiserBreathSparkStart(void) {
     s16* angle_cell;
     u8   phase;
 
@@ -830,7 +830,7 @@ MATCH static void BMagic_KaiserBreathSparkStart(void) {
 }
 
 /* func_801F1644 */
-MATCH static void BMagic_KaiserBreathSparkGrow(void) {
+MATCH void BMagic_KaiserBreathSparkGrow(void) {
     s16* angle_cell;
     u8   phase;
 
@@ -838,7 +838,7 @@ MATCH static void BMagic_KaiserBreathSparkGrow(void) {
 }
 
 /* func_801F1748 */
-MATCH static void BMagic_KaiserBreathSparkEnd(void) {
+MATCH void BMagic_KaiserBreathSparkEnd(void) {
     s16* angle_cell;
     u8   phase;
     u8   timer;
@@ -916,3 +916,6 @@ MATCH static void BMagic_KaiserBreathProjectParticle(void) {
     g_BMagicKaiserBreathParticle->unk_20 = prim->x0;
     g_BMagicKaiserBreathParticle->unk_22 = prim->y0;
 }
+
+Callback g_BMagicKaiserBreathModeHandlers[8] = {BMagic_KaiserBreathInit,          BMagic_KaiserBreathLoadDragon,        BMagic_KaiserBreathStartDragon, BMagic_KaiserBreathWaitDragon,
+                                                BMagic_KaiserBreathLoadCharacter, BMagic_KaiserBreathLoadCharacterForm, BMagic_KaiserBreathShowParty,   Effect_StartOnZeroTick};

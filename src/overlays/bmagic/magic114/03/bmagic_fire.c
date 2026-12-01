@@ -142,7 +142,7 @@ MATCH static void BMagic_FireWhipTrailSpawn(void) {
     u8 count;
 
     BMagic_FireWhipDrawTrail();
-    slot                                   = Battle_AllocEffect(1, 7);
+    slot                                   = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 7);
     g_BattleEffects[slot].target.party     = g_BattleEffectBattler;
     g_BattleEffects[slot].header.mode      = 2;
     g_BattleEffects[slot].facing           = g_BattleEffectBattler->facing;
@@ -150,7 +150,7 @@ MATCH static void BMagic_FireWhipTrailSpawn(void) {
     g_BattleEffects[slot].pos.y.fixed      = g_AreaScrollTargetY + SELF(PartyMember)->work[1];
     COORD_INT(g_BattleEffects[slot].pos.z) = SELF(PartyMember)->work[2];
     if (SELF(PartyMember)->arg.count == 0) {
-        slot                                   = Battle_AllocEffect(1, 7);
+        slot                                   = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 7);
         g_BattleEffects[slot].header.mode      = 1;
         g_BattleEffects[slot].target.party     = g_BattleEffectBattler;
         g_BattleEffects[slot].facing           = SELF(PartyMember)->facing;
@@ -608,7 +608,7 @@ MATCH void BMagic_FireWhipDrawRays(void) {
         radius = ~SELF(PartyMember)->arg.count & 0x1F;
         shade  = 0x80 - radius * 16;
         do {
-            tpage = (GetGraphType() == 1 || GetGraphType() == 2) ? 0x2A5 : 0xB5;
+            tpage = getTPage(TPAGE_DEPTH_8BIT, TPAGE_ABR_ADD, 320, 256);
             SetDrawMode(GFX_CURSOR(DR_MODE), 0, 1, tpage, NULL);
             Area_CellAddPrim(x, y, z, sizeof(DR_MODE));
             prim = GFX_CURSOR(LINE_F2);
@@ -629,3 +629,6 @@ MATCH void BMagic_FireWhipDrawRays(void) {
         PopMatrix();
     }
 }
+
+Callback g_BMagicEffectModeHandlers[5] = {BMagic_DispatchEffectStepAt3, BMagic_FireWhipBeamTask, BMagic_FireWhipRunScript, BMagic_FireWhipTrailStart, BMagic_FireWhipTrailSpawn};
+Callback D_801F1230[5]                 = {func_801EFE70, BMagic_ApplyDamageFlags, BMagic_FireWhipBeamFade, BMagic_FireWhipInitActor, BMagic_FireWhipAnimStep};

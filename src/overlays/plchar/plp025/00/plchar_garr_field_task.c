@@ -3,19 +3,19 @@
 
 #include "overlays/plchar/shared/Char_RunFacingProbe.h"
 
-MATCH static void PlChar_RunStepScript(void) {
+MATCH void PlChar_RunStepScript(void) {
     CHAR_RUN_STEP_SCRIPT(CHARACTER_FACING_AWAY, CHARACTER_FACING_BACK);
 }
 
 /* func_801CF338 */
-MATCH static void PlChar_RunGarrFieldTaskMode(void) {
+MATCH void PlChar_RunGarrFieldTaskMode(void) {
     SYS_DISPATCH_TASK(g_PlCharGarrFieldTaskModeHandlers, 2, g_Self);
 }
 
 /* func_801CF37C */
 #include "overlays/plchar/shared/PlChar_RunGarrFieldTask.h"
 
-MATCH static void PlChar_RunGarrFieldTask(void) {
+MATCH void PlChar_RunGarrFieldTask(void) {
     PLCHAR_RUN_GARR_FIELD_TASK(func_801CF808);
 }
 
@@ -30,7 +30,7 @@ MATCH static void PlChar_RunGarrFieldTask(void) {
 #include "overlays/plchar/shared/PlChar_CheckFacingFollower.h"
 
 /* func_801CF924 */
-MATCH static void PlChar_RunMomoRouteMode(void) {
+MATCH void PlChar_RunMomoRouteMode(void) {
     SYS_DISPATCH_TASK(g_PlCharMomoRouteModeHandlers, 2, g_Self);
 }
 

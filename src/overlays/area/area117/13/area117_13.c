@@ -143,8 +143,8 @@ MATCH static void Area_FactoryEntrancePanelRun(void) {
 /* func_801F33F8 */
 MATCH static void Area_FactoryEntrancePanelStart(void) {
     SELF(Actor)->param.value = COORD_INT(SELF(Actor)->pos.x);
-    SELF(Actor)->pos.x.fixed = D_801F4658[SELF(Actor)->param.value * 2] << 16;
-    SELF(Actor)->pos.y.fixed = D_801F4659[SELF(Actor)->param.value * 2] << 16;
+    SELF(Actor)->pos.x.fixed = TO_COORD(D_801F4658[SELF(Actor)->param.value * 2]);
+    SELF(Actor)->pos.y.fixed = TO_COORD(D_801F4659[SELF(Actor)->param.value * 2]);
     if (SYS_TestFlag(D_80144ED0, D_801F463C[SELF(Actor)->param.value])) {
         SELF(Actor)->header.step++;
         Area_FactoryEntrancePanelShown();
@@ -237,7 +237,7 @@ MATCH static void Area_FactoryEntranceDrawPanelLine(void) {
     s32      shade;
     s32      tpage;
 
-    tpage = getTPage(1, 0, 320, 256);
+    tpage = getTPage(TPAGE_DEPTH_8BIT, TPAGE_ABR_HALF, 320, 256);
     SetDrawMode(GFX_CURSOR(DR_MODE), 0, 1, tpage, NULL);
     Area_CellAddPrim(SELF(Actor)->pos.x.fixed, SELF(Actor)->pos.y.fixed, 1, sizeof(DR_MODE));
     prim = GFX_CURSOR(LINE_F2);
@@ -252,37 +252,37 @@ MATCH static void Area_FactoryEntranceDrawPanelLine(void) {
     RotTransPers3(&g_ScratchPadVectors[0], &g_ScratchPadVectors[1], &g_ScratchPadVectors[2], (long*)&prim->x0, (long*)&prim->x1, (long*)D_1F800034, &depth, &flag);
     Area_CellAddPrim(SELF(Actor)->pos.x.fixed, SELF(Actor)->pos.y.fixed, 1, sizeof(LINE_F2));
 
-    tpage = getTPage(1, 0, 320, 256);
+    tpage = getTPage(TPAGE_DEPTH_8BIT, TPAGE_ABR_HALF, 320, 256);
     SetDrawMode(GFX_CURSOR(DR_MODE), 0, 0, tpage, NULL);
     Area_CellAddPrim(SELF(Actor)->pos.x.fixed, SELF(Actor)->pos.y.fixed, 1, sizeof(DR_MODE));
 }
 
-/* Area_ProbePartySlot2Type3 */
-/* Area_ProbePartySlot2Type3 */
+/* Area_ClaimPartySlot2Type3 */
+/* Area_ClaimPartySlot2Type3 */
 /* func_801F3D70 */
-MATCH static void Area_ProbePartySlot2Type3(void) {
-    Area_ProbeParty(2, (D_801F4624 + 0x3Cu), 3);
+MATCH static void Area_ClaimPartySlot2Type3(void) {
+    Area_ClaimPartyActor(2, (D_801F4624 + 0x3Cu), 3);
 }
 
-/* Area_ProbePartySlot2Type4 */
-/* Area_ProbePartySlot2Type4 */
+/* Area_ClaimPartySlot2Type4 */
+/* Area_ClaimPartySlot2Type4 */
 /* func_801F3DF0 */
-MATCH static void Area_ProbePartySlot2Type4(void) {
-    Area_ProbeParty(2, (D_801F4624 + 0x48u), 4);
+MATCH static void Area_ClaimPartySlot2Type4(void) {
+    Area_ClaimPartyActor(2, (D_801F4624 + 0x48u), 4);
 }
 
-/* Area_ProbePartySlot2Type5 */
-/* Area_ProbePartySlot2Type5 */
+/* Area_ClaimPartySlot2Type5 */
+/* Area_ClaimPartySlot2Type5 */
 /* func_801F3E70 */
-MATCH static void Area_ProbePartySlot2Type5(void) {
-    Area_ProbeParty(2, (D_801F4624 + 0x48u), 5);
+MATCH static void Area_ClaimPartySlot2Type5(void) {
+    Area_ClaimPartyActor(2, (D_801F4624 + 0x48u), 5);
 }
 
-/* Area_ProbePartySlot2Type2 */
-/* Area_ProbePartySlot2Type2 */
+/* Area_ClaimPartySlot2Type2 */
+/* Area_ClaimPartySlot2Type2 */
 /* func_801F3EF0 */
-MATCH static void Area_ProbePartySlot2Type2(void) {
-    Area_ProbeParty(2, (D_801F4624 + 0x54u), 2);
+MATCH static void Area_ClaimPartySlot2Type2(void) {
+    Area_ClaimPartyActor(2, (D_801F4624 + 0x54u), 2);
 }
 
 /* func_801F3F70 */
@@ -351,7 +351,7 @@ MATCH void func_801F41D8(void) {
     i     = 0;
     if (g_PartySize != 0) {
         do {
-            index       = i & 0xFF;
+            index       = i & BYTE_MASK;
             record      = &g_Game.members[index];
             g_GameState = record;
             SELF_SET(record);
@@ -378,9 +378,9 @@ MATCH void func_801F41D8(void) {
                 goto next_record;
             }
             if (SELF(PartyMember)->arg.count == 0) {
-                func_801C2538();
+                Area_SetWalkVelocity();
                 if (index == 0) {
-                    func_801C2710();
+                    Area_ScrollUpdateWalk();
                 }
             } else {
                 type = D_801F558C[bounds * 6 + 4];
@@ -395,13 +395,13 @@ MATCH void func_801F41D8(void) {
                     SELF(PartyMember)->arg.count = 8 - SELF(PartyMember)->arg.count;
                 }
             }
-            func_801B0DFC();
+            Actor_MovementUpdate();
             SELF(PartyMember)->arg.count--;
             Script_AnimStepLoop();
             g_GameFlags |= 0x2000;
         next_record:
             i++;
-        } while ((u32)(i & 0xFF) < g_PartySize);
+        } while ((u32)(i & BYTE_MASK) < g_PartySize);
     }
     if (g_GameStateIndex == GAME_REQUEST_AREA_CHANGE) {
         g_GameFlags &= 0xDFFF;

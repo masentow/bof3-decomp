@@ -3,7 +3,7 @@
 #include "menu/save_data.h"
 #include "area/map.h"
 
-#include "shared/Area_DrawSpinTriangle.h"
+#include "overlays/area/shared/Area_DrawSpinTriangle.h"
 
 MATCH static void Area_DrawSpinTriangle(const SpinEffect* spin) {
     Area_DrawSpinTriangleOn(spin, 2);
@@ -64,7 +64,7 @@ MATCH static void Area_DeisSpawnType37(void) {
     if (SELF(Actor)->param.actor_slot == GAME_NONE) {
         return;
     }
-    g_SpawnedActors[SELF(Actor)->param.actor_slot].header.flags = 1;
+    g_SpawnedActors[SELF(Actor)->param.actor_slot].header.flags = ACTOR_FLAG_IN_USE;
     g_SpawnedActors[SELF(Actor)->param.actor_slot].type         = 0x37;
     g_SpawnedActors[SELF(Actor)->param.actor_slot].pos.x.fixed  = SELF(Actor)->pos.x.fixed;
     g_SpawnedActors[SELF(Actor)->param.actor_slot].pos.y.fixed  = SELF(Actor)->pos.y.fixed;

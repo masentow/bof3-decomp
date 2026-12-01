@@ -20,4 +20,6 @@ segments:
     subsegments:
       - [0x21AC, .data, payload]
       - [0x21D4, bin, area087_13_payload]
+      - [0x2B34, .data, area087_13_handlers]
+      - [0x2BEC, bin, g_FlockVelocity]
   - [0x2C16]

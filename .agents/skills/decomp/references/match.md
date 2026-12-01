@@ -32,12 +32,9 @@ match itself; [matching](../../../../docs/matching.md) is the full reference.
    #endif
    ```
 
-   Write the SDK's own macros, never their expansion ([SDK names](../../../../docs/conventions.md)):
-   `setRGB0`..`setRGB3`, `setXY*`, `setUV*`, `setWH`, `setPolyFT4`/`setSprt`/`setTile`,
-   `setSemiTrans`, `addPrim`, `setRECT`, `setVector`, `getClut`, the `gte_*` macros, and
-   `getTPage(tp, abr, x, y)` for an `if (GetGraphType() == 1 || GetGraphType() == 2)` pair of
-   page constants (decode both constants into one argument set). Write it open only when the macro
-   changes the bytes, and say so in the attempts row.
+   Write the SDK's own macros, never their expansion ([SDK names](../../../../docs/conventions.md)),
+   and `getTPage(tp, abr, x, y)` for a `GetGraphType()` pair of page constants (decode both into one
+   argument set). Write it open only when the macro changes the bytes, and say so in the attempts row.
 
 5. **Measure.** `tools/match.sh <target> <func>` compiles the unit and compares the function's
    `.text` with retail: `match` or the first differing instruction, in about 0.1 s. Exit 0 is a
@@ -50,7 +47,8 @@ match itself; [matching](../../../../docs/matching.md) is the full reference.
    compare a jump table's contents and passes a switch whose table has no `splat.yaml` row: only
    `BOF3_CC_CACHE=0 meson compile -C build/meson check-<image>` proves a match. Give each
    jump-table function its own unit and `.rodata` row. One that reads the unit's
-   own `.data` or `.bss`, or the gp, needs the `cc` wrapper
+   own `.data` is measured through the unit's `.data` row; its own `.bss`, or the gp, needs the
+   `cc` wrapper
    ([compiler wrapper](../../../../docs/toolchain.md#compiler-wrapper)).
 
 6. **Tactics.** The [tactics table](../../../../docs/matching.md#tactics-for-gcc-272) maps each
@@ -67,8 +65,8 @@ match itself; [matching](../../../../docs/matching.md) is the full reference.
    compiler pass. Name the pass, then change what that pass reads; do not permute spellings.
 
    - *Which saved register a value gets*: the allocator ranks a value by its uses over the length it
-     lives. Count both for the two values that swap, then move a last use earlier, a first use later,
-     or route a use through a `u8` or `s16` local so it stops counting.
+     lives. Count both for the two values that swap (`tools/alloc_priority.py`), then change one
+     value's uses or life with a form below.
    - *Where an instruction sits in a block*: the scheduler reorders stores, loads and constant loads
      inside a block, and moves a value across a call only when it already lives across some call.
      Test the statement orders. An unfilled load-delay `nop` means something could not move: a scalar
@@ -84,6 +82,27 @@ match itself; [matching](../../../../docs/matching.md) is the full reference.
      fixed-point pair (`Area_HeightSample`, `Area_CellAddPrim`). `Coord x = {value};` on a union held
      in a register leaves a `(clobber (reg x))` that no pass deletes. The pseudo gets no hard
      register, so reload gives it an 8-byte stack slot: 0x10 bytes per call. Pass `x.fixed`.
+
+   **Forms that broke ties** (most used first, the symptom after the colon):
+   - a value's own local, or one shared local split in two: two registers rotate, the loser has fewer uses (7).
+   - a cached local or alias deleted, the expression written in place: one extra `move`, or an address folded to `lui` where retail has `1(s0)` (6).
+   - `if`/`else` with each arm assigning, not a default then an override: a value in `v1` where retail reuses `v0` (4).
+   - a record reached through its real member, not a cast or alias pointer: `cse` merges stores retail keeps apart (4).
+   - `FAKE_BARRIER()`, last: same registers, one load or store early or late (3). It orders memory accesses only.
+   - a pointer local per block, not one shared across the function: it lands in `a2` where retail has `v0`.
+   - `dx = (dx < dy) ? dy : dx`, not `if (dx < dy) dx = dy`: the next `abs()` allocates differently.
+   - a flag computed through a local keeps `xori` where the inline ternary folds to `li`/`beq`.
+   - a `Coord` parameter by value, its half updated in place: the frame is 8-16 bytes over.
+
+   **Compiler rules behind them** (the symptom after the colon):
+   - `sched1` puts the instruction that sets a once-set value right before its first use and leaves a re-assigned one in place: an address or constant load that retail has late, or early (`record = &table[19] + i`).
+   - A value takes the register preference of the value it dies into unless the two conflict; one function-level local shared by both arms conflicts: a temporary takes the argument register and shifts a pointer by one.
+   - A value set before a `do`-`while` and again after the increment exists before the loop pass, so `cse2` reuses it: the base and offset setup swapped ahead of the loop.
+   - `sched1` takes a ready load or store ahead of equal-priority moves only when the block holds more than one, and code that cross-jumping joins is scheduled per arm: a stacked argument stored before the register arguments means one call per arm.
+   - The loop pass sets up the values it reduces after the addresses it moves out; write grid loops by index, positions as `(s16)(col * 12 + 132)`: a preheader order or register rank that only a weight block fixes.
+   - A 32-bit local used again takes its saved register; a 16-bit view kept in its own 32-bit local keeps `andi 0xFFFF`: a value in `v1` where retail reuses `s0`, or a `move` where retail masks.
+
+   A row count can rise when a body gets closer but shorter: compare the aligned (difflib) distance too.
 
    Ask the compiler before guessing. `tools/rtl_dump.sh <file.c> [letters] [function]` prints the
    function's part of GCC's dumps (`l` local, `g` global allocation, `L` loop, `S` schedule,

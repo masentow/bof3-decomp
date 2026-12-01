@@ -3,7 +3,7 @@
 #include "area/map.h"
 
 /* func_801FC498 */
-MATCH static void Scene_RhapalaCheckpointPart1Run(void) {
+MATCH void Scene_RhapalaCheckpointPart1Run(void) {
     switch (g_ScenarioState.step) {
         case 0:
             if (g_GameStateIndex != GAME_REQUEST_MESSAGE) {
@@ -83,7 +83,7 @@ MATCH static void Scene_RhapalaCheckpointPart1Run(void) {
 }
 
 /* func_801FC718 */
-MATCH static void Scene_RhapalaCheckpointPart2Run(void) {
+MATCH void Scene_RhapalaCheckpointPart2Run(void) {
     u8 slot;
 
     switch (g_ScenarioState.step) {
@@ -97,7 +97,7 @@ MATCH static void Scene_RhapalaCheckpointPart2Run(void) {
             g_ScenarioState.step = 2;
             break;
         case 2:
-            if (g_SysThreads[2].state == 0) {
+            if (WINDOW_EFFECT_IDLE()) {
                 g_ScriptVars[0]      = 3;
                 g_ScenarioState.step = 3;
             }
@@ -105,7 +105,7 @@ MATCH static void Scene_RhapalaCheckpointPart2Run(void) {
         case 3:
             if (g_ScriptVars[0] == 0xF) {
                 g_ScenarioState.step = 4;
-                D_80146258 |= 8;
+                g_GameFlags |= 8;
             }
             break;
         case 4:
@@ -113,7 +113,7 @@ MATCH static void Scene_RhapalaCheckpointPart2Run(void) {
                 slot                        = Actor_FindFreeSpawned();
                 g_ScratchPad.cells.bytes[0] = slot;
                 if ((slot & BYTE_MASK) != GAME_NONE) {
-                    g_SpawnedActors[slot].header.flags                          = 1;
+                    g_SpawnedActors[slot].header.flags                          = ACTOR_FLAG_IN_USE;
                     g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type           = 0x13;
                     g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.x = -0x2AA;
                     g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.y = g_AreaCameraAngle.vy;
@@ -128,7 +128,7 @@ MATCH static void Scene_RhapalaCheckpointPart2Run(void) {
                 slot                        = Actor_FindFreeSpawned();
                 g_ScratchPad.cells.bytes[0] = slot;
                 if ((slot & BYTE_MASK) != GAME_NONE) {
-                    g_SpawnedActors[slot].header.flags                          = 1;
+                    g_SpawnedActors[slot].header.flags                          = ACTOR_FLAG_IN_USE;
                     g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type           = 0x13;
                     g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.x = -0x2AA;
                     g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.y = g_AreaCameraAngle.vy;
@@ -146,7 +146,7 @@ MATCH static void Scene_RhapalaCheckpointPart2Run(void) {
             break;
         case 7:
             g_ScenarioState.step = 8;
-            D_80146258 ^= 8;
+            g_GameFlags ^= 8;
             break;
         case 8:
             if (g_ScriptVars[0] == 9) {
@@ -169,7 +169,7 @@ MATCH static void Scene_RhapalaCheckpointPart2Run(void) {
     }
 }
 
-#include "overlays/area/shared/Actor_SeedPartySlot.h"
+#include "shared/Actor_SeedPartySlot.h"
 
 /* Give the lead party member a field actor of type 6: claim a free slot and seed its row from the member. */
 MATCH void func_801FCB80(s32 variant) {

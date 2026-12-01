@@ -1,7 +1,7 @@
 /* area188: code that recurs in other area overlays. */
 #include "area188_13.h"
 
-#include "shared/Area_DrawSpinTriangle.h"
+#include "overlays/area/shared/Area_DrawSpinTriangle.h"
 
 MATCH static void Area_DrawSpinTriangle(const SpinEffect* spin) {
     Area_DrawSpinTriangleOn(spin, 2);
@@ -154,7 +154,7 @@ MATCH static void Area_BlackShipSpawnLaunch(void) {
     slot = Actor_FindFreeSpawned() & BYTE_MASK;
     if (slot != GAME_NONE) {
         spawned_actor               = &g_SpawnedActors[slot];
-        spawned_actor->header.flags = 1;
+        spawned_actor->header.flags = ACTOR_FLAG_IN_USE;
         spawned_actor->type         = 0xB9;
     }
 }

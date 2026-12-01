@@ -9,7 +9,7 @@ MATCH static s32 Area_RunMode(void) {
 }
 
 /* func_801F2CA8 */
-MATCH static void Area_RingGrowStart(void) {
+MATCH void Area_RingGrowStart(void) {
     Actor* work = SELF(Actor);
 
     work->timer    = 40;
@@ -20,7 +20,7 @@ MATCH static void Area_RingGrowStart(void) {
 }
 
 /* func_801F2CFC */
-MATCH static void Area_RingGrowRun(void) {
+MATCH void Area_RingGrowRun(void) {
     u8     remaining;
     Actor* actor;
 
@@ -35,7 +35,7 @@ MATCH static void Area_RingGrowRun(void) {
 }
 
 /* func_801F2D80 */
-MATCH static void Area_ClearActor(void) {
+MATCH void Area_ClearActor(void) {
     Actor_Clear();
 }
 
@@ -620,3 +620,5 @@ MATCH static void Area_RelayPlatformInit(void) {
         func_801A4BC0(0xB, 8, 0x50);
     }
 }
+
+Callback g_AreaModeHandlers[3] = {Area_RingGrowStart, Area_RingGrowRun, Area_ClearActor};

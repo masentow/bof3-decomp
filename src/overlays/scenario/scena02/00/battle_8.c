@@ -2,7 +2,7 @@
 #include "scena02_00.h"
 #include "area/map.h"
 
-#include "overlays/area/shared/Actor_SeedPartySlot.h"
+#include "shared/Actor_SeedPartySlot.h"
 
 /* Runs the scene script one step per frame, keyed on g_ScenarioState.step. */
 /* func_801F8740 */
@@ -10,30 +10,30 @@ MATCH static void Scene_Battle8Part1Run(void) {
     switch (g_ScenarioState.step) {
         case 0:
             if (g_ScriptVars[0] == 3) {
-                func_801C601C(4);
+                Area_ScrollStartRoute(4);
                 g_ScenarioState.step = 1;
             }
             break;
         case 1:
             if (g_ScriptVars[0] == 8) {
-                func_801BFE34(TO_COORD(7), TO_COORD(0xE), 0xE);
+                Game_BattleStartEncounter(TO_COORD(7), TO_COORD(0xE), 0xE);
                 g_ScenarioState.step = 2;
             }
             break;
         case 2:
             if (g_ScriptVars[0] == 0xB) {
-                func_801C7A54(0xE);
+                Game_BattleStartScripted(0xE);
                 g_ScenarioState.step = 3;
             }
             break;
         case 3:
             if (g_ScriptVars[0] == 0xC) {
                 g_ScriptVars[2] = 1;
-                func_801BE1B0(0x12);
+                Scene_SetupParty(0x12);
                 g_ScenarioState.step = 4;
                 SYS_SetFlag(g_SceneFlags, 7);
                 SYS_SetFlag(g_SceneFlags, 0x3E);
-                func_8019FA28(0x1A, TO_COORD(0x34), TO_COORD(8), 0x84);
+                Game_RequestAreaChange(AREA_ID_MCNEIL_MANOR_COURTYARD, TO_COORD(0x34), TO_COORD(8), AREA_ENTRY_MAP_LOADING | FACING_DOWN_RIGHT);
                 g_GamePrevSelection = 0x1F;
             }
             break;
@@ -70,23 +70,23 @@ MATCH static void Scene_Battle8Part1Run(void) {
             }
             break;
         case 8:
-            if (g_PartyFieldOrder[0] == 0) {
+            if (g_PartyFieldOrder[0] == CHAR_ID_RYU_YOUNG) {
                 if (!SYS_TestFlag(g_SceneFlags, 9) && (u32)((u16)COORD_INT(g_Game.members[0].pos.x) - 4) < 2 && COORD_INT(g_Game.members[0].pos.y) < 5 && g_Game.members[0].unk_4B == 0x42 &&
-                    g_Game.members[0].facing == 1) {
+                    g_Game.members[0].facing == FACING_UP) {
                     Game_SetScriptActive();
                     g_ScriptVars[3] = 1;
                     SYS_SetFlag(g_SceneFlags, 9);
                     g_ScenarioState.step = 9;
                 }
                 if (!SYS_TestFlag(g_SceneFlags, 0xA) && (u32)((u16)COORD_INT(g_Game.members[0].pos.x) - 8) < 2 && COORD_INT(g_Game.members[0].pos.y) < 9 && g_Game.members[0].unk_4B == 0x42 &&
-                    g_Game.members[0].facing == 1) {
+                    g_Game.members[0].facing == FACING_UP) {
                     Game_SetScriptActive();
                     g_ScriptVars[3] = 5;
                     SYS_SetFlag(g_SceneFlags, 0xA);
                     g_ScenarioState.step = 10;
                 }
                 if (!SYS_TestFlag(g_SceneFlags, 0xB) && (u32)((u16)COORD_INT(g_Game.members[0].pos.x) - 0xC) < 2 && COORD_INT(g_Game.members[0].pos.y) < 5 && g_Game.members[0].unk_4B == 0x42 &&
-                    g_Game.members[0].facing == 1) {
+                    g_Game.members[0].facing == FACING_UP) {
                     Game_SetScriptActive();
                     g_ScriptVars[3] = 10;
                     SYS_SetFlag(g_SceneFlags, 0xB);
@@ -125,7 +125,7 @@ MATCH static void Scene_Battle8Part1Run(void) {
     }
 }
 
-#include "overlays/area/shared/Actor_SeedPartySlot.h"
+#include "shared/Actor_SeedPartySlot.h"
 
 /* func_801F8C78 */
 MATCH static void Scene_Battle8Part2Run(void) {
@@ -146,7 +146,7 @@ MATCH static void Scene_Battle8Part2Run(void) {
             slot                        = Actor_FindFreeSpawned();
             g_ScratchPad.cells.bytes[0] = slot;
             if ((slot & BYTE_MASK) != GAME_NONE) {
-                g_SpawnedActors[slot].header.flags                          = 1;
+                g_SpawnedActors[slot].header.flags                          = ACTOR_FLAG_IN_USE;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type           = 0x13;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.x = g_AreaCameraAngle.vx;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.y = g_AreaCameraAngle.vy;
@@ -162,7 +162,7 @@ MATCH static void Scene_Battle8Part2Run(void) {
             slot                        = Actor_FindFreeSpawned();
             g_ScratchPad.cells.bytes[0] = slot;
             if ((slot & BYTE_MASK) != GAME_NONE) {
-                g_SpawnedActors[slot].header.flags                          = 1;
+                g_SpawnedActors[slot].header.flags                          = ACTOR_FLAG_IN_USE;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type           = 0x13;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.x = g_AreaCameraAngle.vx;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].camera_angle.y = g_AreaCameraAngle.vy;
@@ -185,10 +185,10 @@ MATCH static void Scene_Battle8Part2Run(void) {
             if (g_ScriptVars[0] != 0x63) {
                 break;
             }
-            D_80146258 |= 8;
+            g_GameFlags |= 8;
             SND_BGMPlay(0x20, BGM_CUE_LEVEL_DEFAULT, BGM_CUE_SHAPE_DEFAULT);
             g_ScenarioState.step = 5;
-            D_80146258 |= 0x80;
+            g_GameFlags |= 0x80;
             break;
         case 5:
             if (g_ScriptVars[0] != 0x71) {
@@ -202,10 +202,10 @@ MATCH static void Scene_Battle8Part2Run(void) {
                 break;
             }
             g_ScriptVars[2] = 0;
-            D_80146258 ^= 8;
-            func_801C1E3C(0);
+            g_GameFlags ^= 8;
+            Game_ScenarioDispatch(0);
             g_ScenarioState.step = 7;
-            D_80146258 ^= 0x80;
+            g_GameFlags ^= 0x80;
             Game_RequestAreaChange(AREA_ID_MCNEIL_MANOR, TO_COORD(0x22), TO_COORD(0x26), AREA_ENTRY_MAP_LOADING);
             break;
         case 7:
@@ -218,7 +218,7 @@ MATCH static void Scene_Battle8Part2Run(void) {
     }
 }
 
-#include "overlays/area/shared/Actor_SeedPartySlot.h"
+#include "shared/Actor_SeedPartySlot.h"
 
 /* func_801F9134 */
 MATCH static void Scene_Battle8Part3Run(void) {
@@ -257,7 +257,7 @@ MATCH static void Scene_Battle8Part3Run(void) {
             break;
         case 7:
             if (g_ScriptVars[0] == 2) {
-                func_801BFE34(0x200000, 0x260000, 8);
+                Game_BattleStartEncounter(0x200000, 0x260000, 8);
                 g_ScenarioState.step = 8;
             }
             break;

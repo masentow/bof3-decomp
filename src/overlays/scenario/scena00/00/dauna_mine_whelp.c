@@ -128,7 +128,7 @@ MATCH void Scene_DaunaMineWhelpPart1Run(void) {
             id                          = Actor_FindFreeSpawned();
             g_ScratchPad.cells.bytes[0] = id;
             if (id != 0xFFu) {
-                g_SpawnedActors[g_ScratchPad.cells.bytes[0]].header.flags = 1;
+                g_SpawnedActors[g_ScratchPad.cells.bytes[0]].header.flags = ACTOR_FLAG_IN_USE;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].type         = 0x1Eu;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].pos.x.fixed  = g_Game.members[0].pos.x.fixed;
                 g_SpawnedActors[g_ScratchPad.cells.bytes[0]].pos.y.fixed  = g_Game.members[0].pos.y.fixed;
@@ -194,7 +194,7 @@ MATCH void Scene_DaunaMineWhelpPart1Run(void) {
             }
             SYS_SetFlag(g_SceneFlags, 4u);
             Game_RequestAreaChange(AREA_ID_DAUNA_MINE_WHELP, TO_COORD(99), TO_COORD(17), FACING_RIGHT);
-            g_GameRequestType    = 9u;
+            g_GameRequestType    = UI_MODE_WHITE_IN;
             g_GameEntryMode      = GAME_NONE;
             g_ScenarioState.step = 0xBu;
             return;
@@ -245,7 +245,7 @@ MATCH void Scene_DaunaMineWhelpPart1Run(void) {
 
         case 15:
             if (g_ScriptVarsReq.byte == 7u) {
-                func_801BFE34(g_Game.members[0].pos.x.fixed, g_Game.members[0].pos.y.fixed, 1u);
+                Game_BattleStartEncounter(g_Game.members[0].pos.x.fixed, g_Game.members[0].pos.y.fixed, 1u);
                 Game_BattleStartScripted(1u);
                 SYS_SetFlag(g_SceneFlags, 5u);
                 g_ScenarioState.step = 0x10u;
@@ -286,7 +286,7 @@ MATCH void Scene_DaunaMineWhelpPart2Run(void) {
 
         case 11:
             if (g_ScriptVarsReq.byte == 0xB) {
-                func_801BFE34(g_Game.members[0].pos.x.fixed, g_Game.members[0].pos.y.fixed, 4);
+                Game_BattleStartEncounter(g_Game.members[0].pos.x.fixed, g_Game.members[0].pos.y.fixed, 4);
                 Game_BattleStartScripted(4);
                 g_ScenarioState.step = 0xC;
             }
@@ -309,7 +309,7 @@ MATCH void Scene_DaunaMineWhelpPart2Run(void) {
 
         case 21:
             if (g_ScriptVarsReq.byte == 5) {
-                func_801BFE34(g_Game.members[0].pos.x.fixed, g_Game.members[0].pos.y.fixed, 5);
+                Game_BattleStartEncounter(g_Game.members[0].pos.x.fixed, g_Game.members[0].pos.y.fixed, 5);
                 Game_BattleStartScripted(5);
                 g_ScenarioState.step = 0x16;
             }
@@ -326,7 +326,7 @@ MATCH void Scene_DaunaMineWhelpPart2Run(void) {
 
         case 31:
             if (g_ScriptVarsReq.byte == 4) {
-                func_801BFE34(g_Game.members[0].pos.x.fixed, g_Game.members[0].pos.y.fixed, 6);
+                Game_BattleStartEncounter(g_Game.members[0].pos.x.fixed, g_Game.members[0].pos.y.fixed, 6);
                 Game_BattleStartScripted(6);
                 g_ScenarioState.step = 0x20;
             }

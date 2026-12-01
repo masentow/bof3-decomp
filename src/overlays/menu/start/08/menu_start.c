@@ -10,10 +10,8 @@ static void Menu_StartOpenStatsPanels(void);
 static void Menu_StartOpenEquipmentPanel(void);
 
 /* Seeds the save image from one starting point of the D_801EBA44 table. */
-#ifdef NON_MATCHING
-NON_MATCHING void func_801D0F2C(u8 start) {
+MATCH void func_801D0F2C(u8 start) {
     u8*       stage;
-    u8*       cell;
     u8*       src;
     u8        member;
     u16       item;
@@ -21,6 +19,7 @@ NON_MATCHING void func_801D0F2C(u8 start) {
     u8        id;
     u8        vital;
     s32       i;
+    s32       scenario_count;
     s32       j;
     SaveData* save;
     u8*       row;
@@ -47,7 +46,7 @@ NON_MATCHING void func_801D0F2C(u8 start) {
         g_Characters[D_80181B18].character_id                = 8;
         g_Characters[D_80181B18].base.evasion                = 0xC;
     }
-    EMI_PartyLoadArchives(g_ScratchPad.cells.bytes[0], g_ScratchPad.cells.bytes[1], g_ScratchPad.cells.bytes[2], 0);
+    EMI_PartyLoadArchives(g_ScratchPad.cells.bytes[0], g_ScratchPad.cells.bytes[1], g_ScratchPad.cells.bytes[2], EMI_FAMILY_PL);
     g_PartySize = 0;
     src         = D_801EBA44[start].party;
     for (i = 0; i < 3; i++) {
@@ -86,8 +85,9 @@ NON_MATCHING void func_801D0F2C(u8 start) {
     for (i = 0; i < 0x10; i++) {
         g_SaveData.scene_event_flags[i] = D_801EC214[start][i];
     }
-    save = &g_SaveData;
-    for (i = 0; i < SCENARIO_COUNT; i++) {
+    save           = &g_SaveData;
+    scenario_count = SCENARIO_COUNT;
+    for (i = 0; i < scenario_count; i++) {
         row = g_SaveData.scene_flag_rows[i];
         if (i < start) {
             row[0]                           = D_801EC174[i][0];
@@ -110,32 +110,28 @@ NON_MATCHING void func_801D0F2C(u8 start) {
         }
     }
     for (i = 0; i < 6; i++) {
-        for (j = 3; j >= 0; j--) {
+        for (j = 0; j < 4; j++) {
             g_BattleTargetRows[i][j] = 0xFF;
         }
     }
     for (i = 0; i < 0xC; i++) {
-        for (j = 3; j >= 0; j--) {
+        for (j = 0; j < 4; j++) {
             D_80145518[i][j] = 0xFF;
         }
     }
     g_SaveData.found_genes = D_801EBA44[start].unk_58;
     if (D_801EBA44[start].unk_58 != 0) {
-        Char_AbilityAdd(0x97, D_80181B17, 0, 0);
+        Char_AbilityAdd(ABILITY_ACCESSION, D_80181B17, 0, 0);
     }
     for (i = 0; i < 3; i++) {
         D_801454F4[i][0] = 0;
         D_801454F4[i][1] = 0;
         D_801454F4[i][2] = 0;
     }
-    cell = &D_801454FF;
     for (j = 0; j < 3; j++) {
-        *cell-- = 0;
+        D_801454F4[3][j] = 0;
     }
 }
-#else
-INCLUDE_ASM(func_801D0F2C);
-#endif
 
 /* D_801448D8 spelled from g_Characters so the block base stays one symbol. */
 #define START_PARTY ((SaveData*)((u8*)g_Characters - DECOMP_OFFSETOF(SaveData, characters)))
@@ -243,7 +239,7 @@ MATCH void Menu_RunStartMain(void) {
 }
 
 /* func_801D1B60 */
-MATCH static void Menu_StartChooseCampIcon(void) {
+MATCH void Menu_StartChooseCampIcon(void) {
     u8*  saved_work;
     u8*  step;
     u16* counter;
@@ -335,7 +331,7 @@ MATCH static void Menu_StartChooseCampIcon(void) {
 }
 
 /* func_801D1F38 */
-MATCH static void Menu_StartEnterCommand(void) {
+MATCH void Menu_StartEnterCommand(void) {
     u8* timer;
 
     Menu_DrawClutStrip(g_WindowClut);
@@ -349,7 +345,7 @@ MATCH static void Menu_StartEnterCommand(void) {
     }
 }
 
-MATCH static void func_801D1FB4(void) {
+MATCH void func_801D1FB4(void) {
     Menu_DrawClutStrip(g_WindowClut);
 }
 
@@ -534,7 +530,7 @@ MATCH void Menu_StatsChooseMember(void) {
     g_UIPanelTasks[19].active = 1;
     g_UIPanelTasks[19].pos.vx = g_UIPanelTasks[selection_index + 4].pos.vx;
     g_UIPanelTasks[19].pos.vy = g_UIPanelTasks[selection_index + 4].pos.vy;
-    UI_MessageSetVariable(0U, 5U, g_CharSlot[g_PartyFieldOrder[selection_index]] * 0xA4 + panel_data);
+    UI_MessageSetVariable(0U, 5U, g_CharSlot[g_PartyFieldOrder[selection_index]] * PARTY_RECORD_STRIDE + panel_data);
     g_UIPanelTasks[MENU_START_PANEL_DESCRIPTION].u.message.id = 0x12;
     input                                                     = INPUT_REPEATED(g_PadStates[0].pressed, (PADLup | PADLdown));
     count                                                     = Party_CountOrder(PARTY_ORDER_FIELD);
@@ -593,7 +589,7 @@ MATCH void Menu_StatsShowMember(void) {
     panel_data = &g_WindowClut;
     Menu_DrawClutStrip(*panel_data);
     records = panel_data + 0x15;
-    UI_MessageSetVariable(0, 5, g_CharSlot[g_PartyFieldOrder[D_80148656]] * 0xA4 + records);
+    UI_MessageSetVariable(0, 5, g_CharSlot[g_PartyFieldOrder[D_80148656]] * PARTY_RECORD_STRIDE + records);
     g_UIPanelTasks[MENU_START_PANEL_DESCRIPTION].u.message.id = 0x12;
     if (D_80148654 == 0) {
         if (g_PadStates[0].pressed & g_InputMasks[MENU_INPUT_CANCEL]) {

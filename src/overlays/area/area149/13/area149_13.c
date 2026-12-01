@@ -64,7 +64,7 @@ MATCH static void func_801F2DAC(void) {
 #include "shared/Area_DrawScreenTint.h"
 
 MATCH void Area_DrawScreenTint(void) {
-    Screen_DrawTintLayer(5, (GetTPage(TPAGE_DEPTH_4BIT, TPAGE_ABR_SUB, FONT_TPAGE_X, FONT_TPAGE_Y) & HALF_MASK));
+    Screen_DrawTintLayer(GFX_LAYER_SCENE_BACK, (GetTPage(TPAGE_DEPTH_4BIT, TPAGE_ABR_SUB, FONT_TPAGE_X, FONT_TPAGE_Y) & HALF_MASK));
 }
 
 #include "overlays/area/shared/Actor_PlaceAtFocus.h"
@@ -77,7 +77,7 @@ MATCH static void Area_RunSubStep(void) {
     SYS_DISPATCH_BYTE(g_AreaSubStepHandlers, SELF(Actor)->work[1]);
 }
 
-MATCH static void func_801F2F40(void) {
+MATCH void func_801F2F40(void) {
     if (g_AreaCameraOffsetZ < 0x880) {
         g_PartyActors[0].unk_78 = 1;
         g_ScriptVars[0]         = 10;
@@ -88,7 +88,7 @@ MATCH static void func_801F2F40(void) {
     g_ScriptState->cursor -= 2;
 }
 
-MATCH static void func_801F2FC4(void) {
+MATCH void func_801F2FC4(void) {
     if (g_AreaCameraOffsetZ < 0x680) {
         *g_ScriptVars = 0xF;
         SND_SEPlay(0U);
@@ -101,7 +101,7 @@ MATCH static void func_801F2FC4(void) {
     g_ScriptState->cursor -= 2;
 }
 
-MATCH static void func_801F3068(void) {
+MATCH void func_801F3068(void) {
     if (g_AreaCameraOffsetZ == 0) {
         *g_ScriptVars = 0x14;
         SND_SEPlay(1);
@@ -114,7 +114,7 @@ MATCH static void func_801F3068(void) {
     g_ScriptState->cursor -= 2;
 }
 
-MATCH static void func_801F3108(void) {
+MATCH void func_801F3108(void) {
     Area_LiftDustSpawn(-1);
     g_ScriptState->cursor = (g_ScriptState->cursor - 2);
 }
@@ -258,7 +258,7 @@ MATCH static void Area_LiftRideInit(void) {
     s32 y;
     s32 x;
 
-    if (g_GameLastAreaId == 0x94) {
+    if (g_GameLastAreaId == AREA_ID_CAER_XHAN_LIFT_AREA) {
         D_80147A8E += 22;
         y = g_AreaFocus.y.fixed;
         /* FAKE: keeps the focus x load after the integer-half store; pure C differs in 11 rows. */
@@ -274,7 +274,7 @@ MATCH static void Area_LiftRideInit(void) {
             D_801448EE       = 0x5A;
         }
     }
-    if (g_GameLastAreaId == 0xA7) {
+    if (g_GameLastAreaId == AREA_ID_MYRIA_STATION_WORKERS) {
         g_PartyActors[0].unk_77 = 2;
         g_AreaSceneMode         = 2;
         g_SceneEventMode        = 0x21;
@@ -283,3 +283,5 @@ MATCH static void Area_LiftRideInit(void) {
         D_801448EE              = 0x5A;
     }
 }
+
+Callback g_AreaSubStepHandlers[4] = {func_801F2F40, func_801F2FC4, func_801F3068, func_801F3108};

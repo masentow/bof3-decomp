@@ -19,7 +19,7 @@ MATCH void BMagic_UpdateBurn(void) {
     }
 }
 
-MATCH static void BMagic_SpawnBurnFlames(void) {
+MATCH void BMagic_SpawnBurnFlames(void) {
     u32          i;
     u8           slot;
     PartyMember* actor;
@@ -33,7 +33,7 @@ MATCH static void BMagic_SpawnBurnFlames(void) {
     WorldPos_Copy(&task->pos, &actor->pos);
     task->param.tick = 0;
     for (i = 0; i < 8; i++) {
-        slot                               = Battle_AllocEffect(1, 47);
+        slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 47);
         work                               = SELF(PartyMember);
         g_BattleEffects[slot].arg.count    = (i + 1) * 4;
         g_BattleEffects[slot].target.party = work;
@@ -56,7 +56,7 @@ MATCH static void BMagic_SpawnBurnFlames(void) {
 
 /* Counts the effect timer up; at 16 applies the damage flags 0x10 to the battlers of the target selector and advances the mode. */
 /* func_801EEE20 */
-MATCH static void BMagic_ApplyBurnDamage(void) {
+MATCH void BMagic_ApplyBurnDamage(void) {
     u8 timer;
 
     timer                        = SELF(PartyMember)->arg.count + 1;
@@ -82,7 +82,7 @@ MATCH static void BMagic_UpdateBurnSprites(void) {
 }
 
 /* func_801EEFF4 */
-MATCH static void BMagic_BurnFlameStart(void) {
+MATCH void BMagic_BurnFlameStart(void) {
     PartyMember* src;
     PartyMember* dest;
     s32          z;
@@ -103,7 +103,7 @@ MATCH static void BMagic_BurnFlameStart(void) {
     }
 }
 
-MATCH static void func_801EF0A4(void) {
+MATCH void func_801EF0A4(void) {
     PartyMember* member;
     s32          sum;
 
@@ -167,7 +167,7 @@ MATCH static void BMagic_DrawBurnSprites(void) {
         g_ScratchPadVectors[3].vz    = 0;
         x                            = (g_ScratchPadVectors[1].vx << 9) + SELF(PartyMember)->pos.x.fixed;
         y                            = (g_ScratchPadVectors[1].vx << 9) + SELF(PartyMember)->pos.y.fixed;
-        tpage                        = getTPage(0, 1, 320, 256);
+        tpage                        = getTPage(TPAGE_DEPTH_4BIT, TPAGE_ABR_ADD, 320, 256);
         SetDrawMode(GFX_CURSOR(DR_MODE), 0, 1, tpage, NULL);
         Area_CellAddPrim(x, y, 2, sizeof(DR_MODE));
         prim = GFX_CURSOR(POLY_GT4);
@@ -261,3 +261,5 @@ MATCH static void BMagic_DrawBurnFlameTris(void) {
     tpage = getTPage(TPAGE_DEPTH_4BIT, TPAGE_ABR_HALF, 320, 256);
     GFX_ADD_DITHERED_DRAW_MODE(BMAGIC_LAYER_BEHIND_BATTLERS, tpage);
 }
+
+StepHandlers5 g_BMagicBurnStepHandlers = {{BMagic_SpawnBurnFlames, BMagic_ApplyBurnDamage, Effect_NextStepOnWorkLastTick, Effect_CountDownTimerNextStep, Effect_MarkDamagedOnZeroTick}};

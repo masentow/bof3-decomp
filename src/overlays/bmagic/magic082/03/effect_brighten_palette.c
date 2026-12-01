@@ -22,14 +22,14 @@ MATCH static void BMagic_SteroidsFade(void) {
         GFX_PaletteFreeFadeTarget(g_Battle.selected_actor);
         Battle_FadePoisonedBattler(g_Battle.target_selector);
         if (Battle_CanTarget(D_800B6BF0[SELF(PartyMember)->pick.variant], g_Battle.target_selector) & BYTE_MASK) {
-            slot                               = Battle_AllocEffect(1, 72) & BYTE_MASK;
+            slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 72) & BYTE_MASK;
             g_BattleEffects[slot].target.party = SELF(PartyMember);
             g_BattleEffects[slot].pick.variant = SELF(PartyMember)->pick.variant;
             g_BattleEffects[slot].arg.count    = 1;
             g_BattleEffects[slot].timer        = 0;
             SELF(PartyMember)->param.tick++;
         } else {
-            slot                               = Battle_AllocEffect(1, 72) & BYTE_MASK;
+            slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 72) & BYTE_MASK;
             g_BattleEffects[slot].target.party = SELF(PartyMember);
             g_BattleEffects[slot].pick.variant = 8;
             g_BattleEffects[slot].arg.count    = 1;
@@ -76,7 +76,7 @@ MATCH s32 BMagic_SteroidsPickVariant(void) {
                 g_Battle.action_id = ABILITY_SPEED;
                 result             = 1;
                 break;
-            case 0x14:
+            case ABILITY_DISEMBOWEL:
             case 0x117:
                 g_Battle.action_id = ABILITY_MIGHT;
                 result             = 2;
@@ -261,3 +261,6 @@ MATCH static void func_801EFFE8(void) {
         SELF(PartyMember)->header.step += 1;
     }
 }
+
+Callback g_BMagicEffectModeHandlers[2]       = {BMagic_SteroidsRingRun, BMagic_DispatchEffectStepAt5};
+Callback g_BMagicSteroidsRingStepHandlers[3] = {Effect_CountUpAndStep, Effect_StepWhileTickUnderThree, Effect_TickOnTimerZero};

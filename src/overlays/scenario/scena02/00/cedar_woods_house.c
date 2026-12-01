@@ -3,7 +3,7 @@
 #include "area/map.h"
 
 #include "shared/etc.h"
-#include "overlays/area/shared/Actor_SeedPartySlot.h"
+#include "shared/Actor_SeedPartySlot.h"
 
 /* func_801F936C */
 MATCH static void Scene_CedarWoodsHouseRun(void) {
@@ -31,7 +31,7 @@ MATCH static void Scene_CedarWoodsHouseRun(void) {
                 break;
             }
             g_AreaDrawFlags = 0;
-            func_801C16B8();
+            Char_RebuildPartyStats();
             g_ScenarioState.step = 0x15;
             SND_SeqFadeOut(0, 0, 4, 0x1E);
             break;

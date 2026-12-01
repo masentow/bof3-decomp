@@ -56,11 +56,11 @@ MATCH void func_800C19B4(void) {
 }
 
 /* func_800C19D8 */
-MATCH static void Boss_DoNothing(void) {
+MATCH void Boss_DoNothing(void) {
 }
 
 /* func_800C19E0 */
-MATCH static void Boss_DoNothing_800C19E0(void) {
+MATCH void Boss_DoNothing_800C19E0(void) {
 }
 
 /* func_800C19E8 */
@@ -96,19 +96,19 @@ MATCH static void Boss_EnemyScriptMode2(s32 mode) {
     D_800C2D18[(u8)mode]();
 }
 
-MATCH static void func_800C1B50(void) {
+MATCH void func_800C1B50(void) {
     if (g_Game.members[0].u.turn.command.target == 4) {
         g_Battle.target_selector = 5;
     }
 }
 
 /* func_800C1B74 */
-MATCH static void Boss_DoNothing_800C1B74(void) {
+MATCH void Boss_DoNothing_800C1B74(void) {
 }
 
 /* Boss_DoNothing_800C1B7C */
 /* func_800C1B7C */
-MATCH static void Boss_DoNothing_800C1B7C(void) {
+MATCH void Boss_DoNothing_800C1B7C(void) {
 }
 
 /* func_800C1B84 */
@@ -123,9 +123,9 @@ MATCH static void func_800C1BC8(void) {
     } else {
         SYS_SetFlag(g_SceneFlags, 55U);
     }
-    g_BattleCurrentEnemy->script         = &D_800C2C50;
+    g_BattleCurrentEnemy->script         = D_800C2C50;
     g_BattleCurrentEnemy->script_handler = Boss_EnemyScriptMode3;
-    g_BattleCurrentEnemy->sound_ids      = &D_800C2C9C;
+    g_BattleCurrentEnemy->sound_ids      = D_800C2C9C;
     SELF(PartyMember)->header.mode       = 2;
     Script_AnimStepLoop();
 }
@@ -135,18 +135,18 @@ MATCH static void Boss_EnemyScriptMode3(s32 mode) {
     D_800C2D54[(u8)mode]();
 }
 
-MATCH static void func_800C1CA4(void) {
+MATCH void func_800C1CA4(void) {
     if (g_Game.members[0].u.turn.command.target == 4) {
         g_Battle.target_selector = 5;
     }
 }
 
 /* func_800C1CC8 */
-MATCH static void Boss_DoNothing_800C1CC8(void) {
+MATCH void Boss_DoNothing_800C1CC8(void) {
 }
 
 /* func_800C1CD0 */
-MATCH static void Boss_DoNothing_800C1CD0(void) {
+MATCH void Boss_DoNothing_800C1CD0(void) {
 }
 
 MATCH void func_800C1CD8(void) {
@@ -181,7 +181,7 @@ MATCH void func_800C1DC4(void) {
         g_BattleCurrentEnemy->script = D_800C2C5C;
     }
     g_BattleCurrentEnemy->script_handler = Boss_EnemyScriptMode4;
-    g_BattleCurrentEnemy->sound_ids      = &D_800C2CA4;
+    g_BattleCurrentEnemy->sound_ids      = D_800C2CA4;
     SELF(PartyMember)->header.mode       = 2;
     Script_AnimStepLoop();
 }
@@ -212,7 +212,7 @@ MATCH static void Boss_RunStep(void) {
     SYS_DISPATCH_TASK(g_BossStepHandlers, 2, g_Self);
 }
 
-MATCH static void func_800C203C(void) {
+MATCH void func_800C203C(void) {
     Actor* work;
 
     work = g_Self;
@@ -220,11 +220,11 @@ MATCH static void func_800C203C(void) {
 }
 
 /* func_800C2064 */
-MATCH static void Boss_DoNothing_800C2064(void) {
+MATCH void Boss_DoNothing_800C2064(void) {
 }
 
 /* func_800C206C */
-MATCH static void Boss_DoNothing_800C206C(void) {
+MATCH void Boss_DoNothing_800C206C(void) {
 }
 
 /* func_800C2074 */
@@ -233,11 +233,11 @@ MATCH static void Boss_EnemyScriptMode4(s32 mode) {
 }
 
 /* func_800C20AC */
-MATCH static void Boss_ClearAction(void) {
+MATCH void Boss_ClearAction(void) {
     g_Battle.action_type = BATTLE_ACTION_NONE;
 }
 
-MATCH static void func_800C20BC(void) {
+MATCH void func_800C20BC(void) {
     EnemyBattler* work;
 
     work = g_BattleCurrentEnemy;
@@ -247,7 +247,7 @@ MATCH static void func_800C20BC(void) {
 }
 
 /* func_800C210C */
-MATCH static void Boss_DoNothing_800C210C(void) {
+MATCH void Boss_DoNothing_800C210C(void) {
 }
 
 #include "overlays/boss/shared/Boss_InstallBattleHooks.h"
@@ -503,3 +503,49 @@ MATCH static void func_800C2AA4(void) {
         D_801EBF5C = g_Game.members[0].pos.z.fixed;
     }
 }
+
+u8 D_800C2C38[12] = {0x03, 0x83, 0x04, 0x84, 0x05, 0x85, 0x04, 0x84, 0x03, 0x83, 0x00, 0x00};
+
+u8 D_800C2C44[12] = {0x03, 0x83, 0x04, 0x84, 0x05, 0x85, 0x04, 0x84, 0x03, 0x83, 0x00, 0x00};
+
+u8 D_800C2C50[12] = {0x03, 0x83, 0x04, 0x84, 0x05, 0x85, 0x04, 0x84, 0x03, 0x83, 0x00, 0x00};
+
+u8 D_800C2C5C[12] = {0x82, 0x02, 0x82, 0x02, 0x82, 0x02, 0x82, 0x02, 0x82, 0x02, 0x00, 0x00};
+
+u8 D_800C2C68[12] = {0x83, 0x03, 0x83, 0x03, 0x83, 0x03, 0x83, 0x03, 0x83, 0x03, 0x00, 0x00};
+
+u8 D_800C2C74[12] = {0x02, 0x82, 0x02, 0x82, 0x02, 0x82, 0x02, 0x82, 0x02, 0x82, 0x00, 0x00};
+
+u8 D_800C2C80[12] = {0x03, 0x83, 0x03, 0x83, 0x03, 0x83, 0x03, 0x83, 0x02, 0x82, 0x00, 0x00};
+
+u16 D_800C2C8C[4] = {0x0602, 0x0602, 0xFFFF, 0xFFFF};
+
+u16 D_800C2C94[4] = {0x0602, 0x0602, 0xFFFF, 0xFFFF};
+
+u16 D_800C2C9C[4] = {0x0602, 0x0602, 0xFFFF, 0xFFFF};
+
+u16 D_800C2CA4[4] = {0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF};
+
+Callback g_BossModeHandlers[12] = {func_800C1890,      Boss_EndEntrance,    Battle_EnemyRequestStance, Battle_EnemyRunIdle,       Battle_EnemyModeStartAction, Battle_EnemyRunStrike,
+                                   Battle_EnemyRunHit, Battle_EnemyRunCast, Battle_EnemyRunAction,     Battle_EnemyRunEscapeStep, Battle_EnemyDoNothing,       func_801E5288};
+
+Callback g_BossEnemyScriptModeHandlers[3] = {func_800C19B4, Boss_DoNothing, Boss_DoNothing_800C19E0};
+
+Callback D_800C2CE8[12] = {func_800C1A2C,      Boss_EndEntrance2,   Battle_EnemyRequestStance, Battle_EnemyRunIdle,       Battle_EnemyModeStartAction, Battle_EnemyRunStrike,
+                           Battle_EnemyRunHit, Battle_EnemyRunCast, Battle_EnemyRunAction,     Battle_EnemyRunEscapeStep, Battle_EnemyDoNothing,       func_801E5288};
+
+Callback D_800C2D18[3] = {func_800C1B50, Boss_DoNothing_800C1B74, Boss_DoNothing_800C1B7C};
+
+Callback D_800C2D24[12] = {func_800C1BC8,      Battle_EnemyDoNothing, Battle_EnemyRequestStance, Battle_EnemyRunIdle,       Battle_EnemyModeStartAction, Battle_EnemyRunStrike,
+                           Battle_EnemyRunHit, Battle_EnemyRunCast,   Battle_EnemyRunAction,     Battle_EnemyRunEscapeStep, Battle_EnemyDoNothing,       func_801E5288};
+
+Callback D_800C2D54[3] = {func_800C1CA4, Boss_DoNothing_800C1CC8, Boss_DoNothing_800C1CD0};
+
+Callback D_800C2D60[13] = {func_800C1DC4,         Battle_EnemyDoNothing, Battle_EnemyRequestStance, Battle_EnemyRunIdle,       Battle_EnemyModeStartAction, Battle_EnemyRunStrike,
+                           Boss_RunStep_800C1EE4, Battle_EnemyRunCast,   Battle_EnemyRunAction,     Battle_EnemyRunEscapeStep, Battle_EnemyDoNothing,       func_801E5288,
+                           Boss_RunStep};
+
+Callback D_800C2D94[6] = {Battle_EnemyEnterStep1, Battle_EnemyRunDamage, Battle_EnemyEnterStep1, Battle_EnemyRunRecoil, func_800C1F28, Battle_EnemyRunHPChange};
+
+Callback g_BossStepHandlers[3] = {func_800C203C, Boss_DoNothing_800C2064, Boss_DoNothing_800C206C};
+Callback D_800C2DB8[3]         = {Boss_ClearAction, func_800C20BC, Boss_DoNothing_800C210C};

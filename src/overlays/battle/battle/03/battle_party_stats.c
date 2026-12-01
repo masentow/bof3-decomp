@@ -120,7 +120,7 @@ MATCH void Battle_SaveMemberStats(u32 battler_index) {
     u16 flags;
 
     battler_index &= BYTE_MASK;
-    off = battler_index * 320u;
+    off = battler_index * BATTLE_PARTY_STRIDE;
     if ((((u8*)(g_Game.members))[off] & 0x1u) != 0u) {
         character_offset                                                             = g_Game.members[battler_index].character_index * PARTY_RECORD_STRIDE;
         /* FAKE: volatile-drop keeps the original load and store order. */
@@ -141,7 +141,7 @@ MATCH void Battle_SaveMemberStats(u32 battler_index) {
 /* Enemy base halfwords, one u16 per 0x118-byte enemy row. */
 
 /* func_801DD978 */
-MATCH void Battle_GetMaxEnemyLevel(void) {
+MATCH void Battle_PickTopLevelEnemy(void) {
     u8  max;
     u8  slot;
     u8  result;

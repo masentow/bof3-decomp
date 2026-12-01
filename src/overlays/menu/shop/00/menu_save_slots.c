@@ -94,7 +94,7 @@ MATCH void SAVE_BuildSlotImage(void) {
     g_SaveData.entry_y        = (u32)g_Game.members[0].pos.y.fixed;
     g_SaveData.area_id        = g_GameAreaId;
     g_SaveData.entry_facing   = g_Game.members[0].facing;
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < ARRAY_COUNT(SAVE_INPUT_MASKS.mask); i++) {
         SAVE_INPUT_MASKS.mask[i] = g_InputMasks[i];
     }
     work    = &g_SaveData;
@@ -146,7 +146,7 @@ MATCH void Menu_InnDrawChoiceWindow(s32 strip_x, s32 strip_y) {
 
     x = strip_x;
     y = strip_y;
-    UI_WindowDraw((x + 4), (y + 4), 82, 72, 0, g_WindowStyle);
+    UI_WindowDraw((x + 4), (y + 4), 82, 72, UI_WINDOW_STYLE_PLAIN, g_WindowStyle);
     Menu_DrawPanelFrame(x, y, 9, 8);
     for (i = 0; (i & BYTE_MASK) < 3U; i++) {
         /* The inner u16 cast keeps the sum grouped as the retail code does. */
@@ -156,7 +156,7 @@ MATCH void Menu_InnDrawChoiceWindow(s32 strip_x, s32 strip_y) {
 }
 
 MATCH void Shop_ClearScreenTile(void) {
-    MenuClearScreenTile();
+    Menu_ClearScreenTile();
 }
 
 /* One 0x18-byte shop filter record: the 0x10-byte key and the packed count word. */
@@ -214,7 +214,7 @@ MATCH static void SAVE_FormatSlot(void) {
     u8 i;
 
     for (i = 0; i < 64; i++) {
-        g_UITextFormatBuffer[i] = 0;
+        g_UITextFormatBuffer[i] = STRING_END;
     }
     TEXT_Format(g_UITextFormatBuffer, D_801D0C98, D_801E5434[D_801E6108], D_801E5434[g_PlayClock.hours / 10], D_801E5434[g_PlayClock.hours % 10], D_801E5434[g_PlayClock.minutes / 10],
                 D_801E5434[g_PlayClock.minutes % 10], D_801E5434[g_Characters[CHAR_INDEX_RYU].level / 10], D_801E5434[*MEM_PTR(u8, SHOP_CLOCK_SECONDS_ADDR) % 10]);

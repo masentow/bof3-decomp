@@ -25,10 +25,10 @@ MATCH static void BMagic_BoneDartStart(void) {
         SELF(PartyMember)->pos.x                        = g_BattleEffectBattler->pos.x;
         SELF(PartyMember)->pos.y                        = g_BattleEffectBattler->pos.y;
         SELF(PartyMember)->pos.z                        = g_BattleEffectBattler->pos.z;
-        first                                           = Battle_AllocEffect(1, 49);
+        first                                           = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 49);
         g_BattleEffects[first & BYTE_MASK].target.party = SELF(PartyMember);
         g_BattleEffects[first & BYTE_MASK].header.mode  = 0;
-        slot                                            = Battle_AllocEffect(1, 49) & BYTE_MASK;
+        slot                                            = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 49) & BYTE_MASK;
         g_BattleEffects[slot].target.party              = SELF(PartyMember);
         g_BattleEffects[slot].param.tick                = first;
         g_BattleEffects[slot].header.mode               = 1;
@@ -230,3 +230,6 @@ MATCH static void BMagic_BoneDartShadowFade(void) {
 MATCH static void Effect_TickDownAndClear_801EF8A4(void) {
     EFFECT_TICK_DOWN_AND_CLEAR();
 }
+
+Callback g_BMagicBoneDartShaftHandlers[4]  = {BMagic_BoneDartShadowRun, BMagic_BoneDartShaftStart, BMagic_BoneDartShaftFly, BMagic_BoneDartShaftBounce};
+Callback g_BMagicBoneDartShadowHandlers[5] = {Effect_TickDownAndClear, BMagic_BoneDartShadowStart, BMagic_BoneDartShadowFollow, BMagic_BoneDartShadowFade, Effect_TickDownAndClear_801EF8A4};

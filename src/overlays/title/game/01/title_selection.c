@@ -34,7 +34,7 @@ MATCH void Title_StartFade(void) { /* func_801D0DF0 */
 
     if ((timer << 0x10) == 0) {
         UI_ModeSet(UI_MODE_FADE_OUT);
-        SND_StartSelectionEffect();
+        Title_StartSelectionEffect();
         g_SysThreads[1].tail.title_screen.state = g_SysThreads[1].tail.title_screen.state + 1u;
     }
 }
@@ -48,7 +48,7 @@ MATCH void Title_StartSelectedGame(void) { /* func_801D0E54 */
         g_SysThreads[1].tail.title_screen.popup.bytes.fade_phase   = 0u;
         g_SysThreads[1].tail.title_screen.popup.bytes.choice_phase = 0u;
         g_SysThreads[1].tail.title_screen.popup.bytes.input_gate   = 0u;
-        SND_StopSelectionEffect();
+        Title_StopSelectionEffect();
         SND_SetBankLayout(0u);
         Actor_ClearAll();
         g_PlayClock.thirtieths = 0u;
@@ -73,7 +73,7 @@ MATCH void Title_WaitInput(void) { /* func_801D0F00 */
         return;
     }
 
-    if (EMI_IsReady() && g_SysThreads[2].state == 0u && (g_PadStates[0].pressed & INPUT_ACTION_BUTTONS) != 0u) {
+    if (EMI_IsReady() && WINDOW_EFFECT_IDLE() && (g_PadStates[0].pressed & INPUT_ACTION_BUTTONS) != 0u) {
         u8  sel;
         u16 bank;
         g_ScenarioState.state_04 = 1u;
@@ -93,7 +93,7 @@ MATCH void Title_WaitInput(void) { /* func_801D0F00 */
 /* func_801D0FB8 */
 MATCH void Title_UpdateChoicePrompt(void) { /* func_801D0FB8 */
     if (g_SysThreads[0].state == 0u) {
-        g_EmiLoadedCharacterIndex               = 0xFFu;
+        g_EmiLoadedCharacterIndex               = GAME_NONE;
         g_SysThreads[1].tail.title_screen.state = 0u;
     } else {
         Title_DrawChoicePrompt();
@@ -108,7 +108,7 @@ MATCH void Title_Leave(void) { /* func_801D1000 */
         return;
     }
 
-    SND_StopSelectionEffect();
+    Title_StopSelectionEffect();
     SND_SetBankLayout(0u);
     SYS_ThreadRegister(0, Game_RunCampMenu);
     SYS_ThreadExit();

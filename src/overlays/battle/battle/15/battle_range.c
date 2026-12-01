@@ -54,7 +54,7 @@ MATCH static void Battle_QueueModeEffect(s32 effect_mode, u8 target_slot) {
     if ((u8)Battle_CanTarget(selector, slot) == 0) {
         mode = 8;
     }
-    slot                               = Battle_AllocEffect(1, 0x48);
+    slot                               = Battle_AllocEffect(BATTLE_EFFECT_MODE_MAGIC, 0x48);
     g_BattleEffects[slot].target.party = SELF(PartyMember);
     g_BattleEffects[slot].pick.work    = mode;
     g_BattleEffects[slot].arg.count    = 1;
@@ -125,11 +125,9 @@ MATCH static void Battle_DrawScreenGradient(void) {
     GFX_AddPrim(GFX_LAYER_BACKDROP, sizeof(POLY_G4));
 }
 
-/* claims `count` packets of `size` bytes for the map cell at the packed (pos_x, pos_y) position: in
- * each pass the largest remaining value pins the packet at base + its index * size.
- */
-#ifdef NON_MATCHING
-NON_MATCHING void func_800AF0F8(s32 pos_x, s32 pos_y, s32* values, u8* base, u8 count, u8 size, u8 seed) {
+/* Depth-sorts and links `count` primitives of `size` bytes into the battle cell at `(pos_x, pos_y)` with layer bias `seed`, or rolls back `g_GfxPrimCursor` when out of cell or arena bounds. */
+/* func_800AF0F8 */
+MATCH void Battle_CellAddPrims(s32 pos_x, s32 pos_y, s32* values, u8* base, u8 count, u8 size, u8 seed) {
     u8*    cursor;
     u8*    next;
     P_TAG* packet;
@@ -147,15 +145,16 @@ NON_MATCHING void func_800AF0F8(s32 pos_x, s32 pos_y, s32* values, u8* base, u8 
     u32    buffer;
     s32    tile_x;
     s32    tile_y;
+    u32    frac_x;
 
-    tile_x = (pos_x >> 16) - g_AreaTileOriginX;
-    tile_y = (pos_y >> 16) - g_AreaTileOriginY;
-    if (pos_x & HALF_MASK) {
+    tile_x = FIX_INT(pos_x) - g_AreaTileOriginX;
+    frac_x = pos_x & HALF_MASK;
+    /* FAKE: keeps tile_x ahead of tile_y without raising its ref count above seed; pure C best 4 rows. */
+    FAKE_BARRIER();
+    tile_y = FIX_INT(pos_y) - g_AreaTileOriginY;
+    if (frac_x) {
         tile_y += 1;
     }
-    /* FAKE: keeps tile_x in its own pseudo so the sum lands in a fresh register, as Area_CellAddPrim. */
-    tile_x++;
-    tile_x--;
     cell = tile_x;
     cell += tile_y;
     addend = seed & BYTE_MASK;
@@ -187,7 +186,7 @@ NON_MATCHING void func_800AF0F8(s32 pos_x, s32 pos_y, s32* values, u8* base, u8 
                     offset       = (buffer + 4) * 8 + total * 0x30;
                     packet       = *(P_TAG**)(D_80142CC4 + offset);
                     setaddr(packet, address);
-                    *(u8**)(D_80142CC4 + offset) = (u8*)address;
+                    *(P_TAG**)(D_80142CC4 + offset) = (P_TAG*)address;
                 }
             }
         } else {
@@ -195,9 +194,6 @@ NON_MATCHING void func_800AF0F8(s32 pos_x, s32 pos_y, s32* values, u8* base, u8 
         }
     }
 }
-#else
-INCLUDE_ASM(func_800AF0F8);
-#endif
 
 /* func_800AF2B4 */
 MATCH void Battle_MoveRangeToward(BattleRange* target, s32 step) {
@@ -209,7 +205,7 @@ MATCH void Battle_MoveRangeToward(BattleRange* target, s32 step) {
 
     work   = SELF(BattleRange);
     vec[0] = (s32)(target->range_x - work->range_x) >> 9;
-    vec[1] = (s32)(target->range_y - work->range_y) >> 9;
+    vec[1] = (target->range_y - work->range_y) >> 9;
     vec[2] = ((s16)target->unk3E - (s16)work->unk3E) >> 1;
     VectorNormalS((VECTOR*)vec, (SVECTOR*)out);
     amount = (s16)step;
@@ -227,8 +223,8 @@ MATCH void Battle_StepRangeToward(VECTOR pos, s16 step) {
     s32          vec[3];
 
     work   = SELF(BattleRange);
-    vec[0] = ((s32)work->range_x >> 9) - 0x4000;
-    vec[1] = ((s32)work->range_y >> 9) - 0x4000;
+    vec[0] = ((s32)work->range_x >> 9) - AREA_CELL_ORIGIN;
+    vec[1] = (work->range_y >> 9) - AREA_CELL_ORIGIN;
     vec[2] = ((s16)work->unk3E) >> 1;
     pos.vx -= vec[0];
     pos.vy -= vec[1];
@@ -346,9 +342,9 @@ MATCH void Battle_ProjectRange(void) {
     BattleRange* store;
 
     work   = SELF(BattleRange);
-    vec[0] = ((s32)work->range_x >> 9) - 0x4000;
+    vec[0] = ((s32)work->range_x >> 9) - AREA_CELL_ORIGIN;
     prim   = GFX_CURSOR(TILE_1);
-    vec[1] = ((s32)work->range_y >> 9) - 0x4000;
+    vec[1] = (work->range_y >> 9) - AREA_CELL_ORIGIN;
     vec[2] = -((s16)work->unk3E / 2);
     SetTile1(prim);
     RotTransPers((SVECTOR*)vec, (long*)&prim->x0, &flags[0], &flags[1]);
@@ -598,3 +594,12 @@ MATCH void Battle_CenterCamera(void) {
 MATCH static u8 Battle_SelectStepRule(void) {
     BATTLE_BATTLER_STEP_RULE(D_800B6C4C, D_800B6C40, MEM_PTR(u8, 0x800E40CEu));
 }
+
+/* D_800B6C28 */
+u8 s_BattleCellRowCount[8]   = {0x01, 0x10, 0x02, 0x04, 0x08, 0x00, 0x00, 0x00};
+/* D_800B6C30 */
+u8 s_BattleCellRowDivisor[8] = {0x10, 0x01, 0x08, 0x04, 0x02, 0x00, 0x00, 0x00};
+/* D_800B6C38 */
+u8 s_BattleCellRowScale[8]   = {0x10, 0x00, 0x20, 0x40, 0x80, 0x00, 0x00, 0x00};
+u8 D_800B6C40[12]            = {0x0D, 0x26, 0x19, 0x0A, 0x0A, 0x04, 0x23, 0x12, 0x0B, 0x0A, 0x20, 0x00};
+u8 D_800B6C4C[28]            = {0x21, 0x16, 0x10, 0x2A, 0x12, 0x16, 0x21, 0x12, 0x12, 0x21, 0x00, 0x08, 0x10, 0x2A, 0x11, 0x0D, 0x0D, 0x11, 0x11, 0x00, 0x00, 0x0F, 0x0F, 0x0C, 0x0C, 0x00, 0x00, 0x00};

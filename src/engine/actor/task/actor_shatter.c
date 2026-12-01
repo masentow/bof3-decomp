@@ -245,7 +245,7 @@ MATCH void Actor_DebrisBurstStart(void) {
     for (i = 0; i < 10; i++) {
         index = Actor_FindFreeSpawned() & BYTE_MASK;
         if (index != GAME_NONE) {
-            g_SpawnedActors[index].header.flags = 1;
+            g_SpawnedActors[index].header.flags = ACTOR_FLAG_IN_USE;
             g_SpawnedActors[index].type         = 0x34;
             g_SpawnedActors[index].header.step  = 2;
             g_SpawnedActors[index].unk_06       = i;
@@ -344,8 +344,8 @@ loop_1:
 }
 
 MATCH void Actor_DebrisPieceFly(void) {
-    u8     sceneTimer;
-    u8     stepTimer;
+    u8     scene_timer;
+    u8     step_timer;
     Actor* work;
     Actor* record;
 
@@ -354,16 +354,16 @@ MATCH void Actor_DebrisPieceFly(void) {
     work->pos.y.fixed += work->vel.y;
     work->pos.z.fixed += work->vel.z;
     Script_AnimStepLoop();
-    record     = SELF(Actor);
-    sceneTimer = record->timer;
-    if (sceneTimer != 0) {
-        record->timer = (u8)(sceneTimer - 1);
+    record      = SELF(Actor);
+    scene_timer = record->timer;
+    if (scene_timer != 0) {
+        record->timer = (u8)(scene_timer - 1);
         Area_SetDrawMode();
         return;
     }
-    stepTimer = record->counter;
-    if (stepTimer != 0) {
-        record->counter = (u8)(stepTimer - 1);
+    step_timer = record->counter;
+    if (step_timer != 0) {
+        record->counter = (u8)(step_timer - 1);
         if (g_FrameCount & 0x1) {
             Area_SetDrawMode();
         }
@@ -440,7 +440,7 @@ MATCH void Actor_DebrisRainSpawn(void) {
         work->timer = 0;
         index       = Actor_FindFreeSpawned();
         if (index != GAME_NONE) {
-            g_SpawnedActors[index].header.flags = 1;
+            g_SpawnedActors[index].header.flags = ACTOR_FLAG_IN_USE;
             g_SpawnedActors[index].type         = ACCESSORY_COUNT;
             g_SpawnedActors[index].header.mode  = 2;
             g_SpawnedActors[index].header.step  = 2;

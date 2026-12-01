@@ -16,7 +16,7 @@ MATCH void Area_FloorTilesStart(void) {
 
     if ((SYS_TestFlag(g_SceneEventFlags, 34) != 0) || ((SYS_TestFlag(g_SceneEventFlags, 33) != 0) && (g_ScenarioState.scenario_id < 8))) {
         g_AreaSceneMode = 1;
-        func_80196070();
+        Actor_Clear();
     } else {
         width                               = &AREA_MAP_BUNDLE->width;
         g_AreaCellCodes[*width * 60 + 0x45] = 0x10;
@@ -27,7 +27,7 @@ MATCH void Area_FloorTilesStart(void) {
 }
 
 /* func_801F2D3C */
-MATCH static void Area_FloorTilesWait(void) {
+MATCH void Area_FloorTilesWait(void) {
     if ((SYS_TestFlag(g_SceneEventFlags, 34) != 0) || ((SYS_TestFlag(g_SceneEventFlags, 33) != 0) && (g_ScenarioState.scenario_id < 8))) {
         g_AreaSceneMode          = 1;
         SELF(Actor)->pos.z.fixed = -0x100;
@@ -45,7 +45,7 @@ MATCH static void Area_FloorTilesWait(void) {
 /* Area_SweepDepthStep */
 /* Area_SweepDepthStep */
 /* func_801F2EC0 */
-MATCH static void Area_SweepDepthStep(void) {
+MATCH void Area_SweepDepthStep(void) {
     AREA_DEPTH_SWEEP_STEP(Area_FloorTilesDraw);
 }
 
@@ -65,7 +65,7 @@ MATCH static void func_801F31F8(void) {
 
     index = Actor_FindFreeSpawned();
     if (index != GAME_NONE) {
-        g_SpawnedActors[index].header.flags = 1;
+        g_SpawnedActors[index].header.flags = ACTOR_FLAG_IN_USE;
         g_SpawnedActors[index].type         = 0x37;
         g_SpawnedActors[index].pos.x.fixed  = 0x410000;
         g_SpawnedActors[index].pos.y.fixed  = 0x3C8000;
@@ -109,3 +109,5 @@ MATCH static void func_801F336C(void) {
 
 #include "overlays/area/shared/Area_FlipStoredActorFacingX.h"
 #include "overlays/area/shared/Area_UpdateCameraHeight.h"
+
+Callback g_AreaStepHandlers[4] = {Area_FloorTilesStart, Area_FloorTilesWait, Area_FloorTilesCountdown, Area_SweepDepthStep};

@@ -2,10 +2,10 @@
 #include "scena05_00.h"
 #include "area/map.h"
 
-#include "overlays/area/shared/Actor_SeedPartySlot.h"
+#include "shared/Actor_SeedPartySlot.h"
 
 /* func_801FBDBC */
-MATCH static void Scene_GarrFightPart1Run(void) {
+MATCH void Scene_GarrFightPart1Run(void) {
     switch (g_ScenarioState.step) {
         case 0:
             if ((g_UIWindowChannel & 2) == 0) {
@@ -60,7 +60,7 @@ MATCH static void Scene_GarrFightPart1Run(void) {
             g_ScenarioState.step = 5;
             break;
         case 5:
-            if (g_SysThreads[2].state != 0) {
+            if (WINDOW_EFFECT_BUSY()) {
                 break;
             }
             g_AreaDrawFlags      = 0;
@@ -69,11 +69,11 @@ MATCH static void Scene_GarrFightPart1Run(void) {
         case 6:
             switch (g_EmiLoadedCharacterIndex & EMI_LOADED_INDEX_MASK) {
                 case 1:
-                    func_801C1E3C(0);
+                    Game_ScenarioDispatch(0);
                     break;
                 case 2:
-                    func_801C1E3C(1);
-                    func_801C1E3C(3);
+                    Game_ScenarioDispatch(1);
+                    Game_ScenarioDispatch(3);
                     break;
             }
             g_ScriptVars[2]      = 1;
@@ -104,7 +104,7 @@ MATCH static void Scene_GarrFightPart1Run(void) {
             if (g_ScriptVars[0] != 0xB) {
                 break;
             }
-            func_801BFE34(g_Game.members[0].pos.x.fixed, g_Game.members[0].pos.y.fixed, 0x16);
+            Game_BattleStartEncounter(g_Game.members[0].pos.x.fixed, g_Game.members[0].pos.y.fixed, 0x16);
             Game_BattleStartScripted(0x16);
             g_ScenarioState.step = 11;
             break;
@@ -125,7 +125,7 @@ MATCH static void Scene_GarrFightPart1Run(void) {
             UI_ModeSet(UI_MODE_LONG_FADE_OUT);
             break;
         case 13:
-            if (g_SysThreads[2].state != 0) {
+            if (WINDOW_EFFECT_BUSY()) {
                 break;
             }
             g_AreaDrawFlags      = 0;
@@ -155,7 +155,7 @@ MATCH static void Scene_GarrFightPart1Run(void) {
             if (g_ScriptVars[0] != 8) {
                 break;
             }
-            func_801C16B8();
+            Char_RebuildPartyStats();
             g_GameFlags ^= GAME_FLAG_SCROLL_LOCK;
             SYS_SetFlag(g_SceneFlags, 0x3D);
             Game_ClearScriptActive();
@@ -164,10 +164,10 @@ MATCH static void Scene_GarrFightPart1Run(void) {
     }
 }
 
-#include "overlays/area/shared/Actor_SeedPartySlot.h"
+#include "shared/Actor_SeedPartySlot.h"
 
 /* func_801FC2F0 */
-MATCH static void Scene_GarrFightPart2Run(void) {
+MATCH void Scene_GarrFightPart2Run(void) {
     u8* state;
 
     state = &g_ScenarioState.step;
